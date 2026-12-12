@@ -12,7 +12,7 @@ Modes on an existing frozen state (each verifies, then re-pins it):
   --baryons                       regenerate the feedback vectors
   --halo                          rewrite the halo.c reference
   --draw-nmodels-points example2  draw and pin the 50 broad points (no model)
-  --nmodels [EXAMPLE ...]         compute the pushed N-models vectors
+  --nmodels [EXAMPLE ...] [--mpi] compute the pushed N-models vectors
                                   (--changed-rows: changed points only)
   --nmodels-focused example2      add the 25 focused pushed vectors (--mpi)
   --write-focused-draws example2  draw and pin the 25 focused rows (no model)
@@ -30,7 +30,7 @@ import os
 
 # The references must be produced under the same OpenMP thread count
 # the tests enforce, and before any cobaya/cosmolike import.
-os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
+os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
 
 import json
 import sys

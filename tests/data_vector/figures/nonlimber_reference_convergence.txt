@@ -1,0 +1,48 @@
+# non-Limber reference convergence: roman_real example2 (real space): cap and radial grid of the settings-scan reference
+# script: tests/data_vector/nonlimber_reference_convergence.py
+# configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example
+# points: tests/nmodels_points_example2.npz (sha256 a16fc358b85bf328c2cab26cd8a12aea2eba125e458256f6fb9ee681889c2330), 50 broad points; rows counted from 0
+# rule: the 6 rows with the largest cap-600-against-cap-800 delta chi2 of tests/data_vector/figures/nonlimber_settings_scan.txt (sha256 797a7bba0536ab147bd523cebfe096026a50c07bb5682fc2ffb0b71cceeead87, per-point reference-stability line); a tie goes to the earlier row
+# selected rows (record value): row 46 (2.012), row 18 (0.484), row 2 (0.2414), row 24 (0.09232), row 11 (0.04064), row 44 (0.02758)
+# CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
+# likelihood (the MCMC settings every cell shares, read back; each cell replaces the cap, the boost and the tolerances): accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 4.0, nonlimber_lowrank_gg 0, adopt_limber_gg 0, adopt_limber_gs 0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.001, nonlimber_tolerance_gs 0.0002, nonlimber_zmax 4.5, lmax 100000
+# early-exit tolerances in use (gg, gs) = (0, 0) at every cell, read back
+# caps checked before the setters: 32 <= cap <= lmax = 100000 (Ntable.LMAX, the init_lmax_nonlimber range)
+# grid: lmax_nonlimber 800, 1200, 1600 x nonlimber_accuracyboost 4, 8, 16, both early exits off; corner cap 1600, boost 16
+# the boost sets only the radial grid, NL_Nchi = 511 m + 1 with m = accuracyboost x boost rounded up to a power of two (cosmolike set_nl_nchi)
+# threads: 10 OpenMP per process, 1 process(es)
+# delta chi2 (a, b) = (d_a - d_b)^T C^-1 (d_a - d_b), C^-1 the masked inverse covariance; values with 4 significant digits
+# A/B/A at the first point: cap 800, boost 4, then cap 1600, boost 16, then cap 800, boost 4: the two vectors of the smallest cell are identical bit for bit; the corner differs
+
+| cap | boost | against the corner: max | median | row 46 | row 18 | row 2 | row 24 | row 11 | row 44 |
+|---|---|---|---|---|---|---|---|---|---|
+| 800 | 4 | 1.337 | 0.1242 | 1.337 | 0.3525 | 0.1772 | 0.07119 | 0.0232 | 0.05095 |
+| 800 | 8 | 1.09 | 0.1203 | 1.09 | 0.2182 | 0.1705 | 0.07017 | 0.02297 | 0.05001 |
+| 800 | 16 | 1.078 | 0.1201 | 1.078 | 0.1711 | 0.1703 | 0.06996 | 0.02301 | 0.04996 |
+| 1200 | 4 | 0.7787 | 0.02997 | 0.7787 | 0.3436 | 0.04054 | 0.01731 | 0.004079 | 0.01939 |
+| 1200 | 8 | 0.226 | 0.02395 | 0.226 | 0.1148 | 0.03054 | 0.01572 | 0.003845 | 0.01737 |
+| 1200 | 16 | 0.1878 | 0.02237 | 0.1878 | 0.02746 | 0.03027 | 0.01541 | 0.003861 | 0.01728 |
+| 1600 | 4 | 0.9447 | 0.007708 | 0.9447 | 0.4403 | 0.01247 | 0.002498 | 0.0002609 | 0.002951 |
+| 1600 | 8 | 0.1249 | 0.0002862 | 0.07701 | 0.1249 | 0.0002482 | 0.0003242 | 0.0002306 | 0.0001242 |
+
+| axis | at | step | max | median | row 46 | row 18 | row 2 | row 24 | row 11 | row 44 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cap | boost 4 | 800 -> 1200 | 1.65 | 0.09383 | 1.65 | 0.4371 | 0.1306 | 0.05706 | 0.01859 | 0.03677 |
+| cap | boost 4 | 1200 -> 1600 | 0.6231 | 0.02486 | 0.6231 | 0.1658 | 0.0298 | 0.01648 | 0.004007 | 0.01993 |
+| cap | boost 8 | 800 -> 1200 | 1.009 | 0.09397 | 1.009 | 0.2688 | 0.1345 | 0.05341 | 0.0194 | 0.03333 |
+| cap | boost 8 | 1200 -> 1600 | 0.2683 | 0.02385 | 0.2683 | 0.08037 | 0.02996 | 0.01512 | 0.004632 | 0.01773 |
+| cap | boost 16 | 800 -> 1200 | 0.8408 | 0.09493 | 0.8408 | 0.1371 | 0.1356 | 0.05423 | 0.01796 | 0.0326 |
+| cap | boost 16 | 1200 -> 1600 | 0.1878 | 0.02237 | 0.1878 | 0.02746 | 0.03027 | 0.01541 | 0.003861 | 0.01728 |
+| boost | cap 800 | 4 -> 8 | 0.1572 | 0.003464 | 0.1572 | 0.04326 | 0.004471 | 0.002457 | 0.0001947 | 0.0006436 |
+| boost | cap 800 | 8 -> 16 | 0.05709 | 0.0001238 | 0.024 | 0.05709 | 0.0001149 | 0.0001327 | 4.071e-05 | 3.976e-05 |
+| boost | cap 1200 | 4 -> 8 | 0.3266 | 0.005424 | 0.3266 | 0.07126 | 0.007183 | 0.003665 | 0.0002214 | 0.001357 |
+| boost | cap 1200 | 8 -> 16 | 0.09478 | 0.0002113 | 0.0505 | 0.09478 | 0.0001886 | 0.000234 | 0.0001229 | 8.689e-05 |
+| boost | cap 1600 | 4 -> 8 | 0.4826 | 0.006888 | 0.4826 | 0.09627 | 0.009204 | 0.004572 | 0.0002896 | 0.001872 |
+| boost | cap 1600 | 8 -> 16 | 0.1249 | 0.0002862 | 0.07701 | 0.1249 | 0.0002482 | 0.0003242 | 0.0002306 | 0.0001242 |
+
+# settings-scan reference (cap 800, boost 4, the example's boost) against the corner: max 1.337, median 0.1242
+# converged? cap axis, last step 1200 -> 1600: boost 4: max 0.6231, median 0.02486; boost 8: max 0.2683, median 0.02385; boost 16: max 0.1878, median 0.02237; reported, no limit applied
+# converged? boost axis, last step 8 -> 16: cap 800: max 0.05709, median 0.0001238; cap 1200: max 0.09478, median 0.0002113; cap 1600: max 0.1249, median 0.0002862; reported, no limit applied
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_reference_convergence_example2_roman_real.combo_3x-b9f54a3ede812ecc.npz recomputed key b9f54a3ede812eccdae8ee5b2f568251b4ecb9b1b774b63dbd9b14ab5c61d044 (setting acc16857a0845c10, points 2020705443cd448f, identity 733d3ca2f6ed4325; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_reference_convergence_example2_roman_real.combo_3x-672040be6a6f1ed3.npz recomputed key 672040be6a6f1ed3f01561e3a37016e537cd7c821d1dc4eb4dd5bc9121cc8834 (setting 042525ba05a3fccd, points 2020705443cd448f, identity 733d3ca2f6ed4325; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_reference_convergence_example2_roman_real.combo_3x-68747ca11f5d0de5.npz recomputed key 68747ca11f5d0de5f5797c3620608dbf6a03d4b7a645a569ce28abb08f1a57a4 (setting d4cb29d1b74a00a6, points 2020705443cd448f, identity 733d3ca2f6ed4325; no stored entry with this key)

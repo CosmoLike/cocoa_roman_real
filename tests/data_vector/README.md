@@ -323,9 +323,8 @@ the native integration check in w0waCDM (Table 19); the CAMB keys and
 N-random-models check in w0waCDM (Table 20). The column as a whole has
 not been scored as one setting for this project
 ([score_w0wa_table1_post.py](score_w0wa_table1_post.py)). For 3×2pt
-the score stops with an error: the `finer` reference of the w0wa scan
-stops at a lower cap than the column, and the non-Limber reference of
-this project is not converged (the section
+the scoring script stops because the finer reference ends at cap 400
+and the column uses cap 800. The non-Limber reference has yet to converge (the section
 [The non-Limber to Limber transition](#nonlimber_projection)).
 The CosmoLike ratio comes from the native integration check in w0waCDM,
 at fixed CAMB, and the CAMB ratio from the paired timings of the `high`
@@ -348,27 +347,26 @@ environment activated.
 source start_cocoa.sh
 ```
 
-**Step :two:**: Set the OpenMP threads and one BLAS thread. The
-accuracy checks accept any thread count (four below). The steps that
-measure times need five OpenMP threads (or every core of a machine with
-fewer); their sections say so.
+**Step :two:**: Set the OpenMP threads, the MPI ranks and one BLAS
+thread. `OMP_NUM_THREADS` is the threads per rank. The race checks
+require at least two threads (four below). The steps that measure times need
+five OpenMP threads (or every core of a machine with fewer); their
+sections say so. `COCOA_RANKS` is the MPI ranks of the steps that scale
+(2 when unset); ranks × `OMP_NUM_THREADS` = cores used.
 
 - Linux
 
-      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=4 COCOA_RANKS=2 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
 
 - macOS (arm)
 
-      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=4 COCOA_RANKS=2 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
-
-Some repeatability checks start separate workers with one, four and
-eight threads, so allocate eight cores to run all the tests.
 
 **Step :three:**: Run the data-vector tests.
 
@@ -390,7 +388,22 @@ runs, the non-Limber settings scan and the FoM checks are standalone
 commands that pytest does not collect; each section's running
 subsection gives them. The end-to-end script
 [run_end_to_end.sh](run_end_to_end.sh) runs both kinds in a fixed
-order. It also runs these scripts, which a user can run by hand with the
+order. Source it from `Cocoa/` after the exports of Step :two::
+
+```bash
+source projects/roman_real/tests/data_vector/run_end_to_end.sh
+```
+
+It makes the run folder, runs the first checks, then sources four part
+scripts that hold only their own steps:
+
+- [run_numerical_accuracy.sh](run_numerical_accuracy.sh): the numerical accuracy checks in ΛCDM and w0waCDM;
+- [run_frozen_regression.sh](run_frozen_regression.sh): the frozen-snapshot regression and the likelihood figures;
+- [run_hybrid_emulator.sh](run_hybrid_emulator.sh): the hybrid-emulator test;
+- [run_fom_convergence.sh](run_fom_convergence.sh): the FoM convergence screens (only with `--with-fisher`).
+
+[check_end_to_end.sh](check_end_to_end.sh) checks the scripts and saved inputs, and [publish_run.sh](publish_run.sh) copies the records of
+a finished run into `tests/`. The end-to-end script also runs these scripts, which a user can run by hand with the
 commands of their sections:
 
 - `nonlimber_joint_refinement.py`, the joint refinement of the cap and
@@ -406,10 +419,6 @@ comparisons.
 The appendix section
 [FAQ: How do I run the tests on a cluster?](#hpc_mpi_accuracy) submits it as one
 SLURM job.
-
-Some checks run in a child process. The parent test checks the exit
-status and the assertions. An error message printed by the C library
-does not by itself mean that a check failed.
 
 # Numerical accuracy in ΛCDM <a name="numerical_accuracy"></a>
 
@@ -566,13 +575,13 @@ two accepts any count.
 
 - Linux
 
-      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
 - macOS (arm)
 
-      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
@@ -913,10 +922,11 @@ section [Results](#nmodels_results).
 with radial boost 4, is not converged. A separate scan of caps 800,
 1200 and 1600 with radial boosts 4, 8 and 16
 ([nonlimber_reference_convergence.py](nonlimber_reference_convergence.py))
-finds cap 800 with boost 4 above 0.2 against cap 1600 with boost 16 at
-the most sensitive broad point. Its record is not published yet. The
-post non-Limber setting of Table 3 is therefore the best tested
-setting, not a converged one.
+found a maximum Δχ² of 1.34 between cap 800 with boost 4 and cap 1600
+with boost 16 on six sensitive broad points. The [scan record](figures/nonlimber_reference_convergence.txt)
+identifies the point table by its digest. That table differs from the
+current broad bank. Treat the postprocessing setting in Table 3 as
+provisional.
 
 #### The joint refinement <a name="nonlimber_joint"></a>
 
@@ -1318,7 +1328,7 @@ count gives the same Δχ²; five keeps the times comparable between runs.
 <details><summary>Linux</summary>
 
 ```bash
-export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
   OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
   OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
@@ -1328,7 +1338,7 @@ export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
 <details><summary>macOS (arm)</summary>
 
 ```bash
-export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
   OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
   OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
@@ -1367,7 +1377,7 @@ between runs.
 <details><summary>Linux</summary>
 
 ```bash
-export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
   OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
   OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
@@ -1377,7 +1387,7 @@ export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
 <details><summary>macOS (arm)</summary>
 
 ```bash
-export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
   OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
   OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 ```
@@ -1941,14 +1951,14 @@ of this section needs five.
 
 - Linux
 
-      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
 
 - macOS (arm)
 
-      export OMP_NUM_THREADS=4 COCOA_TEST_OMP_THREADS=4 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
@@ -2034,7 +2044,7 @@ OpenMP threads (or every core of a machine with fewer) and refuse
 another count. Change the two counts set above:
 
 ```bash
-export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5
+export OMP_NUM_THREADS=5
 ```
 
 **Step :one:**: Measure every configuration at the point of the rule,
@@ -2130,8 +2140,9 @@ turns both early exits off.
 | `accuracyboost` 3, `internal_accuracyboost` 2, `lmax` 200000, at integration (0, 1, 1, 1) | 34.82 (4) | 125.36 (10) |
 | Selected: `accuracyboost` 3, `internal_accuracyboost` 2, `lmax` 200000 and integration (5, 1, 1, 1); for 3×2pt also the non-Limber cap at 800 with both early exits off | 0.17 (0) | 0.05 (0) |
 
-The records of Table 19 predate the rule that a candidate must be at
-least as strict as the ΛCDM post setting. The ΛCDM post integration
+The saved scan lacks the grid keys. Repeat the w0waCDM CosmoLike scan
+with the full set of keys before adopting the settings in Table 19.
+The ΛCDM post integration
 level is now 6 (Table 2), above the selected level 5, so the selection
 must be made again (Step :two: of the running subsection below, or
 Step :one:).
@@ -2215,14 +2226,14 @@ between runs.
 
 - Linux
 
-      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
 
 - macOS (arm)
 
-      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
@@ -2244,10 +2255,8 @@ mpirun -n 2 --bind-to none python -m mpi4py \
   --probe 3x2pt --cosmolike-postprocessing --mpi
 ```
 
-In an end-to-end run, `--resume DIR --from-step w0wa_cosmolike_post_shear`
-(or `w0wa_cosmolike_post_3x2pt`) makes
-[run_end_to_end.sh](run_end_to_end.sh) run this scan again in the run
-folder `DIR`.
+To repeat either scan in an existing run, use the `progress.txt` and
+`--resume` instructions in [How the run works](#how-the-run-works).
 
 **Step :two:**: (optional) Apply the selection rule again to the
 distances of the stored records, without evaluating a model.
@@ -2390,14 +2399,14 @@ any OpenMP thread count; five keeps the times comparable between runs.
 
 - Linux
 
-      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=close OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
 
 - macOS (arm)
 
-      export OMP_NUM_THREADS=5 COCOA_TEST_OMP_THREADS=5 OMP_DYNAMIC=FALSE \
+      export OMP_NUM_THREADS=5 OMP_DYNAMIC=FALSE \
         OMP_PROC_BIND=disabled OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 \
         OPENBLAS_DEFAULT_NUM_THREADS=1 MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 \
         NUMEXPR_NUM_THREADS=1
@@ -4001,24 +4010,52 @@ From the main `Cocoa/` directory with Cocoa activated
 sbatch projects/roman_real/tests/data_vector/run_uofa.sbatch
 ```
 
-The job runs every stage of [run_end_to_end.sh](run_end_to_end.sh). It reuses
-the saved Fisher and FoM records unless `RUN_FISHER=1` (or `--with-fisher`)
-is given. To compute them again in the same job:
+The job runs the four [parts of the tests](#run_tests) in one folder.
+The first run builds missing TATT summaries before drawing native
+integration points. To recompute the Fisher references and the FoM screens, submit with
+`--with-fisher`.
 
 ```bash
 sbatch projects/roman_real/tests/data_vector/run_uofa.sbatch --with-fisher
 ```
 
-This project has no TATT Fisher summaries yet
-(`tests/fisher_reference/lcdm_forecast/<probe>_tatt.json`), so the first
-run computes them in its samples stage, with or without the opt-in.
+To check the scripts and saved inputs before submission, run
+
+```bash
+source projects/roman_real/tests/data_vector/check_end_to_end.sh
+```
+
 [run_uofa.sbatch](run_uofa.sbatch) is an example SLURM script for the
 University of Arizona (UofA) cluster. It runs every test on a single
 node; we have not adapted it to run on several nodes. Pass your account
 or partition as `sbatch` options if your cluster needs them.
 
-The run writes only into its run folder (the section
-[Test input and output](#test_io)). It computes with working copies of the baseline yamls of the
+It asks for 18 MPI ranks × 5 OpenMP threads, 9 ranks per socket. A UofA
+node has 94 usable cores, 47 per socket, and each rank's threads must
+sit on one socket, so the ranks are split evenly between the sockets.
+The same layout on an interactive node:
+
+```bash
+salloc --nodes=1 --ntasks=18 --ntasks-per-node=18 --ntasks-per-socket=9 \
+  --cpus-per-task=5 --exclusive --time=24:00:00
+```
+
+```bash
+export COCOA_RANKS=18 OMP_NUM_THREADS=5
+```
+
+Keep the BLAS exports from [Step two](#run_tests). Start the run from
+`Cocoa/` with the 18 ranks and five threads set above.
+
+```bash
+source projects/roman_real/tests/data_vector/run_end_to_end.sh
+```
+
+The terminal shows each step and its result. The `STEP LOGS` line gives
+the directory containing `<step>.log`. The logs keep the launch commands,
+MPI bindings on Puma and detailed output.
+
+The run computes with working copies of the baseline yamls of the
 tests (`tests/baseline_yamls/`) in `yamls/` of the run folder. Each
 selection writes its choice into those copies, so later steps use it.
 The run writes its records, figures and new stored references into
@@ -4029,7 +4066,7 @@ differ from the baseline yamls.
 Results go to `projects/roman_real/chains/mpi_accuracy/<job id>/`, where
 `summary.txt` lists every step with status and time. Resume an
 interrupted run with `--resume`. The apply and publish commands,
-markers, project lock and redraw commands are in the appendix section
+`progress.txt` and redraw commands are in the appendix section
 [FAQ: What happens after a cluster run?](#hpc_details).
 
 ## :interrobang: FAQ: What happens after a cluster run? <a name="hpc_details"></a>
@@ -4079,8 +4116,7 @@ settings the run selected. The command below writes them into the
 project's yamls: into an example yaml that states the setting, else
 into the likelihood yaml (`likelihood/*.yaml`) that holds its default,
 and into the w0wa MCMC examples. It never writes `tests/baseline_yamls/`.
-Run it only if you decide to adopt the selection; the run also prints
-it at its end.
+Run it only if you decide to adopt the selection.
 
 ```bash
 python projects/roman_real/tests/data_vector/apply_selected_settings.py --from-report projects/roman_real/chains/mpi_accuracy/JOB_ID/recommended_settings.tsv --change-log projects/roman_real/chains/mpi_accuracy/JOB_ID/yaml_changes.tsv
@@ -4099,31 +4135,45 @@ The published records under `tests/` change only when a developer
 publishes a run:
 
 ```bash
-python projects/roman_real/tests/fisher_region.py publish --kind run --run projects/roman_real/chains/mpi_accuracy/JOB_ID
+source projects/roman_real/tests/data_vector/publish_run.sh projects/roman_real/chains/mpi_accuracy/JOB_ID
 ```
 
-It copies the run's new reference-store entries. It copies the run's
-records only when the run's working copies equal `tests/baseline_yamls/`
-and its copies of the benchmark yamls
-(`tests/fisher_reference/benchmark.yaml` and
-`tests/fisher_reference/3x2pt/benchmark.yaml`) equal the committed ones;
-edit those yamls in a reviewed commit first. Until then,
-`test_w0wa_accuracy.py --validate-production` reports a mismatch for
-the w0wa examples.
+It copies the run's records, figures and new reference-store entries
+into `tests/`; copies the text records of the hybrid-emulator test
+(`e5_<probe>/` of the run folder) and of the FoM screens (`fom_<probe>/`)
+into their published folders; copies the run's working yamls into
+`tests/baseline_yamls/`; and lists the changed files. Review them with
+`git diff` before you commit.
 
-### Files that track the run
+### How the run works
 
-- Each completed step writes `markers/<step>` to the run folder, with
-  its exit status.
-- `cost_base/complete.rc` and `cost_refined/complete.rc` mark the two
-  stages of the cost diagnosis.
+- **Checks first**: [check_end_to_end.sh](check_end_to_end.sh) checks the scripts,
+  inputs and saved figures. It uses CAMB for the quadratic-bias sample
+  cuts and reports the number of failed checks.
+- **Resume** (`--resume RUN_FOLDER`): skips the steps that succeeded
+  (state 1 in `progress.txt`) and runs the others in order. To rerun a
+  finished step, set its 1 to 0 in `progress.txt` (or delete its lines)
+  and resume. A step that crashed leaves its output folder; delete
+  it before `--resume`.
+- **What stops the run**: a failing setup step or a failing writer of
+  the working copies. A failing test is recorded and the run goes on.
+- **Settings**: `COCOA_RANKS` and `OMP_NUM_THREADS` (ranks and threads
+  per rank of the steps that scale; Step two of Running the tests),
+  `COCOA_RUN_NAME`, `LAST_STAGE`; the header of
+  [run_end_to_end.sh](run_end_to_end.sh) lists them and its options.
+- **Run folder**: `logs/<step>.log`; `progress.txt` (lines `<step> 1`
+  or `<step> 0`, like the cache of `setup_cocoa.sh`; the last line of a
+  step is its state); `summary.txt` (the git commits of each
+  invocation, then one line per step); `yamls/` (the working copies)
+  with `working_changes.tsv`; `recommended_settings.tsv`;
+  `baseline_report.tsv`; `tests/` (the run's copy of the published
+  records).
+- **Working copies**: the scripts read the yamls from `COCOA_TEST_YAMLS`
+  and the published records from `COCOA_TEST_RUN` (the run folder), so
+  the run writes no file of the repository; check with `git status`
+  after the run.
+- Do not start two runs of the same project at the same time.
 - The SLURM log file name contains the job ID.
-
-Only one run of a project can go at a time. The job takes the lock
-folder `projects/roman_real/chains/.uofa_project_test.lock`, created with an
-atomic `mkdir`; its `owner.txt` names the host, process and run. Pytest
-can write to the project's files, so do not run it by hand while the
-job runs.
 
 ### Redrawing the figures after the run
 
@@ -4146,11 +4196,11 @@ python projects/roman_real/tests/data_vector/test_accuracy.py diagnose --replot 
 
 - The bounded Fisher contour calibrations that define the
   Fisher-focused region of the hybrid-emulator test, unless
-  `RECOMPUTE_FISHER_SUMMARIES=1` runs `tests/fisher_region.py compute`
+  `--with-fisher` runs `tests/fisher_region.py compute`
   before the focused draws (see the section
   [Regenerating the saved Fisher calibration](#fisher_reference_regeneration)).
 - The Fisher matrix of the quadratic-bias study, unless `--with-fisher`
-  (or `RUN_FISHER=1`) is given; without it the run draws the study's
+  is given; without it the run draws the study's
   points from the published Fisher matrix.
 - The refreeze of the frozen snapshot (see the section
   [FAQ: How can maintainers refresh the snapshot?](#refreeze)).

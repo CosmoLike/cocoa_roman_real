@@ -29,7 +29,7 @@ import sys
 # value its parent chose: test 21 spawns workers at 1, 4 and 8.
 _IS_WORKER = 1 < len(sys.argv) and "--worker" == sys.argv[1]
 if not _IS_WORKER:
-    os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
+    os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
 
 import subprocess
 import tempfile
@@ -116,9 +116,9 @@ THREAD_COUNTS = (
     "4",
     "8",
 )
-if "COCOA_TEST_OMP_THREADS" in os.environ:
+if "OMP_NUM_THREADS" in os.environ:
     # Compare serial with the explicitly allocated parallel team.
-    THREAD_COUNTS = ("1", os.environ["COCOA_TEST_OMP_THREADS"])
+    THREAD_COUNTS = ("1", os.environ["OMP_NUM_THREADS"])
 
 # The smallest positive double: |delta| < BITWISE holds only for
 # delta == 0, so report_race_test's verdict matches the bitwise

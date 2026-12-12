@@ -29,7 +29,7 @@ import os
 
 # OpenMP reads OMP_NUM_THREADS when the compiled libraries load, so
 # this must run before any cobaya/cosmolike import in the process.
-os.environ["OMP_NUM_THREADS"] = os.environ.get("COCOA_TEST_OMP_THREADS", "4")
+os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
 
 import sys
 
@@ -383,7 +383,7 @@ HOD_LGMMIN_STEP = 0.1
 CACHE_CHANGE_FLOOR = 1.0e-6
 
 # Thread counts of the determinism check (the default is 4).
-DETERMINISM_THREADS = (1, int(os.environ.get("COCOA_TEST_OMP_THREADS", "8")))
+DETERMINISM_THREADS = (1, int(os.environ.get("OMP_NUM_THREADS", "8")))
 
 # =============================================================================
 # PUBLISHED FITS, RECOMPUTED IN NUMPY

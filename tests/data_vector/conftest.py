@@ -23,7 +23,7 @@ def pytest_configure():
     The shared helper (shared_test_units.freeze.configure_nmodels_threads)
     sets OPENBLAS_NUM_THREADS, MKL_NUM_THREADS and VECLIB_MAXIMUM_THREADS
     to 1, imports the compiled interface with OMP_NUM_THREADS=1, then
-    restores the requested count (COCOA_TEST_OMP_THREADS, default 4) and
+    restores the requested count (OMP_NUM_THREADS, default 4) and
     hands it to the library with set_omp_threads. allow_missing=True
     returns early when the library is not built, so tests that do not
     need it can still be collected.

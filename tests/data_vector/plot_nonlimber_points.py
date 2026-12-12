@@ -203,14 +203,22 @@ def tolerance_points(output):
         focused_values = table["values"]
         center_all = table["center"]
         precision = table["fisher_precision"]
-    with open(tests_input("data_vector/figures/nonlimber_cap_reference.json")) as stream:
-        record = json.load(stream)
+    source = tests_input("data_vector/figures/nonlimber_cap_reference.json")
+    if os.path.isfile(source):
+        with open(source) as stream:
+            record = json.load(stream)
+        edge = [row["point"] for row in record["points"] if "boundary" == row["kind"]]
+    else:
+        # Before the first scan, plot the same proposals the scan will evaluate.
+        from nonlimber_joint_refinement import boundary_points
+
+        points = [dict(zip(names, row, strict=True)) for row in values]
+        edge = boundary_points(points=points, held=held)
     params, labels = panels(focused_names)
     index = [focused_names.index(p) for p in params]
     covariance = np.linalg.inv(precision)[np.ix_(index, index)]
     columns = [names.index(p) for p in params]
-    boundary = np.array([[row["point"][p] for p in params]
-                         for row in record["points"] if "boundary" == row["kind"]])
+    boundary = np.array([[point[p] for p in params] for point in edge])
     sets = [(values[~held][:, columns], BROAD), (values[held][:, columns], HELD),
             (focused_values[:, index], FOCUSED), (boundary, BOUNDARY)]
     handles = [Patch(color="gray", alpha=0.6, label="ΛCDM Fisher 68% and 95%"),
