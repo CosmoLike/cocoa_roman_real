@@ -1898,7 +1898,10 @@ if begin_stage 9 "plots"; then
   check "$python" "$D/plot_nmodels_points.py" --output "$dry/nmodels_points"
   run_step test plot_nmodels_points "$python" "$D/plot_nmodels_points.py" --output "$RF"
   inputs "$RF/nonlimber_cap_reference.json" "$RF/nonlimber_bias225/bias_points.npz"
-  check "$python" "$D/plot_nonlimber_points.py" --output "$dry/nonlimber_points"
+  # --records: this project has no committed joint-refinement record yet
+  # (nonlimber_cap_reference.json); step nonlimber_joint writes it
+  check --records nonlimber_joint "$python" "$D/plot_nonlimber_points.py" \
+    --output "$dry/nonlimber_points"
   needs nonlimber_joint bias_install
   run_step test plot_nonlimber_points "$python" "$D/plot_nonlimber_points.py" --output "$RF"
   # the FAST-PT figure, drawn from its record
