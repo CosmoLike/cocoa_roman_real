@@ -1,74 +1,29 @@
 """Maintainer tool: (re)create the frozen state the unit tests run on.
 
-Running this redefines what the tests protect, so it refuses to run
-without the explicit --overwrite flag. Only run it when a change to
-the data vectors, n(z), covariance, examples, or likelihood defaults
-is deliberate, and review the printed chi2 values before committing:
-they become the new references the tests compare against.
+It redefines what the tests protect, so it refuses to run without
+--overwrite; review the printed chi2 values before committing. The
+machinery is cosmolike_core/shared_test_units/freeze.py (freeze_main).
 
-The machinery and its documentation live in
-cosmolike_core/shared_test_units/freeze.py (freeze_main lists the modes
-and the stage order); this script keeps the project's data:
-the generated-vector roster, the per-mask
-descriptor variants and the halo.c reference step.
-
-Usage (from the Cocoa/ folder, cocoa environment active,
-start_cocoa.sh sourced):
-
+Usage (from Cocoa/, start_cocoa.sh sourced):
     python ./projects/roman_real/tests/generate_frozen_reference.py --overwrite
 
-To redraw the combined accuracy figure from saved points and scores:
-    python projects/roman_real/tests/generate_frozen_reference.py --plot-nmodels example2 --output /tmp/roman_nmodels75.png
-
-Incremental modes on an existing frozen state (each verifies the
-state against the manifest, then re-pins it):
-  --tatt-masks rewrites the per-mask descriptors;
-  --baryons regenerates the feedback vectors;
-  --halo rewrites the halo.c reference;
-  --nmodels [example ...] computes the stored high-accuracy
-    vectors of the N-random-models check (all of its examples
-    when none is listed); with --changed-rows only the rows whose
-    point differs from the stored archive.
-  --draw-nmodels-points example2 draws the 50 broad points of the
-    N-random-models check (tests/nmodels_points_example2.npz) from the
-    prior of the baseline copy tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml
-    and writes the file digest into
-    tests/fisher_reference/pins.json, which NMODELS_POINT_TABLES reads.
-    No cosmological model runs; see draw_nmodels_points.
-  --write-focused-draws example2 draws the 25 complete coordinate rows
-    from the committed Fisher summary (NMODELS_FOCUSED_FISHER; --summary
-    PATH for another one): 13 inside the joint 68% Fisher region and 12
-    between the joint 68% and 95% regions. It writes the new table
-    digest into tests/fisher_reference/pins.json, which
-    NMODELS_FOCUSED_POINT_TABLES reads. No cosmological model runs.
-    tests/fisher_region.py draw calls the same function.
-  --replay-focused-draws example2 reproduces the 25 complete coordinate
-    rows from the saved conditional Fisher precision, center and seed.
-    It checks the full prior, accepted proposal numbers and the 13
-    inner and 12 shell rows without running a cosmological model.
-  --nmodels-focused example2 [--mpi] adds the 25 pushed vectors for
-    the joint Fisher-region check, preserving the original 50 rows.
-  --replace-nmodels-rows example2 replaces the broad N-models rows whose
-    CAMB sigma8 lies outside SIGMA8_WINDOW with the next fresh seeds
-    inside it and pins the new table; only CAMB runs.
-  --draw-nmodels-gaussians example2 [--output PATH] draws the
-    Gaussian-prior columns (shear calibrations, photo-z shifts) of the
-    broad N-models rows from the priors of the example yaml, with each
-    row's seed, and pins the new table; --output PATH writes PATH only.
-    No cosmological model runs.
-
-The baseline yamls of the tests (tests/baseline_yamls/, listed in
-cocoa_test_utils.BASELINE_YAMLS; shared_test_units/baseline_yamls.py).
-These modes never touch frozen/:
-  --write-baseline-yamls creates the first copies, once: each
-    likelihood block with every option of its class yaml. It refuses to
-    run when a copy exists (later changes are reviewed developer edits)
-    and refuses a copy that would compute differently from its example.
-  --check-baseline-yamls [--report-output FILE] fails on a missing
-    copy, a class option a copy leaves out or a CAMB block without the
-    pinned keys, then prints the settings in which each example differs
-    from its copy (report only).
-  --report-baseline-yamls [--report-output FILE] prints that report only.
+Modes on an existing frozen state (each verifies, then re-pins it):
+  --tatt-masks                    rewrite the per-mask descriptors
+  --baryons                       regenerate the feedback vectors
+  --halo                          rewrite the halo.c reference
+  --draw-nmodels-points example2  draw and pin the 50 broad points (no model)
+  --nmodels [EXAMPLE ...]         compute the pushed N-models vectors
+                                  (--changed-rows: changed points only)
+  --nmodels-focused example2      add the 25 focused pushed vectors (--mpi)
+  --write-focused-draws example2  draw and pin the 25 focused rows (no model)
+  --replay-focused-draws example2 reproduce those rows (no model)
+  --replace-nmodels-rows example2 redraw broad rows outside SIGMA8_WINDOW
+  --draw-nmodels-gaussians example2  draw the Gaussian-prior columns
+  --plot-nmodels example2 --output PNG  redraw the accuracy figure
+Baseline-yaml modes (never touch frozen/):
+  --write-baseline-yamls          create the first copies, once
+  --check-baseline-yamls          fail on a missing copy or option, report
+  --report-baseline-yamls         the report only ([--report-output FILE])
 """
 
 import os
@@ -103,15 +58,10 @@ TATT_MASK_VARIANTS = {
 def generate_halo_reference(stamp):
     """Write frozen/halo_reference.json, the ground truth of test_halo.py.
 
-    The probe grids, the configuration and the pinned HOD
-    parameters all live in test_halo.py, which this function imports,
-    so the generator and the tests can never describe different
-    states. It builds that state (a model at the frozen fiducial
-    point), evaluates every probe outside test_halo.HEAD_DEFECTS, and
-    stores inputs and values together; the listed probes would abort
-    the process and are left out (the _meta block records the list).
-    Runs inside a
-    --halo-one worker subprocess: it builds a model (see main's note).
+    The probe grids, configuration and HOD parameters come from test_halo.py,
+    so generator and tests describe one state. Probes in
+    test_halo.HEAD_DEFECTS would abort the process and are left out (_meta
+    records them). Runs inside a --halo-one worker subprocess.
 
     Arguments:
       stamp = the UTC time string written into the _meta block.
@@ -120,8 +70,7 @@ def generate_halo_reference(stamp):
       nothing; frozen/halo_reference.json is written.
 
     Raises:
-      whatever test_halo.build_halo_state raises when the model fails
-      to build or evaluate.
+      whatever test_halo.build_halo_state raises when the model fails.
     """
     # The halo test defines the probe grid and HOD state. Import it from
     # the data-vector sector; stored reference files remain in tests/frozen/.
@@ -165,25 +114,11 @@ def generate_halo_reference(stamp):
 def draw_nmodels_points(example):
     """Draw and pin the 50 broad points of the N-random-models check.
 
-    The design is the box-prior stress sample of the shared harness
-    (CocoaTestHarness.nmodels_points), drawn from the baseline copy of the
-    example yaml (tests/baseline_yamls/) instead of the frozen configuration:
-      1. model m (0 <= m < 50) seeds numpy.random.default_rng(137 + m)
-         (RANDOM_MODEL_SEED + m);
-      2. in sorted name order, every sampled parameter with a uniform
-         box prior is drawn uniformly in its box; a Gaussian-prior
-         parameter (photo-z shifts, shear calibrations) keeps its
-         fiducial value (the evaluate override);
-      3. a point outside the external priors (the emulator baryon cap,
-         the amplitude cut) or above NMODELS_AMPLITUDE_CUT is replaced
-         by the next draw of the same generator;
-      4. every odd model resets the NMODELS_HOLD parameters (Omega_m,
-         A_s, the lens biases) to the fiducial.
-    No row is selected from an older archive: every row is a fresh draw,
-    so seeds equal original_seeds and no row is a replacement. The
-    source fields name the yaml the prior comes from: source_sha256 is
-    the SHA-256 of its bytes and source_revision its git object id (the
-    output of git hash-object), so equal yamls give equal files.
+    Model m seeds numpy.random.default_rng(137 + m) and draws every box-prior
+    parameter uniformly (sorted name order) from the baseline copy of the
+    example yaml; Gaussian-prior parameters keep their fiducial. A point
+    outside the external priors or above NMODELS_AMPLITUDE_CUT is redrawn, and
+    every odd model resets the NMODELS_HOLD parameters to the fiducial.
 
     Arguments:
       example = a key of NMODELS_POINT_TABLES (example2).

@@ -1,28 +1,12 @@
 """Exercise the public Roman real notebook route at the frozen fiducial.
 
-EXAMPLE_EVALUATE1 imports cosmolike_roman_real_notebook_wrappers. This
-regression calls that same module's configure, init_cosmolike and get_chi2
-functions, so a broken wrapper cannot be hidden by a private reimplementation
-of its CAMB or native-interface calls. The frozen dataset (data vector, mask
-and covariance) and the frozen example1 point (cosmic shear, NLA) keep the
-comparison reproducible.
-
-The reference is the frozen Cobaya chi2 of the same configuration
-(frozen/reference_chi2.json, key example1_nla). The shipped data vector of
-this simulated project is the pipeline's own prediction at that point, so
-the reference sits close to zero and the notebook chi2 measures how far the
-notebook prediction lies from that vector: a quadratic distance, not the
-slope of a mismatch. The test requires |chi2 - reference| < 0.2, the
-CHI2_TOLERANCE of the other chi2 regression tests. CAMB and interpolation
-settings differ slightly between the two public routes, so this tolerance
-is a regression check, not a convergence claim.
-
-The worker also checks the prepared vector is finite, repeatable and scored
-consistently. It runs in its own subprocess to isolate native global state.
-A worker that exits before writing its result points at a native abort,
-whose reason is printed just above the error; a chi2 outside the tolerance
-points at a changed binding, a changed wrapper default, or a setting that
-get_chi2 receives differently from the Cobaya likelihood.
+It calls configure, init_cosmolike and get_chi2 of
+cosmolike_roman_real_notebook_wrappers at the frozen example1 point and
+dataset, in its own subprocess, and requires |chi2 - reference| < 0.2
+against the frozen Cobaya chi2 (frozen/reference_chi2.json, example1_nla),
+plus a finite, repeatable vector. A worker that exits early points at a
+native abort (reason printed above the error); a chi2 outside the
+tolerance points at a changed binding, wrapper default or setting.
 
 Run from activated Cocoa:
     python -m pytest projects/roman_real/tests/data_vector/test_notebook_interface.py

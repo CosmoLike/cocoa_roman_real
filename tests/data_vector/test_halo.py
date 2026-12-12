@@ -1,58 +1,26 @@
 """Unit test: the halo model (cosmolike halo.c) through its Python bindings.
 
-halo.c computes cosmolike's halo model: the halo mass function and
-halo bias (Tinker et al. 2010), halo concentrations (Bhattacharya et
-al. 2013) and density profiles (NFW), the HOD galaxy integrals, and the
-power spectra
-built from them (p_gm, p_gg). The compiled interface
-exposes each function under its halo.c name through
-cosmolike/halo_wrapper.cpp, so ci.p_gm(k, a, ni) here runs halo.c p_gm.
+halo.c computes the halo mass function and bias (Tinker et al. 2010),
+concentrations (Bhattacharya et al. 2013), NFW profiles, the HOD integrals
+and the spectra p_gm and p_gg; cosmolike/halo_wrapper.cpp exposes each under
+its halo.c name. Units are halo.c code units (k in (c/H0)^-1, spectra in
+(c/H0)^3, masses in M_sun/h). On the frozen cosmic-shear fiducial with the
+pinned HOD parameters:
+  1. TestFrozenReferences: every probe reproduces frozen/halo_reference.json;
+  2. TestPhysicsInvariants: published fits, normalizations, limits, bounds;
+  3. TestCacheConsistency: a change is seen and undoing it is bitwise exact;
+  4. TestDeterminism: the same bits on repeated calls and 1, 4, 8 threads.
+Probes in HEAD_DEFECTS (empty) would abort the process and are xfail. The
+spectrum-table tests run only with COCOA_HALO_SLOW=1.
 
-Units are halo.c's code units: k in (c/H0)^-1 (k[h/Mpc] * COVERH0),
-power spectra in (c/H0)^3, masses in M_sun/h, number densities in
-(c/H0)^-3.
-
-Four groups of checks, all in one pytest process on the frozen
-cosmic-shear example at its fiducial point, with the HOD parameters
-pinned below:
-
-  1. TestFrozenReferences: every probe reproduces, point by point,
-     the values frozen from the implementation at the freeze (GSL
-     fixed-order quadrature): the ground truth that any rewrite of
-     halo.c is compared against.
-  2. TestPhysicsInvariants: properties the physics itself demands
-     (published fits, normalizations, large-scale limits, bounds);
-     they hold for any correct implementation, so they survive every
-     rewrite unchanged.
-  3. TestCacheConsistency: halo.c caches its tables behind keys
-     (cosmology.random, Ntable.random, nuisance.random_*): a change
-     must be seen, and undoing it must reproduce the first values bit
-     for bit.
-  4. TestDeterminism: the same inputs give the same bits, on repeated
-     calls and with 1, 4 or 8 OpenMP threads.
-
-Blocked probes. HEAD_DEFECTS below lists the probes the build cannot
-evaluate (the list is empty): such tests are marked xfail(run=False),
-reported but never executed because halo.c would abort the process,
-and the generator leaves them out of the frozen file. A fix that
-unblocks one removes its entry and regenerates the frozen file.
-
-Slow tests. Building a spectrum table costs a 1024-node mass integral
-per (a, k) node, seconds per table at 4 threads; those tests run only
-with COCOA_HALO_SLOW=1. The default run takes a model build plus a few
-seconds of halo integrals.
-
-To run (from the Cocoa/ folder, cocoa environment active,
-start_cocoa.sh sourced):
+To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
     python -m pytest ./projects/roman_real/tests/data_vector/test_halo.py
     COCOA_HALO_SLOW=1 python -m pytest ./projects/roman_real/tests/data_vector/test_halo.py
 
-The frozen values (frozen/halo_reference.json) come from
-
-    python ./projects/roman_real/tests/generate_frozen_reference.py --halo
-
-and until that file exists the frozen tests skip.
+The frozen values come from
+generate_frozen_reference.py --halo; until that file exists the frozen tests
+skip.
 """
 
 import functools

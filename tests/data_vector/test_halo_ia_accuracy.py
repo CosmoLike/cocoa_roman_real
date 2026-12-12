@@ -1,139 +1,27 @@
 """Unit test: numerical convergence of the halo-model intrinsic alignments.
 
-With include_halo_IA = 1 the Limber cosmic-shear (ss) and
-galaxy-galaxy-lensing (gs) engines of cosmo2D.c replace the NLA
-intrinsic-alignment legs by the halo model of Fortuna et al. 2021
-(F21), one IA population over the source redshift range:
+With include_halo_IA = 1 the Limber ss and gs engines replace the NLA
+intrinsic-alignment legs by the halo model of Fortuna et al. 2021 (a
+2-halo term with the red-central fraction and a satellite 1-halo term).
+The halo.c IA tables have numerical knobs (halo_ia_na, the mass nodes and
+k step on high_def_integration) and a physics truncation halo_ia_lmax.
+Each arm builds the saved model in its own worker process and sets the
+knobs with ci.init_accuracy_boost, so the CAMB inputs stay the same.
 
-  matter-intrinsic   P_dI = f_rc(a) C1(a) P_delta(k) f_2h(k) + P_dI^1h
-  intrinsic-intrinsic P_II = f_rc(a)^2 C1 C1' P_delta f_2h + P_II^1h
+The state is the frozen NLA 3x2pt model with Limber gs and the IA
+fiducial set through the interface. The model reads a scratch dataset with
+ones.mask and the diagonal of the saved covariance (no scale cuts); the
+vectors are scored in Python with the saved covariance on the most
+aggressive positive-definite mask (AGGRESSIVE_MASK_EXCLUDED), with the
+production-mask number printed next to it.
+  IA0      include_halo_IA = 0 is bitwise invisible.
+  IA1-IA5  the IA increment (flag on minus flag off) of each arm against
+           accuracyboost 3, integration_accuracy 3: chi2 below
+           IA_ACCURACY_TOLERANCE.
+  IA6      halo_ia_lmax is live and its round trip is bitwise exact.
+Runs only with COCOA_HALO_SLOW=1.
 
-(cosmo2D.c subtracts both legs, as it subtracts the NLA term).
-f_rc is the red-central fraction of the IA population, C1 the NLA
-amplitude (the likelihood's roman_A1 parameters), f_2h(k) =
-exp[-(k/k_2h)^2] the F21 window of the 2-halo term, and P^1h the
-satellite 1-halo terms of halo.c: mass integrals over the halo mass
-function of the satellite occupation times the Fourier-space
-alignment profile gamma_hat(k|M), a multipole sum truncated at
-l <= Ntable.halo_ia_lmax, tabulated on (a, ln k).
-
-The halo.c tables carry four numerical knobs:
-
-  - Ntable.halo_ia_na: the a nodes of the IA tables, scaled by
-    init_accuracy_boost (the accuracyboost arm below);
-  - the mass-node ladder on Ntable.high_def_integration (hdi):
-    halo_nm x 1, 2, 4, then 1024 nodes at hdi >= 3;
-  - the coarse ln k step of the mass sums on the same ladder:
-    halo_nk_step, halo_nk_step/2, then 1 at hdi >= 2;
-  - Ntable.halo_ia_lmax (2, 4, 6): the multipole truncation. This is
-    a physics choice (F21 use l <= 6), not a numerical one.
-
-HOW THE ARMS SET THE KNOBS
-
-The saved likelihood options include accuracyboost and
-integration_accuracy. Changing them before model initialization, as
-in test_accuracy.py, also changes the Python grids z_interp_2D and
-log10k_interp_2D and CAMB's k_max = kmax_boltzmann x accuracyboost.
-That would change the supplied P(k) tables as well as CosmoLike's
-numerical settings.
-
-To isolate CosmoLike's numerics, each calculation builds the same
-saved model, then calls ci.init_accuracy_boost directly. This rescales
-Ntable sizes from their values at the first call during likelihood
-initialization; repeated calls do not compound. It redraws
-Ntable.random, forcing dependent tables to rebuild when next read.
-Each calculation uses a separate worker process, following
-test_halo_cache_consistency.py, because the tables and the stored
-initial sizes persist for the lifetime of a process.
-
-THE STATE
-
-The frozen NLA 3x2pt model (example2) with Limber galaxy-galaxy
-lensing (include_halo_IA supports Limber gs only), evaluated at its
-frozen point, with the IA fiducial
-
-  {a_1h, eta_1h, z_pivot}                   = {0.001, 0, 0.62}
-    (F21 red galaxies; no redshift evolution)
-  red sigmoids {lgM_cen, w_cen, lgM_sat, w_sat} = {13.0, 0.5, 12.5, 0.7}
-    (fiducial red-fraction sigmoids of centrals and satellites)
-  IA HOD {lgMmin, sigma_lgM, lgM1, lgM0, alpha, f_c}
-        = {13.17, 0.39, 14.53, 11.09, 1.27, 1.00}
-    (the default IA HOD: Coupon et al. 2012, red M_r < -21.8)
-
-NO SCALE CUTS. The production mask removes small-scale gammat and
-w entries, including the gs 1-halo signal. To calculate them, the
-model reads a temporary dataset with ones.mask and the diagonal of
-the saved covariance: the full covariance is not positive definite
-without cuts and the interface refuses it. This leaves frozen/
-untouched. Only the model vector is used; Python scores it with the
-saved covariance and the masks below.
-
-SCORING. Every judgment is a chi2 with a reference vector injected
-as truth, delta^T C^-1 delta, scored on the most aggressive
-positive-definite mask of the frozen covariance (all shear points
-plus 85 of the 165 points the production mask cuts;
-AGGRESSIVE_MASK_EXCLUDED below), with the production-mask number
-reported next to it.
-
-Assertions:
-
-  IA0. Invisible when off: with include_halo_IA = 0 the data vector
-       is bitwise identical to that of a model (in another process)
-       that never called the IA setters, both right after setting
-       the IA parameters and after switching the flag on, evaluating,
-       and switching it back off (the C_ss/C_gs caches key on the
-       flag). The flag-on vector must differ, so the check cannot
-       pass vacuously.
-
-  IA1-IA5. Convergence of the numerical knobs. Each arm computes, in
-       one worker and at identical settings, the flag-on vector and
-       the flag-off vector; their difference is the IA increment,
-       the part of the data vector the halo-model IA code produces.
-       The reference arm is accuracyboost 3 (test_accuracy.py's
-       all-knobs boost) and integration_accuracy 3 (the top of every
-       IA ladder: 1024 mass nodes, coarse k step 1). For each arm
-
-         chi2_IA = (inc_arm - inc_ref)^T C^-1 (inc_arm - inc_ref)
-
-       on the aggressive mask must stay below IA_ACCURACY_TOLERANCE.
-       The arms: IA1 production (accuracyboost 1, hdi 0), IA2
-       accuracyboost 2, IA3-IA5 integration_accuracy 1, 2, 3.
-       Why the increment and not the whole vector: accuracyboost and
-       integration_accuracy move every cosmolike table (N_ell, N_a,
-       the Limber node counts), so the whole-vector difference is the
-       whole code's numerical error, which test_accuracy.py reports
-       (advisory). Differencing the two vectors of one arm cancels
-       the terms the flag does not touch (lensing, clustering,
-       magnification: the same tables in both vectors), leaving the
-       numerical error of the change the flag makes: the halo.c IA
-       tables and the quadrature of the new IA legs, minus the
-       quadrature error of the NLA legs the flag removes. The
-       whole-vector chi2 is printed next to it (advisory). As in
-       test_accuracy.py, the reference carries its own (smaller)
-       error, so arm-vs-reference bounds the arm's error only while
-       the ladder converges. A vacuity guard requires the reference
-       increment itself to be large (MIN_IA_SIGNAL_CHI2). The
-       production arm also prints the size of the signal: the whole
-       increment, its 2-halo part (flag on at a_1h = 0 minus flag
-       off: mostly the (f_rc f_2h - 1) suppression of the NLA legs)
-       and its 1-halo part (a_1h = 0.001 minus a_1h = 0). The three
-       chi2 are not additive (cross terms); the 1-halo one sets how
-       sensitive this test is to the 1-halo tables.
-
-  IA6. halo_ia_lmax is live: at production settings, the lmax = 2
-       and 4 vectors differ from the lmax = 6 vector (a dead-knob
-       check), and returning to lmax = 6 reproduces the first vector
-       bit for bit (so the difference is the knob, not rebuild
-       noise). The chi2 of each truncation against lmax = 6 is
-       printed; there is no tolerance, the truncation is physics.
-       Needs the init_ntable_halo_ia_lmax binding; without it IA6
-       skips and says so.
-
-Slow (nine worker subprocesses, each a model build plus one
-evaluation; the reference arm is the expensive one): runs only with
-COCOA_HALO_SLOW=1, like the spectrum tier of test_halo.py. To run
-(from the Cocoa/ folder, cocoa environment active, start_cocoa.sh
-sourced):
+To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
     COCOA_HALO_SLOW=1 python -m pytest \\
       ./projects/roman_real/tests/data_vector/test_halo_ia_accuracy.py

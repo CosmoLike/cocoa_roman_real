@@ -1,78 +1,20 @@
 """Unit tests 20-21: race and thread-count checks of the halo-model IA.
 
-With include_halo_IA = 1 the Limber C_l^ss and C_l^gs engines add the
-halo-model intrinsic alignment of Fortuna et al. (2021): a 1-halo
-satellite term, a_1h(a) f_1h(k) S_dI(k, a) and a_1h(a)^2 f_1h(k)
-S_II(k, a), plus the NLA 2-halo term of the red centrals weighted by
-the red-central fraction f_rc(a). halo.c fills S_dI, S_II and f_rc in
-OpenMP loop nests (one table entry per (a row, halo) or (a row, k)
-pair) and the C_l engines read them inside their own parallel
-regions.
+halo.c fills the halo-model IA tables in OpenMP loops and the C_l engines
+read them in parallel regions. Correct code gives the same bits for every
+run and thread count, so both checks are bitwise. The state is the frozen
+NLA 3x2pt model with Limber gs, perturbative bias and the halo-IA fiducial
+set through ci.set_nuisance_ia_halo.
+  20. Ten in a row: the fiducial evaluated ten times on one model, with the
+      IA tables forced to refill before evaluations 2-10; chi2, data vector
+      and IA probes must equal the first bit for bit
+      (REQUIRED_OMP_THREADS).
+  21. Thread count: fresh workers at 1, 4 and 8 threads must agree bit for
+      bit (CAMB inputs and the flag-off vector are printed for attribution).
+Every model build runs in a worker subprocess. Runs only with
+COCOA_HALO_SLOW=1.
 
-Why a race shows up as nondeterminism. Two threads writing the same
-scratch slot, a thread reading a row another thread has not finished,
-or a table read before its single-threaded warm-up completed: each of
-these makes the result depend on how the threads happened to be
-scheduled. Correct code has no such dependence (every table entry is
-an independent computation with a fixed summation order), so the same
-inputs must give the same bits on every run and for every thread
-count. A race, by contrast, shows up as run-to-run noise (it moves
-with scheduling) or as a thread-count dependence (it moves with the
-partition of the loops). Both checks below are therefore bitwise: no
-tolerance could separate a rare race from float noise, and correct
-code needs none.
-
-The state is the frozen NLA 3x2pt model (example2) with Limber gs
-(adopt_limber_gs = 1; the halo-IA gs path is Limber-only),
-perturbative-bias galaxies (include_HOD_GX = 0; HOD x halo IA aborts)
-and the halo-IA fiducial set through ci.set_nuisance_ia_halo:
-a_1h = 0.001 (F21 red galaxies), eta_1h = 0, z_pivot = 0.62; the
-red-fraction sigmoids {lg M_cen, width_cen, lg M_sat, width_sat} =
-{13, 0.5, 12.5, 0.7} (the defaults); the IA-population HOD
-{lg M_min, sigma_lgM, lg M_1, lg M_0, alpha, f_c} =
-{12, 0.3, 13.3, 11.5, 1, 1} (Zheng et al. 2007 values). The
-red-central 2-halo amplitude is the frozen point's roman_A1.
-
-  20. Ten in a row: on one model instance, the fiducial point is
-      evaluated ten times (cobaya's cache bypassed, cached = False),
-      and before each of evaluations 2-10 the halo-IA tables are
-      forced to refill: one IA input is moved away (cycling through
-      a_1h, the red-satellite sigmoid centre and the IA-HOD lg M_0,
-      which changes the set of halos that do kernel work), the IA
-      probes are read at the moved state (which refills the tables
-      with different numbers and must change the probes, or the
-      refill was not forced), and the input is moved back. Every
-      evaluation's chi2, masked data vector and IA probe vector must
-      equal the first bit for bit. Run at REQUIRED_OMP_THREADS (4)
-      threads.
-  21. Thread count: the same point evaluated once in fresh worker
-      processes at OMP_NUM_THREADS = 1, 4 and 8 (OpenMP reads the
-      variable when the compiled library loads, and the likelihood
-      re-applies it before every evaluation, so each count needs its
-      own process). The IA probe vector, the data vector and the chi2
-      must be bitwise identical across the three counts. Two
-      attribution vectors are printed, not asserted: the CAMB inputs
-      the likelihood hands to cosmolike (a thread-dependent CAMB
-      would move everything downstream) and the data vector with
-      include_halo_IA = 0 (a flag-off vector that also moves locates
-      the nondeterminism outside the halo-IA path).
-
-The IA probes are the production readers at fixed points:
-ci.ia_f_red_central(a), ci.ia_p1h_dI(k, a) and ci.ia_p1h_II(k, a)
-at a = 0.4, 0.6, 0.8 and k = 0.1, 1, 10, 50 h/Mpc, all inside the
-source a range (the readers return 0 outside it; a zero probe would
-make the comparison vacuous, so every probe must be nonzero).
-
-Every model build runs in a worker subprocess of this file: the
-halo-IA flag and tables are process-wide statics of cosmolike, so the
-pytest process itself never initializes them and no later test module
-inherits them.
-
-Slow (one model build plus ten evaluations for test 20; three builds
-and six evaluations, one set on a single thread, for test 21): runs
-only with COCOA_HALO_SLOW=1, like the spectrum tier of test_halo.py.
-To run (from the Cocoa/ folder, cocoa environment active,
-start_cocoa.sh sourced):
+To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
     COCOA_HALO_SLOW=1 python -m pytest \\
       ./projects/roman_real/tests/data_vector/test_halo_ia_race.py

@@ -1,52 +1,16 @@
 """HOD galaxy power in the Limber C_l^gg and C_l^gs (include_HOD_GX).
 
-With include_HOD_GX = 1 the batched engines replace the perturbative
-galaxy bias with the halo-model spectra of halo.c,
-
-  C_l^gg = int da (dchi/da)/f_K^2 [ W_d^2 p_gg + 2 W_d W_m p_gm
-                                    + W_m^2 P_delta ],
-  C_l^gs = int da (dchi/da) ep2/f_K^2 [ W_d p_gm + W_m P_delta ]
-                                      (W_kappa - W_source C1),
-
-with W_d = W_gal (no bias factor; the bias lives inside the HOD) and
-W_m = W_mag ell_prefactor b_mag. The checks per probe:
-
-1. Structure in the magnification amplitude: C_l^gg(b_mag) is exactly
-   quadratic and C_l^gs(b_mag) exactly linear, the terms above and
-   nothing else. (b_mag = 0 flips the a-range gate of
-   redshift_spline.c, a discrete quadrature change, so every b_mag
-   here stays nonzero; the "magnification-free" arm uses 1e-3.)
-2. The pure-magnification coefficient, isolated by a second (gg) or
-   first (gs) difference, must agree with the same difference of the
-   standard engine: both integrate an identical W_m-power P_delta
-   term over identical nodes and weights, so this pins the HOD
-   quadrature against the production engine to floating-point
-   cancellation noise.
-3. Turning the flag off returns the standard C_l bitwise (the caches
-   key on the flag in both directions).
-4. At the lowest multipole and near-zero b_mag, p_gg -> bgal^2
-   P_delta and p_gm -> bgal P_delta, so C^HOD/C^std(b1 = 1) tracks
-   bgal^2 (gg) and bgal (gs). Loose: bgal varies over the bin, the
-   HMx 2-halo correction enters, and weak-signal ggl pairs amplify
-   the model difference, so the gs bound is on the median.
-
-Here b_mag = alpha * bmag0 with bmag0 = 0.6 + 0.05 i for lens bin i, so
-a function of b_mag is sampled at alpha = 1, 2, 3 (4). For a polynomial
-in alpha the finite differences
-
-  f(4) - 3 f(3) + 3 f(2) - f(1) = 0   (any quadratic)
-  f(3) - 2 f(2) + f(1)          = 0   (any linear function)
-
-test the structure, while f(3) - 2 f(2) + f(1) of a quadratic (twice its
-alpha^2 coefficient) and f(2) - f(1) of a linear function (its slope)
-isolate the magnification terms compared in check 2.
-
-The state is the frozen NLA 3x2pt model (example2): the gs HOD path
-supports NLA only and aborts under TATT (test_halo's own halo state is
-example1 + TATT, which is fine for the gg-only checks but not here).
-
-Slow (a model build plus several C_l table rebuilds): runs only with
-COCOA_HALO_SLOW=1, like the spectrum tier of test_halo.py.
+With include_HOD_GX = 1 the engines replace the perturbative galaxy bias
+with the halo.c spectra p_gg and p_gm. With b_mag = alpha * bmag0
+sampled at alpha = 1, 2, 3 (4), finite differences check per probe:
+  1. C_l^gg is exactly quadratic and C_l^gs exactly linear in b_mag;
+  2. the pure-magnification coefficient equals that of the standard
+     engine (same quadrature) to cancellation noise;
+  3. the flag off returns the standard C_l bitwise;
+  4. at the lowest multipole and small b_mag, C^HOD/C^std tracks bgal^2
+     (gg) and bgal (gs), loosely (median bound for gs).
+The state is the frozen NLA 3x2pt model (the gs HOD path aborts under
+TATT). Runs only with COCOA_HALO_SLOW=1.
 """
 import os
 import numpy as np

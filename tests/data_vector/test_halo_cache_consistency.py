@@ -1,59 +1,16 @@
 """Unit test: halo-model cache invalidation (the halo parameter ladder).
 
-halo.c caches every expensive table behind its own keys (the spectra
-p_gm, p_gg, the HOD tables ngal/bgal, and the shared sigma^2(M),
-dlnnu/dlnM and bias_norm tables), and cosmo2D.c's HOD mode
-(include_HOD_GX = 1) reads p_gm/p_gg into the Limber C_l^gg and
-C_l^gs. A partial-invalidation bug (one sector's update failing to
-rebuild a table another sector consumes) produces silently wrong
-spectra only in mixed update sequences, which the per-point suites
-never exercise. This is test_cache_consistency.py's ladder, extended
-to the halo sectors, with the HOD C_l live.
+test_cache_consistency.py's ladder extended to the halo sectors, with the
+HOD C_l live (include_HOD_GX = 1). In one process the ladder moves one
+sector per step (cosmology, HOD, galaxy concentration, IA, source photo-z,
+shear calibration; the halo sectors through set_nuisance_hod) and records
+the masked HOD 3x2pt vector and the halo probes p_gm, p_gg, ngal, bgal.
+Assertions: every step changes the vector; a no-op update and the return
+after a scramble are bitwise exact; a mirrored ladder and a fresh
+subprocess land on the same vectors bit for bit. Cobaya's cache is
+bypassed. Runs only with COCOA_HALO_SLOW=1.
 
-The test walks a deterministic ladder in one process, evaluating the
-model after every step (each sector's later steps keep the earlier
-sectors at their last values, so the ladder ends at one well-defined
-point):
-
-    3 x cosmology-only steps          (omegam, H0, As_1e9)
-    3 x HOD-only steps                (every bin's lg M_min and alpha)
-    3 x galaxy-concentration steps    (every bin's gc)
-    3 x IA-only steps                 (A1, A2, BTA)
-    3 x source-photo-z steps          (every DZ_S shift)
-    3 x shear-calibration steps       (every M)
-
-The halo sectors are not sampled parameters: the ladder sets them
-through the interface (set_nuisance_hod), which redraws their cache
-tag only when a value changes, so every other table stays cached
-across a step: exactly the partial-invalidation case under test.
-After every step the test records two vectors:
-
-  dv   = the masked HOD 3x2pt data vector (Limber gg and gs, NLA);
-  halo = the halo probes at fixed (k, a, bin) points: p_gm, p_gg,
-         ngal, bgal.
-
-Assertions:
-  1. every ladder step changes the data vector (a dead sector flag
-     would pass the later checks vacuously);
-  2. a no-op update (the final point again) leaves both vectors
-     bitwise unchanged;
-  3. after a scramble (every sector moved at once, galaxy bias
-     included), returning to the ladder's final point reproduces both
-     vectors bit for bit;
-  4. a second model instance walking the mirrored ladder lands on the
-     same vectors bit for bit;
-  5. a fresh process (a subprocess: cosmolike's tables are
-     per-process statics, so a second model instance in this process
-     is not fresh) that evaluates the final point once, with every
-     cache built from scratch, reproduces both vectors bit for bit.
-
-Every evaluation forces a full recomputation (cobaya's cache is
-bypassed), so each assertion tests cosmolike's own invalidation.
-
-Slow (several dozen full HOD evaluations plus the fresh subprocess):
-runs only with COCOA_HALO_SLOW=1, like the spectrum tier of
-test_halo.py. To run (from the Cocoa/ folder, cocoa environment
-active, start_cocoa.sh sourced):
+To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
     COCOA_HALO_SLOW=1 python -m pytest \\
       ./projects/roman_real/tests/data_vector/test_halo_cache_consistency.py

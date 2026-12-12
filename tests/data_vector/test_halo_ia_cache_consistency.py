@@ -1,95 +1,18 @@
 """Unit test: halo-model IA cache invalidation (the IA parameter ladder).
 
-The halo-model intrinsic alignment (Fortuna et al. 2021, one IA
-population over the source redshift range) lives in one halo.c table
-owner, ia_tables: the 1-halo spectra S_dI and S_II of the red
-satellites and the red-central fraction f_rc(a), tabulated on
-(a, ln k) over the source a range. Its refill is keyed on the
-cosmology, Ntable, the IA-halo nuisance tag (random_ia_halo), the
-source n(z) tag and the source photo-z tag; the last because the
-source a range the tables live on is re-read at every refill.
-cosmo2D.c reads those tables into the Limber C_l^ss and C_l^gs when
-include_halo_IA = 1, and its C_ss/C_gs caches key on the flag and on
-random_ia_halo. A partial-invalidation bug (one sector's update
-failing to rebuild a table another sector consumes) produces
-silently wrong spectra only in mixed update sequences, which the
-per-point suites never exercise. This is
-test_halo_cache_consistency.py's ladder, applied to the IA sectors.
+The halo-model IA tables (ia_tables in halo.c: S_dI, S_II and f_rc(a))
+refill on the cosmology, Ntable, random_ia_halo and the source n(z) and
+photo-z tags. The model is the frozen NLA example2 3x2pt with Limber gs,
+perturbative bias and include_halo_IA = 1. The ladder moves one sector per
+step (cosmology, IA halo, NLA amplitude, source photo-z, shear calibration,
+galaxy bias) and records the masked vector and the IA probes.
+Assertions: each step changes the vector (and the IA probes only for the
+sectors the tables read); a no-op update and the return after a scramble
+are bitwise exact; a mirrored ladder and a fresh subprocess agree bit for
+bit. test_halo_ia_flag_flip turns the flag 1 -> 0 -> 1 -> 0 and checks
+the caches key on it. Runs only with COCOA_HALO_SLOW=1.
 
-The model: the frozen NLA example2 3x2pt configuration with Limber
-C_l^gs (the halo-IA gs engine is Limber-only) and perturbative galaxy
-bias (include_HOD_GX = 0: HOD x halo IA aborts), include_halo_IA = 1.
-The sampled NLA amplitude roman_A1_* is the red-central (2-halo)
-amplitude in this model.
-
-The test walks a deterministic ladder in one process, evaluating the
-model after every step (each sector's later steps keep the earlier
-sectors at their last values, so the ladder ends at one well-defined
-point):
-
-    3 x cosmology-only steps          (omegam, H0, As_1e9)
-    3 x IA-halo-only steps            (set_nuisance_ia_halo; step s
-                                       moves subset (s - 1) mod 3:
-                                       {a_1h, eta_1h}, the four red
-                                       sigmoid parameters, the IA HOD
-                                       lg M_min and alpha)
-    3 x NLA-amplitude steps           (every sampled roman_A1_*)
-    3 x source-photo-z steps          (every DZ_S shift)
-    3 x shear-calibration steps       (every M)
-    3 x galaxy-bias steps             (every B1, which enters gs)
-
-The IA-halo sector is not sampled: the ladder sets it through the
-interface setter, which redraws random_ia_halo only when a value
-changes, so every other table stays cached across a step: exactly
-the partial-invalidation case under test. The IA-halo fiducial is
-a_1h = 0.001 (F21 red), eta_1h = 0, z_pivot = 0.62, with the
-defaults for the rest: the red sigmoids {13.0, 0.5, 12.5, 0.7} and
-the IA HOD row of Coupon et al. 2012 red galaxies M_r < -21.8,
-{13.17, 0.39, 14.53, 11.09, 1.27, 1.00}. After every step the test
-records two vectors:
-
-  dv = the masked 3x2pt data vector;
-  ia = the IA probes at fixed points: ia_f_red_central(a),
-       ia_p1h_dI(k, a) and ia_p1h_II(k, a) at (k, a) spanning the
-       source range (a in [0.2, 0.999] for the frozen n(z)), and
-       ia_window_2h(k).
-
-Assertions (test_halo_ia_cache_consistency):
-  1. every ladder step changes the data vector; the cosmology and
-     IA-halo steps also change the IA probes, and the NLA, shear-
-     calibration and galaxy-bias steps leave them bitwise unchanged
-     (the tables read none of those parameters); a dead sector flag
-     would pass the later checks vacuously. The photo-z steps are
-     checked on dv only: whether they move the IA probes depends on
-     whether the shifts move the source a range, which the fresh-
-     process check (5) covers either way;
-  2. a no-op update (the final point again) leaves both vectors
-     bitwise unchanged;
-  3. after a scramble (every sector moved at once), returning to the
-     ladder's final point reproduces both vectors bit for bit;
-  4. a second model instance walking the mirrored ladder lands on the
-     same vectors bit for bit;
-  5. a fresh process (a subprocess: cosmolike's tables are
-     per-process statics, so a second model instance in this process
-     is not fresh) that evaluates the final point once, with every
-     cache built from scratch, reproduces both vectors bit for bit.
-
-Flag flip (test_halo_ia_flag_flip), at the fiducial point: turning
-include_halo_IA 1 -> 0 -> 1 -> 0 with nothing else changed must move
-the data vector (the flag is live), leave the IA probes bitwise
-unchanged (the tables do not read the flag), and return bitwise to
-the recorded vectors of each flag value (the C_ss/C_gs caches key on
-the flag).
-
-Every evaluation forces a full recomputation (cobaya's cache is
-bypassed), so each assertion tests cosmolike's own invalidation.
-include_halo_IA is a process-wide static: the class teardown resets
-it to 0 for the next test module's models.
-
-Slow (about fifty full 3x2pt evaluations plus the fresh subprocess):
-runs only with COCOA_HALO_SLOW=1, like the spectrum tier of
-test_halo.py. To run (from the Cocoa/ folder, cocoa environment
-active, start_cocoa.sh sourced):
+To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 
     COCOA_HALO_SLOW=1 python -m pytest \\
       ./projects/roman_real/tests/data_vector/test_halo_ia_cache_consistency.py

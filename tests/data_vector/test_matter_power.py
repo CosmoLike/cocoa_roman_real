@@ -18,25 +18,15 @@ import cocoa_test_utils as u
 
 # Baryonic feedback accuracy checks BF0-BF7: default vs high accuracy.
 #
-# The class these checks live in is built by the shared factory
-# baryon_accuracy_suite (cosmolike_core/shared_test_units/suites.py), and
-# what each check means physically is documented in the cosmolike_core
-# README's shared data-vector checks, baryonic-feedback section. In
-# short: each check evaluates this project's example1 configuration
-# (cosmic shear, NLA) with the bfmt theory block computing one feedback
-# method and reports the advisory delta
+# Built by baryon_accuracy_suite (cosmolike_core/shared_test_units/suites.py;
+# the physics is in the cosmolike_core README, baryonic-feedback section).
+# Each check evaluates example1 (cosmic shear, NLA) with one bfmt feedback
+# method and reports an advisory delta chi2 between default and high
+# accuracy; BF0 scans the accuracy knobs one at a time. Methods and points:
+# cocoa_test_utils.BARYON_METHODS and BARYON_POINT_OVERRIDES. Expect minutes
+# per check.
 #
-#     delta chi2 = (m_default - m_high)^T C^-1 (m_default - m_high),
-#
-# using the same survey inverse covariance for both predictions, and
-# BF0 scans the accuracy knobs one at a time with the Akino SP(k)
-# method on. The methods and their fixed parameter points live in
-# cocoa_test_utils.BARYON_METHODS and BARYON_POINT_OVERRIDES.
-#
-# This file adds to test_accuracy.py and does not replace or modify
-# it. Two evaluations per check, one of them at high accuracy: expect
-# minutes per check. To run only this file (from the Cocoa/ folder,
-# cocoa environment active, start_cocoa.sh sourced):
+# To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py::TestBaryonAccuracyAdvisory
 
@@ -48,28 +38,13 @@ TestBaryonAccuracyAdvisory = u.baryon_accuracy_suite(u)
 
 # Baryonic feedback drift tests and the EMUL2 provider check.
 #
-# The class these tests live in is built by the shared factory
-# baryon_drift_suite (cosmolike_core/shared_test_units/suites.py), and what
-# each test means physically is documented in the cosmolike_core
-# README's shared data-vector checks, baryonic-feedback section. In
-# short: each test evaluates this project's example1 configuration
-# (cosmic shear, NLA) with the bfmt theory block computing one feedback
-# method, against that method's frozen data vector (written at freeze
-# time by generate_frozen_reference.py --baryons, when the chi2 against
-# it was zero by construction), so the assertion
+# Built by baryon_drift_suite (cosmolike_core/shared_test_units/suites.py).
+# Each test evaluates example1 with one bfmt feedback method against that
+# method's frozen data vector (generate_frozen_reference.py --baryons) and
+# asserts chi2 <= chi2_tolerance. The EMUL2 check injects a theory block to
+# test how the likelihood applies the factors and handles an invalid result.
 #
-#     chi2 <= chi2_tolerance
-#
-# pins the whole feedback pipeline against drift. The methods and their
-# fixed parameter points live in cocoa_test_utils.BARYON_METHODS and
-# BARYON_POINT_OVERRIDES.
-#
-# The EMUL2 check uses an injected theory block to isolate how the likelihood
-# applies the factors to nonlinear power and handles an invalid result.
-#
-# One evaluation per drift test: expect minutes per test. To run only this
-# file (from the Cocoa/ folder, cocoa environment active,
-# start_cocoa.sh sourced):
+# To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py -k "TestBaryonDrift or test_emul2_applies_external_baryon_suppression"
 
@@ -177,27 +152,12 @@ def test_emul2_applies_external_baryon_suppression():
 
 # Unit test 19: the OpenMP race check with EuclidEmulator2 on.
 #
-# Cocoa pins a modified EuclidEmulator2 (the EE2_GIT_COMMIT of
-# set_installation_options.sh): OpenMP threading, a 1,010-redshift
-# capacity, the get_boost2 API with a pre-built emulator, memory-leak
-# fixes, and a bilinear interpolation with a border fix (the
-# repository's README, external_modules/code/euclidemu2/README.md,
-# documents them).
+# The fiducial fresh and as the 10th of 10 cosmologies, with the nonlinear
+# P(k) from the Cocoa build of EE2 (non_linear_emul: 1), must agree within
+# RACE_TOLERANCE. The comparison with the original EE2 code is test 18 of
+# lsst_y1; the numbers are shared.
 #
-# The test is the race check with EE2 on: the fiducial evaluated
-# fresh and again as the 10th of 10 cosmologies on one model
-# instance, with the nonlinear P(k) from EE2 (non_linear_emul: 1).
-# EE2's compute is OpenMP-threaded, so leaked state or a thread race
-# inside it shifts the second fiducial value; the two must agree
-# within RACE_TOLERANCE (1e-4).
-#
-# The physics gate on the modifications (the unmodified build compiled
-# side by side at test time and scored against the installed one) runs
-# as test 18 of the lsst_y1 project (its tests/data_vector/test_matter_power.py);
-# the numbers are shared, so it is not repeated here.
-#
-# To run (from the Cocoa/ folder, cocoa environment active,
-# start_cocoa.sh sourced):
+# To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
 #     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py::TestEE2Race
 
@@ -216,30 +176,15 @@ TestEE2Race = u.ee2_suite(
 )
 
 
-# NL1. example1 (cosmic shear): the comparison under the cosmic-shear
-#      masked inverse covariance.
-# NL2. example2 (3x2pt): the same comparison on the 3x2pt likelihood,
-#      so the nonlinear power is also scored inside galaxy clustering
-#      and galaxy-galaxy lensing, under the 3x2pt covariance.
+# NL1. example1 (cosmic shear) and NL2. example2 (3x2pt): Halofit against
+# the emulator under each masked inverse covariance. No pass/fail: the
+# numbers show how much of the error budget the difference uses under the
+# scale cuts (--mask, see conftest.py). NL2 does not run under --mask=ones:
+# CosmoLike rejects that covariance as not positive definite.
 #
-# There is no pass/fail: the numbers say how much of the statistical
-# error budget the Halofit-vs-emulator difference consumes under the
-# chosen scale cuts, that is, whether Halofit can be used in a real-data
-# analysis with this mask. The checks read the --mask option of the
-# comparison sweeps (conftest.py): --mask=frozen (the default) keeps
-# the frozen contract's example1.mask scale cuts, --mask=ones keeps
-# every data point (no scale cuts).
+# To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
-# To run (from the Cocoa/ folder, cocoa environment active,
-# start_cocoa.sh sourced):
-#
-#     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py::TestHalofitVsEE2
-#
-#     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py::TestHalofitVsEE2 --mask=ones
-#
-# On this project NL2 does not run under --mask=ones: cosmolike
-# rejects the all-ones covariance as not positive definite (the
-# README records the measurement).
+#     python -m pytest ./projects/roman_real/tests/data_vector/test_matter_power.py::TestHalofitVsEE2 [--mask=ones]
 
 # The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level

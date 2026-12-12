@@ -15,69 +15,21 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(
 import cocoa_test_utils as u
 
 
-# Unit tests 16-18: cfastpt vs python FAST-PT, compared directly.
+# Unit tests 16-18: cfastpt vs Python FAST-PT, compared directly.
 #
-# Cosmolike offers two implementations of the perturbation-theory
-# integrals that the TATT intrinsic-alignment model needs: cfastpt, a C
-# implementation built into the cosmolike interface (`IA_code: 0`, the
-# default), and the python FAST-PT package used through the fastpt
-# theory block (`IA_code: 1`).
+# TATT needs perturbation-theory integrals from cfastpt (C, IA_code: 0, the
+# default) or the Python FAST-PT theory block (IA_code: 1). Tests 16-18
+# (example1, example2, example2_2x2pt) evaluate the 30 points of
+# FASTPT_COMPARISON_POINTS with cfastpt, FASTPT at FASTPT_LOW_SETTINGS (pass
+# rule: delta chi2 against cfastpt) and FASTPT at FASTPT_HIGH_SETTINGS
+# (advisory), each in its own subprocess. --high=1 repeats them at the
+# pushed settings; --mask selects the scale cuts (see conftest.py). The
+# 3x2pt sweep does not run under --mask=ones: CosmoLike rejects that
+# covariance as not positive definite. The design is shared with lsst_y1.
 #
-# 16. example1 (cosmic shear): the same 30 hard-coded points
-#      across the intrinsic-alignment prior (FASTPT_COMPARISON_POINTS:
-#      20 drawn across the prior boxes plus a one-parameter-at-a-time
-#      family; cosmology fixed at the frozen fiducial) evaluated three
-#      times: with cfastpt, with FASTPT at the pass configuration
-#      (FASTPT_LOW_SETTINGS, hard-coded), and with FASTPT at the
-#      doubled boosts (FASTPT_HIGH_SETTINGS). Every block prints its
-#      theory vector at every point, and the CFASTPT vector is the fiducial of that
-#      point: its own chi2 against it is zero by construction, so the
-#      pass rule is the chi2 of the FASTPT(low) vector against it
-#      (delta^T C^-1 delta, a pure second-order deviation; a chi2
-#      difference against the shipped data would ride the slope
-#      instead). FASTPT(high)'s deviation is printed as the advisory
-#      FAST-PT grid response. Each configuration runs in its own
-#      subprocess, so no cache survives from one block to the next;
-#      inside a block the shared cosmology makes CAMB run once and the
-#      30 points cheap.
-# 17. example2 (3x2pt): the same three-block sweep as test 16 on the
-#      3x2pt likelihood, so the TATT terms are also scored inside
-#      galaxy-galaxy lensing and under the 3x2pt covariance. The
-#      frozen configuration fixes the one-loop bias amplitudes
-#      (roman_B2_*) at zero, so the one-loop galaxy-bias tables both
-#      implementations compute multiply by zero here: this sweep
-#      compares the intrinsic-alignment tables only, on the wider
-#      data vector.
-# 18. example2_2x2pt (2x2pt): the same sweep on the 2x2pt likelihood
-#      (galaxy clustering plus galaxy-galaxy lensing, cosmic shear
-#      dropped). Clustering carries no intrinsic alignment, so here
-#      the TATT tables are scored through galaxy-galaxy lensing
-#      alone, under the 2x2pt covariance; roman_B2_* stays zero as
-#      in test 17.
+# To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
-# To run (from the Cocoa/ folder, cocoa environment active,
-# start_cocoa.sh sourced):
-#
-#     python -m pytest ./projects/roman_real/tests/data_vector/test_fastpt.py::TestCfastptVsFastptSweep
-#
-# --high=1 repeats every block at the pushed camb/cosmolike settings
-# of the low-vs-high accuracy checks; the full comparison is one run
-# without the option and one with it.
-#
-# The tests also read the --mask option (see conftest.py):
-# --mask=frozen (the default) keeps the frozen contract's
-# example1.mask scale cuts, and --mask=ones keeps every data point
-# (no scale cuts), the strictest comparison; the 0.2 pass rule
-# applies unchanged:
-#
-#     python -m pytest ./projects/roman_real/tests/data_vector/test_fastpt.py::TestCfastptVsFastptSweep --mask=ones
-#
-# On this project the 3x2pt sweep does not run under --mask=ones:
-# cosmolike rejects the all-ones covariance as not positive definite
-# (the README records the measurement).
-#
-# The design and the point values are shared with lsst_y1's tests
-# 15-17; see that project's tests/README.md for the full discussion.
+#     python -m pytest ./projects/roman_real/tests/data_vector/test_fastpt.py::TestCfastptVsFastptSweep [--mask=ones]
 
 # The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level
