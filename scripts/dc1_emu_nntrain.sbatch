@@ -1,76 +1,64 @@
 #!/bin/bash
-# NN training sbatch for DC1 emulators.
-# Trains one probe per array task: 0=cosmic_shear, 1=galaxy_galaxy_lensing, 2=galaxy_clustering
+# -----------------------------------------------------------------------------
+# Train the DC1 per-probe MLP emulators (one array task per probe):
+#   0 = cosmic_shear, 1 = galaxy_galaxy_lensing, 2 = galaxy_clustering
 #
-# NOTE: train_emulator.py has a bug — args.probe is referenced but --probe is not
-# defined in its argparse. You may need to add the following to train_emulator.py:
-#   parser.add_argument("--probe", dest="probe", type=str, required=True)
-# Before running this sbatch.
+# Submit from the Cocoa root directory:
+#   sbatch --array=0-2 ./projects/roman_real/scripts/dc1_emu_nntrain.sbatch
 #
-# Also: the train/valid/test data file paths in dc1_nn_training.yaml need to be
-# set for each probe. The sbatch dynamically passes them via --train_dvs etc.
-# if train_emulator.py supports those args, otherwise edit dc1_nn_training.yaml directly.
+# Set EMU_DATA_PATH to the directory with the files listed in
+# emulators/dc1_nn_training.yaml (default: projects/roman_real/chains/), e.g.
+#   sbatch --array=0-2 --export=ALL,EMU_DATA_PATH=/path/to/emu_training_data \
+#     ./projects/roman_real/scripts/dc1_emu_nntrain.sbatch
 #
-# Submit as array job: sbatch --array=0-2 dc1_emu_nntrain.sbatch
-
+# Outputs (names set in dc1_nn_training.yaml): emulators/nla_*/dc1_*_MLP.{pt,h5}
+# and dc1_*_MLP_losses.txt. Note: these overwrite the released models.
+#
+# The #SBATCH account/partition/qos lines below are site specific (UArizona).
+# -----------------------------------------------------------------------------
 #SBATCH --job-name=DC1NNTRAIN
 #SBATCH --output=DC1NNTRAIN-%A_%a.out
 #SBATCH --error=DC1NNTRAIN-%A_%a.out.err
 #SBATCH --nodes=1
-#SBATCH --ntasks=2
+#SBATCH --ntasks=1
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:1
+#SBATCH --time=24:00:00
 #SBATCH --partition=gpu_standard
 #SBATCH --account=behroozi
 #SBATCH --qos=user_qos_behroozi
-#SBATCH --time=24:00:00
-
-module purge > /dev/null 2>&1
-source ~/.bashrc 
 
 echo Running on host `hostname`
 echo Time is `date`
 echo Directory is `pwd`
 
-cd /groups/behroozi/hbowden/cocoa_sbu/Cocoa
-conda activate cocoa_310
-source start_cocoa.sh
+cd $SLURM_SUBMIT_DIR
+if [ -z "${ROOTDIR}" ]; then
+  sleep $(( 5 + ${SLURM_ARRAY_TASK_ID:-0}*25 )) # avoid simultaneous start_cocoa.sh
+  conda activate ${COCOA_CONDA_ENV:-cocoa}
+  source start_cocoa.sh
+fi
 
 export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}
 
-#declare -a probes=( 'cosmic_shear' 'galaxy_galaxy_lensing' 'galaxy_clustering' )
-#declare -a fileroot=( 'emulators/nla_cosmic_shear' 'emulators/nla_ggl' 'emulators/nla_wtheta' )
-#declare -a prefix=( 'dc1_cs' 'dc1_ggl' 'dc1_gc' )
+declare -i AID=${SLURM_ARRAY_TASK_ID:-0}
+declare -a probes=( 'cosmic_shear' 'galaxy_galaxy_lensing' 'galaxy_clustering' )
+(( AID < ${#probes[@]} )) || { echo "array index must be 0-2"; exit 1; }
 
-probe='cosmic_shear'
-fr='emulators/nla_cosmic_shear'
-pfx='dc1_cs'
+DATA_PATH="${EMU_DATA_PATH:-${ROOTDIR}/projects/roman_real/chains}"
 
-#probe='galaxy_galaxy_lensing'
-#fr='emulators/nla_ggl'
-#pfx='dc1_ggl'
-
-#probe='galaxy_clustering'
-#fr='emulators/nla_wtheta'
-#pfx='dc1_gc'
-
-#probe="${probes[$AID]}"
-#fr="${fileroot[$AID]}"
-#pfx="${prefix[$AID]}"
-
-export rootprog="external_modules/code/emulators/emultrf/emultraining"
-
-# Before running, edit dc1_nn_training.yaml to set the correct data file paths
-# for the probe you're training, or pass them as arguments if supported.
-${ROOTDIR}/.local/bin/python ${rootprog}/train_emulator.py \
-  --yaml "projects/roman_real/emulators/dc1_nn_training.yaml" \
-  --root "projects/roman_real/" \
-  --fileroot "${fr}/" \
-  --probe "${probe}" \
+# --val_fraction 0.0: validate on the independent validation file. The training
+# data come from an autocorrelated MCMC chain, so a split of the training set
+# is not an independent check. (The released models were trained with
+# --val_fraction 0.2 before this was changed.)
+"${ROOTDIR}/.local/bin/python" ./external_modules/code/emulators/emultrf/emultraining/train_emulator.py \
+  --yaml projects/roman_real/emulators/dc1_nn_training.yaml \
+  --probe "${probes[$AID]}" \
+  --data_path "${DATA_PATH}" \
   --epochs 250 \
   --batchsize 512 \
   --learningrate 1e-3 \
   --weight_decay 1e-4 \
   --save_losses True \
   --mask False \
-  --val_fraction 0.2
+  --val_fraction 0.0

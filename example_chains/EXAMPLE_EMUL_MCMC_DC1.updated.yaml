@@ -1,0 +1,901 @@
+theory:
+  emul_cosmic_shear:
+    renames: null
+    extra_args:
+      device: cuda
+      file:
+      - ./projects/roman_real/emulators/nla_cosmic_shear/dc1_cs_MLP.pt
+      extra:
+      - ./projects/roman_real/emulators/nla_cosmic_shear/dc1_cs_MLP.h5
+      ord:
+      - - As_1e9
+        - ns
+        - H0
+        - omegab
+        - omegam
+        - roman_DZ_S1
+        - roman_DZ_S2
+        - roman_DZ_S3
+        - roman_DZ_S4
+        - roman_DZ_S5
+        - roman_DZ_S6
+        - roman_DZ_S7
+        - roman_DZ_S8
+        - roman_A1_1
+        - roman_A1_2
+      fast_params:
+      - - roman_M1
+        - roman_M2
+        - roman_M3
+        - roman_M4
+        - roman_M5
+        - roman_M6
+        - roman_M7
+        - roman_M8
+      extrapar:
+      - MLA: MLP
+        INT_DIM_RES: 512
+        OUTPUT_DIM: 1080
+    speed: -1
+    stop_at_error: true
+    version: null
+    path: ./cobaya/cobaya/theories/
+    input_params:
+    - As_1e9
+    - ns
+    - H0
+    - omegab
+    - omegam
+    - roman_DZ_S1
+    - roman_DZ_S2
+    - roman_DZ_S3
+    - roman_DZ_S4
+    - roman_DZ_S5
+    - roman_DZ_S6
+    - roman_DZ_S7
+    - roman_DZ_S8
+    - roman_A1_1
+    - roman_A1_2
+    output_params: []
+  emul_ggl:
+    renames: null
+    extra_args:
+      device: cuda
+      file:
+      - ./projects/roman_real/emulators/nla_ggl/dc1_ggl_MLP.pt
+      extra:
+      - ./projects/roman_real/emulators/nla_ggl/dc1_ggl_MLP.h5
+      ord:
+      - - As_1e9
+        - ns
+        - H0
+        - omegab
+        - omegam
+        - roman_DZ_S1
+        - roman_DZ_S2
+        - roman_DZ_S3
+        - roman_DZ_S4
+        - roman_DZ_S5
+        - roman_DZ_S6
+        - roman_DZ_S7
+        - roman_DZ_S8
+        - roman_A1_1
+        - roman_A1_2
+        - roman_B1_1
+        - roman_B1_2
+        - roman_B1_3
+        - roman_B1_4
+        - roman_B1_5
+        - roman_B1_6
+        - roman_B1_7
+        - roman_B1_8
+      fast_params:
+      - - roman_M1
+        - roman_M2
+        - roman_M3
+        - roman_M4
+        - roman_M5
+        - roman_M6
+        - roman_M7
+        - roman_M8
+      extrapar:
+      - MLA: MLP
+        INT_DIM_RES: 1024
+        OUTPUT_DIM: 915
+    speed: -1
+    stop_at_error: true
+    version: null
+    path: ./cobaya/cobaya/theories/
+    input_params:
+    - As_1e9
+    - ns
+    - H0
+    - omegab
+    - omegam
+    - roman_DZ_S1
+    - roman_DZ_S2
+    - roman_DZ_S3
+    - roman_DZ_S4
+    - roman_DZ_S5
+    - roman_DZ_S6
+    - roman_DZ_S7
+    - roman_DZ_S8
+    - roman_A1_1
+    - roman_A1_2
+    - roman_B1_1
+    - roman_B1_2
+    - roman_B1_3
+    - roman_B1_4
+    - roman_B1_5
+    - roman_B1_6
+    - roman_B1_7
+    - roman_B1_8
+    output_params: []
+  emul_wtheta:
+    renames: null
+    extra_args:
+      device: cuda
+      file:
+      - ./projects/roman_real/emulators/nla_wtheta/dc1_gc_MLP.pt
+      extra:
+      - ./projects/roman_real/emulators/nla_wtheta/dc1_gc_MLP.h5
+      ord:
+      - - As_1e9
+        - ns
+        - H0
+        - omegab
+        - omegam
+        - roman_DZ_S1
+        - roman_DZ_S2
+        - roman_DZ_S3
+        - roman_DZ_S4
+        - roman_DZ_S5
+        - roman_DZ_S6
+        - roman_DZ_S7
+        - roman_DZ_S8
+        - roman_B1_1
+        - roman_B1_2
+        - roman_B1_3
+        - roman_B1_4
+        - roman_B1_5
+        - roman_B1_6
+        - roman_B1_7
+        - roman_B1_8
+      extrapar:
+      - MLA: MLP
+        INT_DIM_RES: 1024
+        OUTPUT_DIM: 120
+    speed: -1
+    stop_at_error: true
+    version: null
+    path: ./cobaya/cobaya/theories/
+    input_params:
+    - As_1e9
+    - ns
+    - H0
+    - omegab
+    - omegam
+    - roman_DZ_S1
+    - roman_DZ_S2
+    - roman_DZ_S3
+    - roman_DZ_S4
+    - roman_DZ_S5
+    - roman_DZ_S6
+    - roman_DZ_S7
+    - roman_DZ_S8
+    - roman_B1_1
+    - roman_B1_2
+    - roman_B1_3
+    - roman_B1_4
+    - roman_B1_5
+    - roman_B1_6
+    - roman_B1_7
+    - roman_B1_8
+    output_params: []
+likelihood:
+  roman_real.combo_3x2pt:
+    path: ./external_modules/data/roman_real
+    data_file: challenge1.dataset
+    accuracyboost: 1.0
+    integration_accuracy: 0
+    lmax: 100000
+    kmax_boltzmann: 7.5
+    speed: 1
+    non_linear_emul: 2
+    debug: false
+    IA_redshift_evolution: 3
+    IA_model: 0
+    external_nz_modeling: 0
+    use_emulator: 1
+    ggl_exclude:
+    - - 6
+      - 0
+    - - 7
+      - 0
+    - - 7
+      - 1
+    bias_model:
+    - 0
+    - 0
+    - 0
+    - 1
+    - 0
+    add_baryons_on_dv: false
+    which_bsims_add_on_dv: antilles-2
+    use_baryon_pca: false
+    create_baryon_pca: false
+    baryon_pca_select_sims: antilles-2-99/antilles-101-378/antilles-380-400
+    filename_baryon_pca: ./projects/desy1xplanck/chains/pca.txt
+    print_datavector: false
+    print_datavector_file: ./projects/roman_real/chains/theory.modelvector
+    type: []
+    stop_at_error: false
+    version: null
+    input_params:
+    - H0
+    - roman_DZ_S1
+    - roman_DZ_S2
+    - roman_DZ_S3
+    - roman_DZ_S4
+    - roman_DZ_S5
+    - roman_DZ_S6
+    - roman_DZ_S7
+    - roman_DZ_S8
+    - roman_M1
+    - roman_M2
+    - roman_M3
+    - roman_M4
+    - roman_M5
+    - roman_M6
+    - roman_M7
+    - roman_M8
+    - roman_A1_1
+    - roman_A1_2
+    - roman_A2_1
+    - roman_A2_2
+    - roman_BTA_1
+    - roman_B1_1
+    - roman_B1_2
+    - roman_B1_3
+    - roman_B1_4
+    - roman_B1_5
+    - roman_B1_6
+    - roman_B1_7
+    - roman_B1_8
+    - roman_PM1
+    - roman_PM2
+    - roman_PM3
+    - roman_PM4
+    - roman_PM5
+    - roman_PM6
+    - roman_PM7
+    - roman_PM8
+    - roman_DZ_L1
+    - roman_DZ_L2
+    - roman_DZ_L3
+    - roman_DZ_L4
+    - roman_DZ_L5
+    - roman_DZ_L6
+    - roman_DZ_L7
+    - roman_DZ_L8
+    - roman_A1_3
+    - roman_A1_4
+    - roman_A1_5
+    - roman_A1_6
+    - roman_A1_7
+    - roman_A1_8
+    - roman_A2_3
+    - roman_A2_4
+    - roman_A2_5
+    - roman_A2_6
+    - roman_A2_7
+    - roman_A2_8
+    - roman_BTA_2
+    - roman_BTA_3
+    - roman_BTA_4
+    - roman_BTA_5
+    - roman_BTA_6
+    - roman_BTA_7
+    - roman_BTA_8
+    - roman_BARYON_Q1
+    - roman_BARYON_Q2
+    - roman_BARYON_Q3
+    - roman_BARYON_Q4
+    - roman_B2_1
+    - roman_B2_2
+    - roman_B2_3
+    - roman_B2_4
+    - roman_B2_5
+    - roman_B2_6
+    - roman_B2_7
+    - roman_B2_8
+    - roman_BMAG_1
+    - roman_BMAG_2
+    - roman_BMAG_3
+    - roman_BMAG_4
+    - roman_BMAG_5
+    - roman_BMAG_6
+    - roman_BMAG_7
+    - roman_BMAG_8
+    output_params: []
+params:
+  As_1e9:
+    prior:
+      min: 0.5
+      max: 5.0
+    ref:
+      dist: norm
+      loc: 2.1
+      scale: 0.00065
+    proposal: 0.4
+    latex: 10^9 A_\mathrm{s})
+    renames: A
+  ns:
+    prior:
+      min: 0.87
+      max: 1.07
+    ref:
+      dist: norm
+      loc: 0.96605
+      scale: 1.0e-05
+    proposal: 0.01
+    latex: n_\mathrm{s}
+  H0:
+    prior:
+      min: 55
+      max: 91
+    ref:
+      dist: norm
+      loc: 67.32
+      scale: 5.0e-05
+    proposal: 3
+    latex: H_0
+  omegab:
+    prior:
+      min: 0.03
+      max: 0.07
+    ref:
+      dist: norm
+      loc: 0.04
+      scale: 0.004
+    proposal: 0.004
+    latex: \Omega_\mathrm{b}
+  omegam:
+    prior:
+      min: 0.1
+      max: 0.9
+    ref:
+      dist: norm
+      loc: 0.316
+      scale: 0.015
+    proposal: 0.02
+    latex: \Omega_\mathrm{m}
+  roman_DZ_S1:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^1
+  roman_DZ_S2:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^2
+  roman_DZ_S3:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^3
+  roman_DZ_S4:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^4
+  roman_DZ_S5:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^5
+  roman_DZ_S6:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^6
+  roman_DZ_S7:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^7
+  roman_DZ_S8:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.003
+    proposal: 0.003
+    latex: \Delta z_\mathrm{s,roman}^8
+  roman_M1:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^1
+  roman_M2:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^2
+  roman_M3:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^3
+  roman_M4:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^4
+  roman_M5:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^5
+  roman_M6:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^6
+  roman_M7:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^7
+  roman_M8:
+    prior:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.005
+    proposal: 0.005
+    latex: m_\mathrm{roman}^8
+  roman_A1_1:
+    prior:
+      min: -5
+      max: 5
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.5
+    proposal: 0.5
+    latex: A_\mathrm{1-IA,roman}^1
+  roman_A1_2:
+    prior:
+      min: -5
+      max: 5
+    ref:
+      dist: norm
+      loc: 0.0
+      scale: 0.5
+    proposal: 0.5
+    latex: A_\mathrm{1-IA,roman}^2
+  roman_A2_1:
+    value: 0.0
+    latex: A_\mathrm{2-IA,Roman}^1
+  roman_A2_2:
+    value: 0.0
+    latex: A_\mathrm{2-IA,Roman}^2
+  roman_BTA_1:
+    value: 0.0
+    latex: A_\mathrm{BTA-IA,Roman}^1
+  roman_B1_1:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 1.18
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^1
+  roman_B1_2:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 1.4
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^2
+  roman_B1_3:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 1.55
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^3
+  roman_B1_4:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 1.71
+      scale: 0.15
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^4
+  roman_B1_5:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 1.9
+      scale: 0.1
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^5
+  roman_B1_6:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 2.15
+      scale: 0.1
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^6
+  roman_B1_7:
+    prior:
+      min: 0.8
+      max: 3
+    ref:
+      dist: norm
+      loc: 2.52
+      scale: 0.1
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^7
+  roman_B1_8:
+    prior:
+      min: 0.8
+      max: 4
+    ref:
+      dist: norm
+      loc: 3.44
+      scale: 0.1
+    proposal: 0.1
+    latex: b_\mathrm{1-roman}^8
+  roman_PM1:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^1
+  roman_PM2:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^2
+  roman_PM3:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^3
+  roman_PM4:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^4
+  roman_PM5:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^5
+  roman_PM6:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^6
+  roman_PM7:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^7
+  roman_PM8:
+    value: 0.0
+    latex: PM_\mathrm{Roman}^8
+  roman_DZ_L1:
+    value: 'lambda roman_DZ_S1: roman_DZ_S1'
+    latex: \Delta z_\mathrm{l,Roman}^1
+    derived: true
+  roman_DZ_L2:
+    value: 'lambda roman_DZ_S2: roman_DZ_S2'
+    latex: \Delta z_\mathrm{l,Roman}^2
+    derived: true
+  roman_DZ_L3:
+    value: 'lambda roman_DZ_S3: roman_DZ_S3'
+    latex: \Delta z_\mathrm{l,Roman}^3
+    derived: true
+  roman_DZ_L4:
+    value: 'lambda roman_DZ_S4: roman_DZ_S4'
+    latex: \Delta z_\mathrm{l,Roman}^4
+    derived: true
+  roman_DZ_L5:
+    value: 'lambda roman_DZ_S5: roman_DZ_S5'
+    latex: \Delta z_\mathrm{l,Roman}^5
+    derived: true
+  roman_DZ_L6:
+    value: 'lambda roman_DZ_S6: roman_DZ_S6'
+    latex: \Delta z_\mathrm{l,Roman}^6
+    derived: true
+  roman_DZ_L7:
+    value: 'lambda roman_DZ_S7: roman_DZ_S7'
+    latex: \Delta z_\mathrm{l,Roman}^7
+    derived: true
+  roman_DZ_L8:
+    value: 'lambda roman_DZ_S8: roman_DZ_S8'
+    latex: \Delta z_\mathrm{l,Roman}^8
+    derived: true
+  roman_A1_3:
+    value: 0
+    latex: A_\mathrm{1-IA,roman}^3
+  roman_A1_4:
+    value: 0
+    latex: A_\mathrm{1-IA,roman}^4
+  roman_A1_5:
+    value: 0
+    latex: A_\mathrm{1-IA,roman}^5
+  roman_A1_6:
+    value: 0
+    latex: A_\mathrm{1-IA,roman}^6
+  roman_A1_7:
+    value: 0
+    latex: A_\mathrm{1-IA,roman}^7
+  roman_A1_8:
+    value: 0
+    latex: A_\mathrm{1-IA,roman}^8
+  roman_A2_3:
+    value: 0
+    latex: A_\mathrm{2-IA,Roman}^3
+  roman_A2_4:
+    value: 0
+    latex: A_\mathrm{2-IA,Roman}^4
+  roman_A2_5:
+    value: 0
+    latex: A_\mathrm{2-IA,Roman}^5
+  roman_A2_6:
+    value: 0
+    latex: A_\mathrm{2-IA,Roman}^6
+  roman_A2_7:
+    value: 0
+    latex: A_\mathrm{2-IA,Roman}^7
+  roman_A2_8:
+    value: 0
+    latex: A_\mathrm{2-IA,Roman}^8
+  roman_BTA_2:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^2
+  roman_BTA_3:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^3
+  roman_BTA_4:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^4
+  roman_BTA_5:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^5
+  roman_BTA_6:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^6
+  roman_BTA_7:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^7
+  roman_BTA_8:
+    value: 0
+    latex: A_\mathrm{BTA-IA,Roman}^8
+  roman_BARYON_Q1:
+    value: 0.0
+    latex: Q1_\mathrm{roman}^1
+  roman_BARYON_Q2:
+    value: 0.0
+    latex: Q2_\mathrm{roman}^2
+  roman_BARYON_Q3:
+    value: 0.0
+    latex: Q3_\mathrm{roman}^3
+  roman_BARYON_Q4:
+    value: 0.0
+    latex: Q4_\mathrm{roman}^4
+  roman_B2_1:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^1
+  roman_B2_2:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^2
+  roman_B2_3:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^3
+  roman_B2_4:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^4
+  roman_B2_5:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^5
+  roman_B2_6:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^6
+  roman_B2_7:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^7
+  roman_B2_8:
+    value: 0.0
+    latex: b_\mathrm{2-Roman}^8
+  roman_BMAG_1:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^1
+  roman_BMAG_2:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^2
+  roman_BMAG_3:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^3
+  roman_BMAG_4:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^4
+  roman_BMAG_5:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^5
+  roman_BMAG_6:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^6
+  roman_BMAG_7:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^7
+  roman_BMAG_8:
+    value: 0.0
+    latex: b_\mathrm{BMAG-Roman}^8
+sampler:
+  mcmc:
+    burn_in: 0
+    max_tries: .inf
+    covmat: null
+    covmat_params: null
+    proposal_scale: 2.4
+    output_every: 60s
+    learn_every: 40d
+    temperature: 1
+    learn_proposal: true
+    learn_proposal_Rminus1_max: 150
+    learn_proposal_Rminus1_max_early: 500.0
+    learn_proposal_Rminus1_min: 0.03
+    max_samples: .inf
+    Rminus1_stop: 0.02
+    Rminus1_cl_stop: 0.2
+    Rminus1_cl_level: 0.95
+    Rminus1_single_split: 4
+    measure_speeds: false
+    oversample_power: 0.0
+    oversample_thin: true
+    drag: false
+    blocking:
+    - - 1
+      - - roman_A1_1
+        - roman_A1_2
+    - - 1
+      - - As_1e9
+        - ns
+        - H0
+        - omegab
+        - omegam
+        - roman_DZ_S1
+        - roman_DZ_S2
+        - roman_DZ_S3
+        - roman_DZ_S4
+        - roman_DZ_S5
+        - roman_DZ_S6
+        - roman_DZ_S7
+        - roman_DZ_S8
+    - - 1
+      - - roman_B1_1
+        - roman_B1_2
+        - roman_B1_3
+        - roman_B1_4
+        - roman_B1_5
+        - roman_B1_6
+        - roman_B1_7
+        - roman_B1_8
+    - - 1
+      - - roman_M1
+        - roman_M2
+        - roman_M3
+        - roman_M4
+        - roman_M5
+        - roman_M6
+        - roman_M7
+        - roman_M8
+    callback_function: null
+    callback_every: null
+    seed: null
+    check_every: null
+    oversample: null
+    drag_limits: null
+    fallback_covmat_scale: 4
+    version: 3.5.6
+timing: true
+stop_at_error: false
+output: DC1_EMU4
+version: 3.5.6

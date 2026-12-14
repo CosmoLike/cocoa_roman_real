@@ -1,5 +1,13 @@
 #!/bin/bash
-
+# -----------------------------------------------------------------------------
+# Run the emulated DC1 3x2pt MCMC (EXAMPLE_EMUL_MCMC_DC1.yaml), 4 chains.
+# The emulators run on CPU (device: 'cpu' in the yaml).
+#
+# Submit from the Cocoa root directory:
+#   sbatch ./projects/roman_real/scripts/DC1_MCMC.sbatch
+#
+# The #SBATCH account/partition/qos lines below are site specific (UArizona).
+# -----------------------------------------------------------------------------
 #SBATCH --job-name=DC1_MCMC
 #SBATCH --output=DC1_MCMC-%A.out
 #SBATCH --nodes=1
@@ -12,10 +20,6 @@
 #SBATCH --qos=user_qos_behroozi
 #SBATCH --account=behroozi
 
-# Clear the environment from any previously loaded modules
-module purge > /dev/null 2>&1
-source ~/.bashrc 
-
 echo Running on host `hostname`
 echo Time is `date`
 echo Directory is `pwd`
@@ -24,18 +28,16 @@ echo Slurm job ID is $SLURM_JOBID
 echo Number of task is $SLURM_NTASKS
 echo Number of cpus per task is $SLURM_CPUS_PER_TASK
 
-##cd $SLURM_SUBMIT_DIR
-cd /groups/behroozi/hbowden/cocoa_sbu/Cocoa
-conda activate cocoa_310
-source start_cocoa.sh
-
-export OMP_PROC_BIND=close
-if [ -n "$SLURM_CPUS_PER_TASK" ]; then
-  export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
-else
-  export OMP_NUM_THREADS=1
+cd $SLURM_SUBMIT_DIR
+if [ -z "${ROOTDIR}" ]; then
+  conda activate ${COCOA_CONDA_ENV:-cocoa}
+  source start_cocoa.sh
 fi
 
-mpirun -n ${SLURM_NTASKS} --oversubscribe --mca pml ob1 \
---mca btl vader,tcp,self --map-by numa:pe=${OMP_NUM_THREADS} \
- cobaya-run ./projects/roman_real/EXAMPLE_EMUL_MCMC2_DC1.yaml -r
+export OMP_PROC_BIND=close
+export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-1}
+
+# -r resumes from an existing chain with the same output root
+"${CONDA_PREFIX}"/bin/mpirun -n ${SLURM_NTASKS} --oversubscribe --mca pml ob1 \
+  --mca btl vader,tcp,self --map-by numa:pe=${OMP_NUM_THREADS} \
+  cobaya-run ./projects/roman_real/EXAMPLE_EMUL_MCMC_DC1.yaml -r

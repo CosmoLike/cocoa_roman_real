@@ -342,8 +342,10 @@ def print_marge_stats(samples, param_name):
     
     print(f"Parameter: {param_name}")
     print(f"Mean: {param_stats.mean}")
-    print(f"1σ limits: {param_stats.limits[0].lower} to {param_stats.limits[0].upper}")
-    print(f"5σ limits: {param_stats.limits[2].lower} to {param_stats.limits[2].upper}")
+    # limits[k] are the samples.contours levels (getdist default 0.68, 0.95, 0.99)
+    for k, lim in enumerate(param_stats.limits):
+        level = samples.contours[k] if k < len(samples.contours) else float('nan')
+        print(f"{100*level:.0f}% limits: {lim.lower} to {lim.upper}")
 
 def print_all_marge_stats(samples, param_names):
     """Print marginalized statistics for multiple parameters"""
@@ -352,33 +354,45 @@ def print_all_marge_stats(samples, param_names):
         print("")  # Blank line between parameters
 
 def main():
-    # Set chain directory
-    #chain_dir = '/xdisk/behroozi/hbowden/roman_real_chains/'
-    chain_dir = '/groups/behroozi/hbowden/cocoa/Cocoa/projects/roman_real/'
-    chain_dir2 = os.path.dirname(os.path.abspath(__file__))
-    
-    # Define chains to use
+    """Triangle plot of one or more chains against the DC1 fiducial values.
 
-    ## w0wa chains
-    #cs_chain = 'chains/dc1_cs_w0wa'
-    #cs_chain_planck = 'chains/dc1_cs_w0wa_planck'
-    #threex2_chain = 'chains/dc1_3x2_w0wa'
-    #threex2_chain_planck = 'chains/dc1_3x2_w0wa_planck'
+    Example (from the Cocoa root):
+      python projects/roman_real/scripts/compare_chains.py \
+        projects/roman_real/chains/<cosmolike_chain_root> \
+        projects/roman_real/chains/EXAMPLE_EMUL_MCMC_DC1 \
+        --labels Cosmolike Emulator --output dc1_emu_vs_cosmolike.pdf
+    """
+    import argparse
+    parser = argparse.ArgumentParser(description=main.__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('chains', nargs='+',
+                        help='getdist chain roots (path without .1.txt)')
+    parser.add_argument('--labels', nargs='+', default=None,
+                        help='legend labels, one per chain (default: chain names)')
+    parser.add_argument('--output', default='dc1_compare_chains.pdf',
+                        help='output figure file')
+    parser.add_argument('--stats', action='store_true',
+                        help='also print marginalized statistics')
+    parser.add_argument('--ignore_rows', default=analysis_settings['ignore_rows'],
+                        help='burn-in fraction to drop (default %(default)s; use 0 for '
+                             'chains whose burn-in was already removed, e.g. example_chains/*_THIN)')
+    args = parser.parse_args()
+    analysis_settings['ignore_rows'] = str(args.ignore_rows)
 
-    #LCDM chains
-    #threex2_chain = 'chains/dc1_3x2'
-    #threex2_chain_mask2 = 'chains/dc1_mask2_mcmc'
+    labels = args.labels if args.labels else [os.path.basename(c) for c in args.chains]
+    if len(labels) != len(args.chains):
+        parser.error('--labels needs one label per chain')
 
-    
-    v1_chain = load_and_process_chains(os.path.join(chain_dir2, 'chains/DC1_EMU'), analysis_settings, params_cosmo_lcdm)
-    v1_chain_emu = load_and_process_chains(os.path.join(chain_dir2, 'chains/DC1_EMU4'), analysis_settings,
-     params_cosmo_lcdm)
+    chains = [load_and_process_chains(c, analysis_settings, params_cosmo_lcdm)
+              for c in args.chains]
+    if args.stats:
+        for c, l in zip(chains, labels):
+            print(f'===== {l} =====')
+            print_all_marge_stats(c, params_cosmo_lcdm)
 
-
-
-    create_triangle_plot([v1_chain,v1_chain_emu], params_cosmo_lcdm, ['Baseline','Emulator'], true_values_dc1, print_bf=False, print_bf_chains=[0],
-    output_filename='dc1_emu_real_v3.pdf')
+    create_triangle_plot(chains, params_cosmo_lcdm, labels, true_values_dc1,
+                         print_bf=False, output_filename=args.output)
 
 
 if __name__ == "__main__":
-    main() 
+    main()

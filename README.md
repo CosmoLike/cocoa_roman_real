@@ -5,10 +5,11 @@
 3. [Running ML emulators](#roman_examples_emul)
 4. [Running Hybrid Cosmolike-ML emulators](#roman_examples_emul2)
 5. [Training Roman ML emulators](#roman_train__emul)
-6. [Unit tests](#unit_tests)
-7. [Computing covariances](#computing_covariances)
-8. [Exploring notebooks](#notebooks)
-9. [Appendix: Which accuracy settings are available?](#accuracy)
+6. [DC1 3x2pt data-vector emulators](#dc1_emulators)
+7. [Unit tests](#unit_tests)
+8. [Computing covariances](#computing_covariances)
+9. [Exploring notebooks](#notebooks)
+10. [Appendix: Which accuracy settings are available?](#accuracy)
 
 ## Running Cosmolike projects (Basic instructions) <a name="roman_running_cosmolike_projects"></a> 
 
@@ -863,6 +864,129 @@ The repository `emulators_code` provides the script `dataset_generator_lensing.p
       - Case 2 (`--loadchk 1` and `--append 0`): the code loads the params.
 
  
+
+# DC1 3x2pt data-vector emulators <a name="dc1_emulators"></a>
+
+Neural-network emulators for the Roman DC1 (`challenge1`) real-space 3x2pt data
+vector, in LCDM, with NLA intrinsic alignments and linear galaxy bias. There is
+one ResMLP emulator per probe. Each emulates its block of the 2115-element data
+vector *before* shear calibration and point-mass terms, which cosmolike applies
+afterwards.
+
+| Probe | Emulator (`emulators/`) | Inputs | Output length |
+|---|---|---|---|
+| cosmic shear ξ± | `nla_cosmic_shear/dc1_cs_MLP.{pt,h5}` | As, ns, H0, Ωb, Ωm, DZ_S1-8, A1_1-2 | 1080 |
+| galaxy-galaxy lensing γt | `nla_ggl/dc1_ggl_MLP.{pt,h5}` | the above + B1_1-8 | 915 |
+| galaxy clustering w(θ) | `nla_wtheta/dc1_gc_MLP.{pt,h5}` | As, ns, H0, Ωb, Ωm, DZ_S1-8, B1_1-8 | 120 |
+
+The model files and `data/cov_dc1` are stored with git-lfs (`git lfs pull`).
+
+**Setup.** The emulators need a patch to emultrf (MLP models, a parameter-order
+check, training fixes); see [emultrf_patch/README.md](emultrf_patch/README.md).
+Run everything below from the Cocoa root directory.
+
+## Run an emulated chain
+
+```
+sbatch ./projects/roman_real/scripts/DC1_MCMC.sbatch
+  └─ mpirun -n 4 cobaya-run projects/roman_real/EXAMPLE_EMUL_MCMC_DC1.yaml -r
+       ├─ theory emul_cosmic_shear / emul_ggl / emul_wtheta (emultrf)
+       │    load dc1_*_MLP.pt (weights) + .h5 (input scaling, covariance
+       │    eigenbasis, train_params), predict each probe's data vector
+       └─ likelihood roman_real.combo_3x2pt (use_emulator: 1, emulator_point_mass: False)
+            _cosmolike_prototype_base.internal_get_datavector_emulator:
+            concatenate [xi | gamma_t | w], cosmolike applies (1+m) shear
+            calibration, chi2 with challenge1.modelvector, cov_dc1 and
+            dc1_challenge1.mask (1950 of 2115 points)
+```
+
+`emulator_point_mass: False` tells the likelihood not to request H0 and χ(z).
+These are only needed for the γt point-mass term, and all `roman_PM<i>` are
+fixed to 0. If you free a point-mass parameter, set it to `True` and add a
+distance provider (CAMB or `emulbaosn`). The likelihood raises an error if a
+`roman_PM<i>` is nonzero while the option is `False`.
+
+The reference chain is in `example_chains/EXAMPLE_EMUL_MCMC_DC1_THIN.*`, with
+burn-in (30%) removed and thinned. It was run with 4 chains on CPU:
+
+| Quantity | Value |
+|---|---|
+| Convergence | R-1 = 0.019 (means), 0.062 (bounds) |
+| Accepted steps | 682k |
+| Acceptance rate | 0.22 |
+| Wall time | ~6.7 h |
+| Likelihood call | ~12 ms (emulators: cs 1.8 ms, ggl 2.8 ms, w 2.2 ms) |
+
+| Parameter | Posterior (mean ± std) | DC1 fiducial |
+|---|---|---|
+| 10⁹As | 2.51 ± 0.13 | 2.5 |
+| ns | 0.971 ± 0.011 | 0.97 |
+| H0 | 70.8 ± 3.5 | 71 |
+| Ωb | 0.0502 ± 0.0038 | 0.05 |
+| Ωm | 0.2511 ± 0.0043 | 0.25 |
+
+Plot chains against the fiducial values:
+
+```bash
+python ./projects/roman_real/scripts/compare_chains.py \
+  projects/roman_real/example_chains/EXAMPLE_EMUL_MCMC_DC1_THIN --labels Emulator \
+  --ignore_rows 0 --output dc1_emulator.pdf --stats
+```
+
+## Generate training data
+
+```
+sbatch --array=0-2 ./projects/roman_real/scripts/dc1_emu_gendata.sbatch   # 0 train, 1 val, 2 test
+  └─ mpirun emultrf/emultraining/dataset_generator_lensing.py
+       --fileroot emulators/nla_3x2pt --yaml dc1_takahashi_3x2pt.yaml (probe: '3x2')
+       ├─ every rank: cobaya model (CAMB + Takahashi halofit, roman_real.combo_3x2pt)
+       ├─ rank 0: emcee on a Gaussian approximation of the posterior
+       │   (fid_3x2_LES.covmat), tempered by T (512 train / 256 val, test)
+       └─ workers: full 3x2pt data vectors (2115) → projects/roman_real/chains/
+            dc1_3x2pt_dvs_<split>_3x2_<T>.npy, dc1_params_3x2pt_<split>_3x2_<T>.1.txt,
+            dc1_params_failed_3x2pt_<split>_3x2_<T>.txt
+```
+
+The released models were trained on 700,005 training, 50,000 validation and
+50,000 test data vectors (about 7 GB in total). They are not in the repository.
+
+> [!NOTE]
+> The released training data were computed with the roman_real likelihood and
+> interface from before the current `main`, which since added new defaults
+> (photo-z conventions, non-Limber, bias model). Before generating new
+> training data, check that the current code reproduces a few of the test
+> data vectors, for example with `EXAMPLE_PLOT_EMU_PERFORMANCE_3X2PT.py`.
+
+## Train the emulators
+
+```
+sbatch --array=0-2 --export=ALL,EMU_DATA_PATH=<data dir> ./projects/roman_real/scripts/dc1_emu_nntrain.sbatch
+  └─ emultrf/emultraining/train_emulator.py --yaml emulators/dc1_nn_training.yaml
+       --probe {cosmic_shear,galaxy_galaxy_lensing,galaxy_clustering}
+       ├─ slices the probe out of the 3x2pt vectors: cs [0:1080], ggl [1080:1995], w [1995:2115]
+       ├─ inputs scaled by (x - mean)/(5σ); outputs rotated into the covariance
+       │   eigenbasis around dv_fid and divided by sqrt(eigenvalue), so that
+       │   |prediction - truth|² = Δχ²
+       ├─ ResMLP, loss = mean sqrt(Δχ²), Adam + ReduceLROnPlateau, 250 epochs
+       └─ writes dc1_*_MLP.pt, .h5 (sample_mean, sample_std, dv_fid, dv_evals,
+          dv_evecs, train_params) and dc1_*_MLP_losses.txt
+```
+
+Note that retraining overwrites the released model files. The `ord` lists in
+`dc1_nn_training.yaml` and `EXAMPLE_EMUL_MCMC_DC1.yaml` must agree; the
+emulator checks this when it loads.
+
+Test-set accuracy of the released models, from the training logs (50k test points):
+
+| Probe | Mean Δχ² | Median Δχ² | Points with Δχ² > 1 |
+|---|---|---|---|
+| cosmic shear | 0.05 | 0.003 | 60 |
+| ggl | 0.43 | 0.025 | 759 |
+| w(θ) | 2.16 | 0.025 | 266 |
+
+Plot accuracy against the test set (set `EMU_DATA_PATH` to the data directory):
+`scripts/EXAMPLE_PLOT_EMU_PERFORMANCE_3X2PT.py`, `scripts/EXAMPLE_PLOT_EMU_HEATMAP_3X2PT.py`,
+and `scripts/PLOT_COVERAGE.py`.
 
 # Unit tests <a name="unit_tests"></a>
 

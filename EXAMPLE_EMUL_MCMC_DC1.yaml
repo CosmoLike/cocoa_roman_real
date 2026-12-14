@@ -8,6 +8,9 @@ likelihood:
     path: ./external_modules/data/roman_real
     data_file: challenge1.dataset # DC1: challenge1.nz, cov_dc1, dc1_challenge1.mask
     ggl_exclude: [[6,0],[7,0],[7,1]]
+    # every roman_PM<i> is fixed to 0 below and no distance provider is
+    # loaded, so do not request H0 / comoving_radial_distance
+    emulator_point_mass: False
 params:
   As_1e9:
     prior:
@@ -16,7 +19,7 @@ params:
     ref:
       dist: norm
       loc: 2.1
-      scale: 0.00065
+      scale: 0.1
     proposal: 0.4
     latex: 10^9 A_\mathrm{s})
     renames: A
@@ -27,7 +30,7 @@ params:
     ref:
       dist: norm
       loc: 0.96605
-      scale: 0.00001
+      scale: 0.01
     proposal: 0.01
     latex: n_\mathrm{s}
   H0:
@@ -37,7 +40,7 @@ params:
     ref:
       dist: norm
       loc: 67.32
-      scale: 0.00005
+      scale: 2.0
     proposal: 3
     latex: H_0
   omegab:
@@ -457,14 +460,13 @@ theory:
     path: ./cobaya/cobaya/theories/
     stop_at_error: True
     extra_args:
-      device: 'cuda'
+      device: 'cpu' # 'cuda' on GPU nodes
       file:  ['./projects/roman_real/emulators/nla_cosmic_shear/dc1_cs_MLP.pt']
       extra: ['./projects/roman_real/emulators/nla_cosmic_shear/dc1_cs_MLP.h5']
       ord: [['As_1e9','ns','H0','omegab','omegam',
         'roman_DZ_S1','roman_DZ_S2','roman_DZ_S3','roman_DZ_S4',
         'roman_DZ_S5','roman_DZ_S6','roman_DZ_S7','roman_DZ_S8',
         'roman_A1_1','roman_A1_2']]
-      fast_params: [['roman_M1','roman_M2','roman_M3','roman_M4','roman_M5','roman_M6','roman_M7','roman_M8']]
       #extrapar: [{'MLA': 'CNN',
       #  'INT_DIM_RES': 256,
       #  'CNN_DIM': 576,
@@ -475,7 +477,7 @@ theory:
     path: ./cobaya/cobaya/theories/
     stop_at_error: True
     extra_args:
-      device: 'cuda'
+      device: 'cpu' # 'cuda' on GPU nodes
       file: ['./projects/roman_real/emulators/nla_ggl/dc1_ggl_MLP.pt']
       extra: ['./projects/roman_real/emulators/nla_ggl/dc1_ggl_MLP.h5']
       ord: [['As_1e9','ns','H0','omegab','omegam',
@@ -484,8 +486,6 @@ theory:
         'roman_A1_1','roman_A1_2',
         'roman_B1_1','roman_B1_2','roman_B1_3','roman_B1_4',
         'roman_B1_5','roman_B1_6','roman_B1_7','roman_B1_8']]
-      fast_params: [['roman_M1','roman_M2','roman_M3','roman_M4',
-                     'roman_M5','roman_M6','roman_M7','roman_M8']]
       #extrapar: [{'MLA': 'CNN',
       #  'INT_DIM_RES': 256,
       #  'CNN_DIM': 576,
@@ -496,7 +496,7 @@ theory:
     path: ./cobaya/cobaya/theories/
     stop_at_error: True
     extra_args:
-      device: 'cuda'
+      device: 'cpu' # 'cuda' on GPU nodes
       file: ['./projects/roman_real/emulators/nla_wtheta/dc1_gc_MLP.pt']
       extra: ['./projects/roman_real/emulators/nla_wtheta/dc1_gc_MLP.h5']
       ord: [['As_1e9','ns','H0','omegab','omegam',
@@ -564,4 +564,4 @@ sampler:
     # ---------------------------------------------------------------------
     # ---------------------------------------------------------------------
     Rminus1_single_split: 4
-output: ./projects/roman_real/chains/DC1_EMU4
+output: ./projects/roman_real/chains/EXAMPLE_EMUL_MCMC_DC1

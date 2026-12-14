@@ -6,7 +6,7 @@
 # over pairs of cosmological parameters; diagonal panels show median dchi2 vs
 # each parameter individually.  Optional MCMC chain contours can be overlaid.
 #
-# Run from ROOTDIR (cocoa_sbu/Cocoa/):
+# Run from ROOTDIR (the Cocoa root directory):
 #   source start_roman_real.sh
 #   python projects/roman_real/scripts/EXAMPLE_PLOT_EMU_HEATMAP_3X2PT.py
 #
@@ -58,19 +58,19 @@ GC_H5  = os.path.join(ROOTDIR, 'projects/roman_real/emulators/nla_wtheta/dc1_gc_
 
 EMU_PY = os.path.join(ROOTDIR, 'external_modules/code/emulators/emultrf/emultraining/emulator.py')
 
-TEST_DV     = os.path.join(ROOTDIR, 'projects/roman_real/chains/dc1_3x2pt_dvs_test_3x2_256.npy')
-TEST_PARAMS = os.path.join(ROOTDIR, 'projects/roman_real/chains/dc1_params_3x2pt_test_3x2_256.1.txt')
+# directory with the test data (default projects/roman_real/chains; override with EMU_DATA_PATH)
+DATA_DIR    = os.environ.get('EMU_DATA_PATH', os.path.join(ROOTDIR, 'projects/roman_real/chains'))
+TEST_DV     = os.path.join(DATA_DIR, 'dc1_3x2pt_dvs_test_3x2_256.npy')
+TEST_PARAMS = os.path.join(DATA_DIR, 'dc1_params_3x2pt_test_3x2_256.1.txt')
 
 MASK_FILE = os.path.join(ROOTDIR, 'external_modules/data/roman_real/dc1_challenge1.mask')
 COV_FILE  = os.path.join(ROOTDIR, 'external_modules/data/roman_real/cov_dc1')
 
-OUT_PDF = os.path.join(ROOTDIR, 'projects/roman_real/chains/dc1_3x2pt_MLP_heatmap_DC1_EMU4.pdf')
+OUT_PDF = os.path.join(ROOTDIR, 'projects/roman_real/chains/dc1_3x2pt_MLP_heatmap.pdf')
 
 # Set to a getdist-compatible MCMC chain prefix to overplot 68%/95% contours,
 # or None to skip contours.
-#CHAIN_PATH = '/groups/behroozi/hbowden/cocoa/Cocoa/projects/roman_real/chains/dc1_exp'
-#CHAIN_PATH = None
-CHAIN_PATH = '/groups/behroozi/hbowden/cocoa_sbu/Cocoa/projects/roman_real/chains/DC1_EMU4'
+CHAIN_PATH = os.path.join(ROOTDIR, 'projects/roman_real/chains/EXAMPLE_EMUL_MCMC_DC1')
 
 ANALYSIS_SETTINGS = {
     'smooth_scale_1D': 0.35,

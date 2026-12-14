@@ -2,7 +2,7 @@
 # Plot coverage of 3x2pt training/test over cosmological & systematics parameters.
 # Combines all three emulators (CS + GGL + GC) and the full masked covariance.
 #
-# Run from ROOTDIR (cocoa_sbu/Cocoa/):
+# Run from ROOTDIR (the Cocoa root directory):
 #   source start_roman_real.sh
 #   python projects/roman_real/scripts/PLOT_COVERAGE.py
 #
@@ -42,16 +42,16 @@ matplotlib.rcParams['savefig.format'] = 'png'
 
 # ── PATHS ─────────────────────────────────────────────────────────────────────
 ROOTDIR = os.environ['ROOTDIR']
-TEST_PARAMS = os.path.join(ROOTDIR, 'projects/roman_real/chains/dc1_params_3x2pt_val_3x2_256.1.txt')
-#TEST_PARAMS = os.path.join(ROOTDIR, 'projects/roman_real/chains/dc1_params_cs_test_cs_128.1.txt')
+# parameter file to plot (default: validation set; override directory with EMU_DATA_PATH)
+DATA_DIR    = os.environ.get('EMU_DATA_PATH', os.path.join(ROOTDIR, 'projects/roman_real/chains'))
+TEST_PARAMS = os.path.join(DATA_DIR, 'dc1_params_3x2pt_val_3x2_256.1.txt')
 
 OUT_PNG = os.path.join(ROOTDIR, 'projects/roman_real/chains/coverage_256.png')
 
 # Set to a getdist-compatible MCMC chain prefix to overplot 68%/95% contours,
 # or None to skip contours.
 CHAIN_PATH = None
-#CHAIN_PATH = '/groups/behroozi/hbowden/cocoa/Cocoa/projects/roman_real/chains/dc1_exp'
-#CHAIN_PATH = '/groups/behroozi/hbowden/cocoa_sbu/Cocoa/projects/roman_real/chains/EXAMPLE_EMUL_MCMC2_DC1'
+#CHAIN_PATH = os.path.join(ROOTDIR, 'projects/roman_real/chains/EXAMPLE_EMUL_MCMC_DC1')
 
 ANALYSIS_SETTINGS = {
     'smooth_scale_1D': 0.35,
