@@ -914,7 +914,7 @@ burn-in (30%) removed and thinned. It was run with 4 chains on CPU:
 | Convergence | R-1 = 0.019 (means), 0.062 (bounds) |
 | Accepted steps | 682k |
 | Acceptance rate | 0.22 |
-| Wall time | ~6.7 h |
+| Wall time | ~4.1 h (3 resumed jobs; 6.7 h span incl. a 3 h queue gap) |
 | Likelihood call | ~12 ms (emulators: cs 1.8 ms, ggl 2.8 ms, w 2.2 ms) |
 
 | Parameter | Posterior (mean ± std) | DC1 fiducial |
@@ -976,13 +976,30 @@ Note that retraining overwrites the released model files. The `ord` lists in
 `dc1_nn_training.yaml` and `EXAMPLE_EMUL_MCMC_DC1.yaml` must agree; the
 emulator checks this when it loads.
 
-Test-set accuracy of the released models, from the training logs (50k test points):
+Test-set accuracy of the released models. The Δχ² of each test point is
+computed as the likelihood computes χ²: the DC1 mask (1950 of 2115 points) and
+`cov_dc1`. The per-probe rows use that probe's block of the covariance; the
+total uses the full covariance, including the cross-probe terms. There are two
+test sets, each with 50,000 points at T = 256 and no failed points: A, which
+was used for the statistics printed during training, and B, which was
+generated independently a week later.
 
-| Probe | Mean Δχ² | Median Δχ² | Points with Δχ² > 1 |
-|---|---|---|---|
-| cosmic shear | 0.05 | 0.003 | 60 |
-| ggl | 0.43 | 0.025 | 759 |
-| w(θ) | 2.16 | 0.025 | 266 |
+| Probe | Mean Δχ² (A / B) | Median Δχ² | 95th percentile | Fraction Δχ² < 0.2 | Fraction Δχ² < 1 |
+|---|---|---|---|---|---|
+| cosmic shear | 0.051 / 0.018 | 0.003 | 0.05 | 0.994 | 0.999 |
+| ggl | 0.318 / 0.059 | 0.015 | 0.19–0.21 | 0.947 / 0.953 | 0.995 |
+| w(θ) | 0.470 / 0.017 | 0.006 | 0.05 | 0.993 | 0.999 |
+| total 3x2pt | 1.995 / 0.316 | 0.09 | 0.94–1.01 | 0.770 / 0.779 | 0.949 / 0.953 |
+
+The two sets differ in their means but not in their medians or fractions.
+Set A contains one parameter point with Δχ² ≈ 8100, repeated many times (a
+stuck walker); its ten largest values make up 81% of the sum, and without them
+the total mean is 0.38. The 99th percentile of the total is 3.7–3.9.
+
+`train_emulator.py` reports Δχ² for one probe at a time, using the probe's full
+covariance block without the mask. On set A this gives means of 0.05 (cosmic
+shear), 0.43 (ggl) and 2.16 (w(θ)). Most of the ggl and w(θ) tail is in
+scales that the DC1 mask removes.
 
 Plot accuracy against the test set (set `EMU_DATA_PATH` to the data directory):
 `scripts/EXAMPLE_PLOT_EMU_PERFORMANCE_3X2PT.py`, `scripts/EXAMPLE_PLOT_EMU_HEATMAP_3X2PT.py`,
