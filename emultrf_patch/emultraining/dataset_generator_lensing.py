@@ -476,7 +476,9 @@ class dataset:
 
       if not self.unif == 1:
         nwalkers = int(3*ndim)
-        nsteps   = int(max(7500, nparams/nwalkers)) # (for safety we assume tau>100)
+        # (for safety we assume tau>100). After the 30% burn-in at least
+        # nparams samples must remain, so nsteps >= nparams/(0.7*nwalkers)
+        nsteps   = int(max(7500, math.ceil(nparams/(0.7*nwalkers)) + 1))
         burnin   = int(0.3*nsteps)                       # 30% burn-in
         thin     = max(1,int(0.8*float((nsteps-burnin)*nwalkers)/nparams))
         
@@ -780,7 +782,7 @@ class dataset:
           self.failed[i] = False
         except Exception as e: # set datavector to zero and continue
           self.failed[i] = True
-          self.datavectors[i,:,:] = 0.0
+          self.datavectors[i,:] = 0.0
           sys.stderr.write(f"[Rank 0] Worker failed at idx={i}\n")
           sys.stderr.write(f"[Rank 0] Exception type: {type(e).__name__}\n")
           sys.stderr.write(f"[Rank 0] Exception message: {e}\n")

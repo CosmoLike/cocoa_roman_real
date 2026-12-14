@@ -1,0 +1,1081 @@
+diff --git a/emul_cosmic_shear/emul_cosmic_shear.py b/emul_cosmic_shear/emul_cosmic_shear.py
+index 973f3c4..a813c48 100644
+--- a/emul_cosmic_shear/emul_cosmic_shear.py
++++ b/emul_cosmic_shear/emul_cosmic_shear.py
+@@ -2,7 +2,7 @@ import torch, os, sys
+ import torch.nn as nn
+ import numpy as np
+ from cobaya.theory import Theory
+-from cobaya.theories.emul_cosmic_shear.emulator import ResTRF, ResCNN
++from cobaya.theories.emul_cosmic_shear.emulator import ResTRF, ResCNN, ResMLP
+ from typing import Mapping, Iterable
+ from cobaya.typing import empty_dict, InfoDict
+ import h5py as h5
+@@ -33,9 +33,10 @@ class emul_cosmic_shear(Theory):
+         self.eval  = [True] * imax
+         for name in ("M", "info", "ord", "extrapar"):
+             setattr(self, name, [None] * imax)
+-        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs"):
++        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs", "train_params", "dv_mask"):
+             setattr(self, name, [None] * imax)
+         self.req   = [] 
++        self._nwarn_extrap = 0
+         self.device = "cpu" if (d := self.extra_args.get("device")) is None else d.lower()
+         self.device = (
+             "cuda" if ((req := self.device) == "cuda" and torch.cuda.is_available()) 
+@@ -46,6 +47,9 @@ class emul_cosmic_shear(Theory):
+             else "tpu" if (req in ("cuda","tpu") and _tpu_ok)
+             else "cpu"
+         )
++        if self.device != req:
++            print(f"Emulator Cosmic Shear: requested device '{req}' is not available; "
++                  f"using '{self.device}' instead", flush=True)
+         self.device = get_device(self.device)
+ 
+         # BASIC CHECKS BEGINS ------------------------------------------------
+@@ -80,6 +84,11 @@ class emul_cosmic_shear(Theory):
+                     self.Y_mean[i] = torch.Tensor(f['dv_fid'][:]).to(self.device)
+                     self.dv_evals[i] = torch.Tensor(f['dv_evals'][:]).to(self.device)
+                     self.dv_evecs[i] = torch.Tensor(f['dv_evecs'][:]).to(self.device)
++                    if 'train_params' in f:
++                        self.train_params[i] = [x.decode() if isinstance(x, bytes) else str(x)
++                                                for x in f['train_params'][:]]
++                    if 'dv_mask' in f:
++                        self.dv_mask[i] = f['dv_mask'][:].astype(bool)
+             # invert the rotation matrix so that we don't do it every time we evaluate
+             
+             # do the inverse on CPU (MPS can abort on linalg.inv for some shapes/dtypes)
+@@ -92,6 +101,12 @@ class emul_cosmic_shear(Theory):
+                 self.inv_dv_evecs[i] = torch.linalg.inv(self.dv_evecs[i])
+ 
+             self.ord[i] = self.extra_args.get('ord')[i]
++            if (self.train_params[i] is not None and
++                list(self.train_params[i]) != list(self.ord[i])):
++                raise ValueError(f"Emulator Cosmic Shear: 'ord' does not match the parameter "
++                                 f"order the emulator was trained with.\n"
++                                 f"  ord          = {self.ord[i]}\n"
++                                 f"  train_params = {self.train_params[i]}")
+ 
+             if self.extrapar[i]['MLA'] == 'TRF':
+                 self.M[i] = ResTRF(input_dim = len(self.ord[i]),
+@@ -106,9 +121,13 @@ class emul_cosmic_shear(Theory):
+                                    int_dim = self.extrapar[i]['INT_DIM_RES'],
+                                    cnn_dim = self.extrapar[i]['CNN_DIM'],
+                                    kernel_size = self.extrapar[i]['KERNEL_DIM'])
++            elif self.extrapar[i]['MLA'] == 'MLP':
++                self.M[i] = ResMLP(input_dim = len(self.ord[i]),
++                                   output_dim  = self.extrapar[i]['OUTPUT_DIM'],
++                                   int_dim_res = self.extrapar[i]['INT_DIM_RES'])
+             else:
+-                print("MLA must be one of [TRF, CNN]")
+-                exit()
++                raise ValueError(f"Emulator Cosmic Shear: MLA must be one of [TRF, CNN, MLP], "
++                                 f"got {self.extrapar[i]['MLA']!r}")
+ 
+             self.M[i] = self.M[i].to(self.device)
+             self.M[i].load_state_dict(torch.load(self.extra_args.get('file')[i],map_location=self.device))
+@@ -125,12 +144,30 @@ class emul_cosmic_shear(Theory):
+         return self.req
+ 
+     def predict_data_vector(self, X, i):
+-        X = torch.tensor(X, dtype=self.X_mean[i].dtype, device=self.device)
++        _dtype = next(self.M[i].parameters()).dtype
++        X = torch.tensor(X, dtype=_dtype, device=self.device)
++        for _attr in ("X_mean", "X_std", "Y_mean", "dv_evals", "inv_dv_evecs"):
++            v = getattr(self, _attr)[i]
++            if v is not None and v.dtype != _dtype:
++                getattr(self, _attr)[i] = v.to(dtype=_dtype)
+         with torch.no_grad():
+             X_norm = torch.nan_to_num((X - self.X_mean[i]) / self.X_std[i], nan=0.0)
++            # X_std stores 5 sigma of the training samples, so |X_norm| > 1
++            # means a parameter is more than 5 sigma away from the training
++            # mean: the emulator is extrapolating. Warn (a limited number of times).
++            if self._nwarn_extrap < 10 and bool(torch.any(torch.abs(X_norm) > 1)):
++                self._nwarn_extrap += 1
++                bad = [p for p, v in zip(self.ord[i], torch.abs(X_norm).flatten().tolist()) if v > 1]
++                print(f"Emulator Cosmic Shear: WARNING parameters {bad} are > 5 sigma from the "
++                      f"training mean (extrapolating)", flush=True)
+             M_pred = self.M[i](X_norm)
+         res = (M_pred * self.dv_evals[i]) @ self.inv_dv_evecs[i] + self.Y_mean[i]
+-        return res[0].detach().cpu().numpy()
++        res = res[0].detach().cpu().numpy()
++        if self.dv_mask[i] is not None:
++            full = np.zeros(len(self.dv_mask[i]))
++            full[self.dv_mask[i]] = res
++            return full
++        return res
+ 
+     def calculate(self, state, want_derived=True, **params):
+         i = 0
+diff --git a/emul_cosmic_shear/emulator.py b/emul_cosmic_shear/emulator.py
+index 8a08ee7..ce3c934 100644
+--- a/emul_cosmic_shear/emulator.py
++++ b/emul_cosmic_shear/emulator.py
+@@ -163,6 +163,22 @@ class ResTRF(nn.Module):
+         out = self.model(x)
+         return out
+ 
++class ResMLP(nn.Module):
++    """3-block ResNet MLP. Matches cocoa_emu_v2 Model 7 (int_dim_res=1024). YAML key: 'MLP'."""
++    def __init__(self, input_dim, output_dim, int_dim_res):
++        super(ResMLP, self).__init__()
++        self.model = nn.Sequential(
++            nn.Linear(input_dim, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            nn.Linear(int_dim_res, output_dim),
++            Affine(),
++        )
++
++    def forward(self, x):
++        return self.model(x)
++
+ class ResCNN(nn.Module):
+     # NOTE that this is different than the one in CMB
+     def __init__(self, input_dim, output_dim, int_dim, cnn_dim, kernel_size):
+diff --git a/emul_ggl/emul_ggl.py b/emul_ggl/emul_ggl.py
+index 9302543..5815c77 100644
+--- a/emul_ggl/emul_ggl.py
++++ b/emul_ggl/emul_ggl.py
+@@ -2,7 +2,7 @@ import torch, os, sys
+ import torch.nn as nn
+ import numpy as np
+ from cobaya.theory import Theory
+-from cobaya.theories.emul_ggl.emulator import ResTRF, ResCNN
++from cobaya.theories.emul_ggl.emulator import ResTRF, ResCNN, ResMLP
+ from typing import Mapping, Iterable
+ from cobaya.typing import empty_dict, InfoDict
+ import h5py as h5
+@@ -33,9 +33,10 @@ class emul_ggl(Theory):
+         self.eval  = [True] * imax
+         for name in ("M", "info", "ord", "extrapar"):
+             setattr(self, name, [None] * imax)
+-        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs"):
++        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs", "train_params", "dv_mask"):
+             setattr(self, name, [None] * imax)
+         self.req   = [] 
++        self._nwarn_extrap = 0
+         self.device = "cpu" if (d := self.extra_args.get("device")) is None else d.lower()
+         self.device = (
+             "cuda" if ((req := self.device) == "cuda" and torch.cuda.is_available()) 
+@@ -46,6 +47,9 @@ class emul_ggl(Theory):
+             else "tpu" if (req in ("cuda","tpu") and _tpu_ok)
+             else "cpu"
+         )
++        if self.device != req:
++            print(f"Emulator ggl: requested device '{req}' is not available; "
++                  f"using '{self.device}' instead", flush=True)
+         self.device = get_device(self.device)
+ 
+         # BASIC CHECKS BEGINS ------------------------------------------------
+@@ -74,12 +78,17 @@ class emul_ggl(Theory):
+             self.info[i] = self.extra_args.get('extra')[i]
+             # load extra stuff for
+             if 'h5' in self.info[i]:
+-                with h5.File(self.info[i], 'r') as f:
++                with h5.File(self.info[i], 'r', locking=False) as f:
+                     self.X_mean[i] = torch.Tensor(f['sample_mean'][:]).to(self.device)
+                     self.X_std[i] = torch.Tensor(f['sample_std'][:]).to(self.device)
+                     self.Y_mean[i] = torch.Tensor(f['dv_fid'][:]).to(self.device)
+                     self.dv_evals[i] = torch.Tensor(f['dv_evals'][:]).to(self.device)
+                     self.dv_evecs[i] = torch.Tensor(f['dv_evecs'][:]).to(self.device)
++                    if 'train_params' in f:
++                        self.train_params[i] = [x.decode() if isinstance(x, bytes) else str(x)
++                                                for x in f['train_params'][:]]
++                    if 'dv_mask' in f:
++                        self.dv_mask[i] = f['dv_mask'][:].astype(bool)
+                     # right here I would like to have a "trained_params" 
+                     # so that we can check that ordering is correct!
+                     # we can save users from a simple mistake this way
+@@ -93,6 +102,12 @@ class emul_ggl(Theory):
+                 self.inv_dv_evecs[i] = torch.linalg.inv(self.dv_evecs[i])
+ 
+             self.ord[i] = self.extra_args.get('ord')[i]
++            if (self.train_params[i] is not None and
++                list(self.train_params[i]) != list(self.ord[i])):
++                raise ValueError(f"Emulator ggl: 'ord' does not match the parameter "
++                                 f"order the emulator was trained with.\n"
++                                 f"  ord          = {self.ord[i]}\n"
++                                 f"  train_params = {self.train_params[i]}")
+ 
+             if self.extrapar[i]['MLA'] == 'TRF':
+                 self.M[i] = ResTRF(input_dim = len(self.ord[i]),
+@@ -106,10 +121,14 @@ class emul_ggl(Theory):
+                                    int_dim = self.extrapar[i]['INT_DIM_RES'],
+                                    cnn_dim = self.extrapar[i]['CNN_DIM'],
+                                    kernel_size = self.extrapar[i]['KERNEL_DIM'])
++            elif self.extrapar[i]['MLA'] == 'MLP':
++                self.M[i] = ResMLP(input_dim = len(self.ord[i]),
++                                   output_dim  = self.extrapar[i]['OUTPUT_DIM'],
++                                   int_dim_res = self.extrapar[i]['INT_DIM_RES'])
+             else:
+-                print("MLA must be one of [TRF, CNN]")
+-                exit()
+-                
++                raise ValueError(f"Emulator ggl: MLA must be one of [TRF, CNN, MLP], "
++                                 f"got {self.extrapar[i]['MLA']!r}")
++
+             self.M[i] = self.M[i].to(self.device)
+             self.M[i].load_state_dict(torch.load(self.extra_args.get('file')[i],map_location=self.device))
+             self.M[i] = self.M[i].eval()
+@@ -125,13 +144,31 @@ class emul_ggl(Theory):
+         return self.req
+ 
+     def predict_data_vector(self, X, i):
+-        X = torch.tensor(X, dtype=self.X_mean[i].dtype, device=self.device)
++        _dtype = next(self.M[i].parameters()).dtype
++        X = torch.tensor(X, dtype=_dtype, device=self.device)
++        for _attr in ("X_mean", "X_std", "Y_mean", "dv_evals", "inv_dv_evecs"):
++            v = getattr(self, _attr)[i]
++            if v is not None and v.dtype != _dtype:
++                getattr(self, _attr)[i] = v.to(dtype=_dtype)
+         with torch.no_grad():
+             X_norm = torch.nan_to_num((X - self.X_mean[i]) / self.X_std[i], nan=0.0)
++            # X_std stores 5 sigma of the training samples, so |X_norm| > 1
++            # means a parameter is more than 5 sigma away from the training
++            # mean: the emulator is extrapolating. Warn (a limited number of times).
++            if self._nwarn_extrap < 10 and bool(torch.any(torch.abs(X_norm) > 1)):
++                self._nwarn_extrap += 1
++                bad = [p for p, v in zip(self.ord[i], torch.abs(X_norm).flatten().tolist()) if v > 1]
++                print(f"Emulator ggl: WARNING parameters {bad} are > 5 sigma from the "
++                      f"training mean (extrapolating)", flush=True)
+             M_pred = self.M[i](X_norm)
+         res = (M_pred * self.dv_evals[i]) @ self.inv_dv_evecs[i] + self.Y_mean[i]
+-        return res[0].detach().cpu().numpy()
+-    
++        res = res[0].detach().cpu().numpy()
++        if self.dv_mask[i] is not None:
++            full = np.zeros(len(self.dv_mask[i]))
++            full[self.dv_mask[i]] = res
++            return full
++        return res
++
+     def calculate(self, state, want_derived=True, **params):
+         i = 0
+         X = [params[p] for p in self.ord[i]]
+diff --git a/emul_ggl/emulator.py b/emul_ggl/emulator.py
+index 8a08ee7..ce3c934 100644
+--- a/emul_ggl/emulator.py
++++ b/emul_ggl/emulator.py
+@@ -163,6 +163,22 @@ class ResTRF(nn.Module):
+         out = self.model(x)
+         return out
+ 
++class ResMLP(nn.Module):
++    """3-block ResNet MLP. Matches cocoa_emu_v2 Model 7 (int_dim_res=1024). YAML key: 'MLP'."""
++    def __init__(self, input_dim, output_dim, int_dim_res):
++        super(ResMLP, self).__init__()
++        self.model = nn.Sequential(
++            nn.Linear(input_dim, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            nn.Linear(int_dim_res, output_dim),
++            Affine(),
++        )
++
++    def forward(self, x):
++        return self.model(x)
++
+ class ResCNN(nn.Module):
+     # NOTE that this is different than the one in CMB
+     def __init__(self, input_dim, output_dim, int_dim, cnn_dim, kernel_size):
+diff --git a/emul_wtheta/emul_wtheta.py b/emul_wtheta/emul_wtheta.py
+index de2ee3a..737700a 100644
+--- a/emul_wtheta/emul_wtheta.py
++++ b/emul_wtheta/emul_wtheta.py
+@@ -2,7 +2,7 @@ import torch, os, sys
+ import torch.nn as nn
+ import numpy as np
+ from cobaya.theory import Theory
+-from cobaya.theories.emul_wtheta.emulator import ResTRF, ResCNN
++from cobaya.theories.emul_wtheta.emulator import ResTRF, ResCNN, ResMLP
+ from typing import Mapping, Iterable
+ from cobaya.typing import empty_dict, InfoDict
+ import h5py as h5
+@@ -33,9 +33,10 @@ class emul_wtheta(Theory):
+         self.eval  = [True] * imax
+         for name in ("M", "info", "ord", "extrapar"):
+             setattr(self, name, [None] * imax)
+-        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs"):
++        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs", "train_params", "dv_mask"):
+             setattr(self, name, [None] * imax)
+         self.req   = [] 
++        self._nwarn_extrap = 0
+         self.device = "cpu" if (d := self.extra_args.get("device")) is None else d.lower()
+         self.device = (
+             "cuda" if ((req := self.device) == "cuda" and torch.cuda.is_available()) 
+@@ -46,6 +47,9 @@ class emul_wtheta(Theory):
+             else "tpu" if (req in ("cuda","tpu") and _tpu_ok)
+             else "cpu"
+         )
++        if self.device != req:
++            print(f"Emulator wtheta: requested device '{req}' is not available; "
++                  f"using '{self.device}' instead", flush=True)
+         self.device = get_device(self.device)
+ 
+         # BASIC CHECKS BEGINS ------------------------------------------------
+@@ -74,12 +78,17 @@ class emul_wtheta(Theory):
+             self.info[i] = self.extra_args.get('extra')[i]
+             # load extra stuff for
+             if 'h5' in self.info[i]:
+-                with h5.File(self.info[i], 'r') as f:
++                with h5.File(self.info[i], 'r', locking=False) as f:
+                     self.X_mean[i] = torch.Tensor(f['sample_mean'][:]).to(self.device)
+                     self.X_std[i] = torch.Tensor(f['sample_std'][:]).to(self.device)
+                     self.Y_mean[i] = torch.Tensor(f['dv_fid'][:]).to(self.device)
+                     self.dv_evals[i] = torch.Tensor(f['dv_evals'][:]).to(self.device)
+                     self.dv_evecs[i] = torch.Tensor(f['dv_evecs'][:]).to(self.device)
++                    if 'train_params' in f:
++                        self.train_params[i] = [x.decode() if isinstance(x, bytes) else str(x)
++                                                for x in f['train_params'][:]]
++                    if 'dv_mask' in f:
++                        self.dv_mask[i] = f['dv_mask'][:].astype(bool)
+ 
+             # invert the rotation matrix so that we don't do it every time we evaluate
+             # do the inverse on CPU (MPS can abort on linalg.inv for some shapes/dtypes)
+@@ -92,6 +101,12 @@ class emul_wtheta(Theory):
+                 self.inv_dv_evecs[i] = torch.linalg.inv(self.dv_evecs[i])
+ 
+             self.ord[i] = self.extra_args.get('ord')[i]
++            if (self.train_params[i] is not None and
++                list(self.train_params[i]) != list(self.ord[i])):
++                raise ValueError(f"Emulator wtheta: 'ord' does not match the parameter "
++                                 f"order the emulator was trained with.\n"
++                                 f"  ord          = {self.ord[i]}\n"
++                                 f"  train_params = {self.train_params[i]}")
+ 
+             if self.extrapar[i]['MLA'] == 'TRF':
+                 self.M[i] = ResTRF(input_dim = len(self.ord[i]),
+@@ -105,10 +120,14 @@ class emul_wtheta(Theory):
+                                    int_dim = self.extrapar[i]['INT_DIM_RES'],
+                                    cnn_dim = self.extrapar[i]['CNN_DIM'],
+                                    kernel_size = self.extrapar[i]['KERNEL_DIM'])
++            elif self.extrapar[i]['MLA'] == 'MLP':
++                self.M[i] = ResMLP(input_dim = len(self.ord[i]),
++                                   output_dim  = self.extrapar[i]['OUTPUT_DIM'],
++                                   int_dim_res = self.extrapar[i]['INT_DIM_RES'])
+             else:
+-                print("MLA must be one of [TRF, CNN]")
+-                exit()
+-                
++                raise ValueError(f"Emulator wtheta: MLA must be one of [TRF, CNN, MLP], "
++                                 f"got {self.extrapar[i]['MLA']!r}")
++
+             self.M[i] = self.M[i].to(self.device)
+             self.M[i].load_state_dict(torch.load(self.extra_args.get('file')[i],map_location=self.device))
+             self.M[i] = self.M[i].eval()
+@@ -124,12 +143,30 @@ class emul_wtheta(Theory):
+         return self.req
+ 
+     def predict_data_vector(self, X, i):
+-        X = torch.tensor(X, dtype=self.X_mean[i].dtype, device=self.device)
++        _dtype = next(self.M[i].parameters()).dtype
++        X = torch.tensor(X, dtype=_dtype, device=self.device)
++        for _attr in ("X_mean", "X_std", "Y_mean", "dv_evals", "inv_dv_evecs"):
++            v = getattr(self, _attr)[i]
++            if v is not None and v.dtype != _dtype:
++                getattr(self, _attr)[i] = v.to(dtype=_dtype)
+         with torch.no_grad():
+             X_norm = torch.nan_to_num((X - self.X_mean[i]) / self.X_std[i], nan=0.0)
++            # X_std stores 5 sigma of the training samples, so |X_norm| > 1
++            # means a parameter is more than 5 sigma away from the training
++            # mean: the emulator is extrapolating. Warn (a limited number of times).
++            if self._nwarn_extrap < 10 and bool(torch.any(torch.abs(X_norm) > 1)):
++                self._nwarn_extrap += 1
++                bad = [p for p, v in zip(self.ord[i], torch.abs(X_norm).flatten().tolist()) if v > 1]
++                print(f"Emulator wtheta: WARNING parameters {bad} are > 5 sigma from the "
++                      f"training mean (extrapolating)", flush=True)
+             M_pred = self.M[i](X_norm)
+         res = (M_pred * self.dv_evals[i]) @ self.inv_dv_evecs[i] + self.Y_mean[i]
+-        return res[0].detach().cpu().numpy()
++        res = res[0].detach().cpu().numpy()
++        if self.dv_mask[i] is not None:
++            full = np.zeros(len(self.dv_mask[i]))
++            full[self.dv_mask[i]] = res
++            return full
++        return res
+ 
+     def calculate(self, state, want_derived=True, **params):
+         i = 0
+diff --git a/emul_wtheta/emulator.py b/emul_wtheta/emulator.py
+index 8a08ee7..ce3c934 100644
+--- a/emul_wtheta/emulator.py
++++ b/emul_wtheta/emulator.py
+@@ -163,6 +163,22 @@ class ResTRF(nn.Module):
+         out = self.model(x)
+         return out
+ 
++class ResMLP(nn.Module):
++    """3-block ResNet MLP. Matches cocoa_emu_v2 Model 7 (int_dim_res=1024). YAML key: 'MLP'."""
++    def __init__(self, input_dim, output_dim, int_dim_res):
++        super(ResMLP, self).__init__()
++        self.model = nn.Sequential(
++            nn.Linear(input_dim, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            ResBlock(int_dim_res, int_dim_res),
++            nn.Linear(int_dim_res, output_dim),
++            Affine(),
++        )
++
++    def forward(self, x):
++        return self.model(x)
++
+ class ResCNN(nn.Module):
+     # NOTE that this is different than the one in CMB
+     def __init__(self, input_dim, output_dim, int_dim, cnn_dim, kernel_size):
+diff --git a/emultraining/dataset_generator_lensing.py b/emultraining/dataset_generator_lensing.py
+index 17056de..0c38f92 100644
+--- a/emultraining/dataset_generator_lensing.py
++++ b/emultraining/dataset_generator_lensing.py
+@@ -272,7 +272,7 @@ class dataset:
+       raise RuntimeError(f"get_model failed for {self.yaml}: {e}") from e
+ 
+     self.probe = train_args["probe"]
+-    if self.probe not in ("cs", "ggl", "gc"):
++    if self.probe not in ("cs", "ggl", "gc", "3x2"):
+       raise ValueError(f"Invalid Probe: {self.probe}")
+ 
+     self.sampled_params = train_args['ord'][0]  # preferred ordering of params
+@@ -476,7 +476,9 @@ class dataset:
+ 
+       if not self.unif == 1:
+         nwalkers = int(3*ndim)
+-        nsteps   = int(max(7500, nparams/nwalkers)) # (for safety we assume tau>100)
++        # (for safety we assume tau>100). After the 30% burn-in at least
++        # nparams samples must remain, so nsteps >= nparams/(0.7*nwalkers)
++        nsteps   = int(max(7500, math.ceil(nparams/(0.7*nwalkers)) + 1))
+         burnin   = int(0.3*nsteps)                       # 30% burn-in
+         thin     = max(1,int(0.8*float((nsteps-burnin)*nwalkers)/nparams))
+         
+@@ -495,6 +497,7 @@ class dataset:
+         lnp = sampler.get_log_prob(flat = True, discard = burnin, thin = thin)
+         xf  = xf[:nparams,:]
+         lnp = np.atleast_2d(lnp[:nparams]).T
++        nparams = xf.shape[0]  # actual count after burnin/thin (may be < requested)
+       else:
+         tbds = self.bounds.copy()
+         # extra safety so logprior is not -infty --------------------
+@@ -779,7 +782,7 @@ class dataset:
+           self.failed[i] = False
+         except Exception as e: # set datavector to zero and continue
+           self.failed[i] = True
+-          self.datavectors[i,:,:] = 0.0
++          self.datavectors[i,:] = 0.0
+           sys.stderr.write(f"[Rank 0] Worker failed at idx={i}\n")
+           sys.stderr.write(f"[Rank 0] Exception type: {type(e).__name__}\n")
+           sys.stderr.write(f"[Rank 0] Exception message: {e}\n")
+@@ -890,11 +893,17 @@ class dataset:
+                 start = (next_block - 1) * block
+                 end   = min(nparams, next_block * block)
+                 if completed[start:end].all():
++                  print(f"[checkpoint] {count}/{nparams} models done "
++                        f"({100*count/nparams:.1f}%) — saving checkpoint",
++                        flush=True)
+                   self.__save_chk()
+                   too_frequent = True
+                   next_block += 1
+             else:
+               if count%block == 0:
++                print(f"[checkpoint] {count}/{nparams} models done "
++                      f"({100*count/nparams:.1f}%) — saving checkpoint",
++                      flush=True)
+                 self.__save_chk()
+ 
+             j = tasks.popleft() 
+@@ -959,7 +968,10 @@ class dataset:
+         # end active workers
+         
+         # stop workers ---------------------------------------------------------
+-        self.__save_chk() # save before sending stop sign 
++        print(f"[checkpoint] {count}/{nparams} models done "
++              f"({100*count/nparams:.1f}%) — final save before stopping workers",
++              flush=True)
++        self.__save_chk() # save before sending stop sign
+         active = {}       # reinitialize active (extra safety)
+         for w in range(1, nworkers + 1): # stop workers
+           comm.send((0, None), dest=w, tag=STAG)
+diff --git a/emultraining/emulator.py b/emultraining/emulator.py
+index 6a58e3f..0ff9127 100644
+--- a/emultraining/emulator.py
++++ b/emultraining/emulator.py
+@@ -181,6 +181,89 @@ class ResMLP(nn.Module):
+         out = self.model(x)
+         return out
+ 
++class ResBlock_v2(nn.Module):
++    """
++    Pre-norm residual block with optional dropout.
++    Order: Norm → Linear → Act → Dropout → Linear → Act → Dropout + skip
++    Matches cocoa_emu_v2 ResBlock_v2 used in Model 9 (CNNMLP).
++    """
++    def __init__(self, in_size, out_size, dropout=0.0):
++        super(ResBlock_v2, self).__init__()
++
++        self.skip = nn.Identity() if in_size == out_size else nn.Linear(in_size, out_size, bias=False)
++
++        self.norm1  = Affine()
++        self.norm2  = Affine()
++        self.layer1 = nn.Linear(in_size, out_size)
++        self.layer2 = nn.Linear(out_size, out_size)
++        self.act1   = activation_fcn(in_size)
++        self.act2   = activation_fcn(out_size)
++        self.drop1  = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
++        self.drop2  = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
++
++    def forward(self, x):
++        xskip = self.skip(x)
++        o1 = self.drop1(self.act1(self.layer1(self.norm1(x))))
++        o2 = self.drop2(self.act2(self.layer2(self.norm2(o1)))) + xskip
++        return o2
++
++
++class CNNMLP(nn.Module):
++    """
++    Replicates the cocoa_emu_v2 "Model 9" architecture (CNN + MLP head).
++
++    Architecture:
++      Linear(input_dim → int_dim)
++      3 × ResBlock_v2(int_dim, dropout)
++      Linear(int_dim → cnn_dim)          [CNN_transform]
++      reshape (batch, 1, cnn_dim)
++      Conv1d(1 → cnn_out_ch, k=kernel, s=stride, p=padding)
++      reshape (batch, cnn_dim)           [requires cnn_out_ch * conv_out_len == cnn_dim]
++      activation_fcn(cnn_dim)
++      Linear(cnn_dim → output_dim)
++      Affine()
++
++    Default Conv1d params (matching Model 9):
++      cnn_out_ch=16, kernel=5, stride=16, padding=2
++      → conv_out_len = (cnn_dim + 2*2 - 5)//16 + 1 = cnn_dim//16  (exact when cnn_dim divisible by 16)
++      → 16 * (cnn_dim//16) == cnn_dim  ✓ for cnn_dim=5120
++
++    YAML extrapar key: 'CNNMLP'
++    Required keys: INT_DIM_RES, CNN_DIM, KERNEL_DIM
++    Optional keys (with Model-9 defaults): CNN_OUT_CH=16, CNN_STRIDE=16, CNN_PADDING=2, DROPOUT=0.0
++    """
++    def __init__(self, input_dim, output_dim, int_dim, cnn_dim,
++                 kernel_size=5, cnn_out_ch=16, stride=16, padding=2, dropout=0.0):
++        super(CNNMLP, self).__init__()
++
++        self.cnn_dim = cnn_dim
++
++        self.input_layer    = nn.Linear(input_dim, int_dim)
++        self.Res1           = ResBlock_v2(int_dim, int_dim, dropout)
++        self.Res2           = ResBlock_v2(int_dim, int_dim, dropout)
++        self.Res3           = ResBlock_v2(int_dim, int_dim, dropout)
++        self.CNN_transform  = nn.Linear(int_dim, cnn_dim)
++        self.conv           = nn.Conv1d(in_channels=1, out_channels=cnn_out_ch,
++                                        kernel_size=kernel_size, stride=stride, padding=padding)
++        self.Act_cnn        = activation_fcn(cnn_dim)
++        self.out_layer      = nn.Linear(cnn_dim, output_dim)
++        self.norm           = Affine()
++
++    def forward(self, x):
++        x = self.input_layer(x)
++        x = self.Res1(x)
++        x = self.Res2(x)
++        x = self.Res3(x)
++        x = self.CNN_transform(x)
++        x = x.view(x.size(0), 1, -1)
++        x = self.conv(x)
++        x = x.view(x.size(0), self.cnn_dim)
++        x = self.Act_cnn(x)
++        out = self.out_layer(x)
++        out = self.norm(out)
++        return out
++
++
+ class ResCNN(nn.Module):
+     def __init__(self, input_dim, output_dim, int_dim, cnn_dim, kernel_size):
+         super(ResCNN, self).__init__()
+diff --git a/emultraining/train_emulator.py b/emultraining/train_emulator.py
+index 28f98a0..fabdf70 100644
+--- a/emultraining/train_emulator.py
++++ b/emultraining/train_emulator.py
+@@ -1,7 +1,7 @@
+ import torch, os, sys, yaml
+ import numpy as np
+ from datetime import datetime
+-from emulator import ResTRF, ResCNN
++from emulator import ResTRF, ResCNN, ResMLP, CNNMLP
+ import h5py as h5
+ import argparse
+ #-------------------------------------------------------------------------------
+@@ -9,25 +9,28 @@ import argparse
+ # Example how to run this program
+ #-------------------------------------------------------------------------------
+ #-------------------------------------------------------------------------------
+-#mpirun -n 2 --oversubscribe \
+-#  python external_modules/code/emulators/emultrf/emultraining/train_emulator.py \
+-#    --root projects/roman_real/  \
+-#    --fileroot emulators/nla_cosmic_shear/ \
+-#    --nparams 1000 \
+-#    --temp 128 \
+-#    --yaml 'w0wa_takahashi_cs_CNN.yaml' \
+-#    --datavsfile 'w0wa_takahashi_dvs_train' \
+-#    --paramfile 'w0wa_takahashi_params_train' \
+-#    --failfile  'w0wa_params_failed_train' \
+-#    --chain 1 \
+-#    --maxcorr 0.15 \
+-#    --loadchk 1
+-#    --freqchk 2000
++#python external_modules/code/emulators/emultrf/emultraining/train_emulator.py \
++#    --yaml projects/roman_real/emulators/dc1_nn_training.yaml \
++#    --probe cosmic_shear \
++#    --epochs 250 --batchsize 512 --learningrate 1e-3 --weight_decay 1e-4 \
++#    --save_losses True --mask False --val_fraction 0.0 \
++#    --data_path /path/to/emu_training_data/
++# (run from $ROOTDIR; see projects/roman_real/scripts/dc1_emu_nntrain.sbatch)
+ #-------------------------------------------------------------------------------
+ #-------------------------------------------------------------------------------
+ # Command line args
+ #-------------------------------------------------------------------------------
+ #-------------------------------------------------------------------------------
++def str2bool(v):
++    # argparse type=bool treats any non-empty string (including "False") as True
++    if isinstance(v, bool):
++        return v
++    if v.lower() in ('true', 't', 'yes', 'y', '1'):
++        return True
++    if v.lower() in ('false', 'f', 'no', 'n', '0'):
++        return False
++    raise argparse.ArgumentTypeError(f"Boolean value expected, got {v!r}")
++
+ parser = argparse.ArgumentParser(prog='train_emulator')
+ parser.add_argument("--yaml",
+                     dest="yaml",
+@@ -36,20 +39,26 @@ parser.add_argument("--yaml",
+                     required=True)
+ parser.add_argument("--root",
+                     dest="root",
+-                    help="Project folder",
++                    help="(unused; kept for backward compatibility)",
+                     type=str,
+-                    required=True)
++                    default=None)
+ parser.add_argument("--fileroot",
+                     dest="fileroot",
+-                    help="Subfolder of Project folder where we find yaml and fisher",
++                    help="(unused; kept for backward compatibility)",
+                     type=str,
+-                    required=True)
++                    default=None)
++parser.add_argument("--data_path",
++                    dest="data_path",
++                    help="Directory holding the training/validation/test files. "
++                         "Overrides train_args.training_data_path in the yaml.",
++                    type=str,
++                    default=None)
+ parser.add_argument("--epochs", 
+                     dest="nepochs",
+                     help="(int) number of training epochs",
+                     type=int,
+                     required=True)
+-parser.add_argument("--batchsize"
++parser.add_argument("--batchsize",
+                     dest="bs",
+                     help="batch size to use while training",
+                     type=int,
+@@ -67,16 +76,34 @@ parser.add_argument("--weight_decay",
+                     nargs='?')
+ parser.add_argument("--save_losses",
+                     dest="sl",
+-                    help="save losses at each epoch. Default=False",
+-                    type=bool,
++                    help="save losses at each epoch (True/False)",
++                    type=str2bool,
+                     required=True)
+-parser.add_argument("--mask"
++parser.add_argument("--mask",
+                     dest="mask",
+-                    help="mask the training data (mask define in dataset file)",
+-                    type=bool,
++                    help="mask the covariance (mask defined in dataset file) (True/False)",
++                    type=str2bool,
+                     required=True)
++parser.add_argument("--probe",
++                    dest="probe",
++                    help="cosmic_shear | galaxy_galaxy_lensing | galaxy_clustering",
++                    type=str,
++                    choices=['cosmic_shear', 'galaxy_galaxy_lensing', 'galaxy_clustering'],
++                    required=True)
++parser.add_argument("--val_fraction",
++                    dest="val_fraction",
++                    help="Fraction of training data to use as validation split "
++                         "(0.0 = use separate val files from yaml, default and recommended). "
++                         "When > 0, a random (seed=42) val_fraction of the training data "
++                         "is held out as validation. NOTE: MCMC-generated training data are "
++                         "autocorrelated, so this split is not independent of training.",
++                    type=float,
++                    default=0.0)
++
+ 
+ args, unknown     = parser.parse_known_args()
++if unknown:
++    print('WARNING: ignoring unknown arguments:', unknown)
+ cobaya_yaml       = args.yaml
+ probe             = args.probe
+ nepochs           = args.nepochs
+@@ -85,6 +112,8 @@ learning_rate     = args.lr
+ weight_decay      = args.wd
+ save_losses       = args.sl
+ training_masked   = args.mask
++val_fraction      = args.val_fraction
++data_path         = args.data_path
+ 
+ #===================================================================================================
+ # covariance matrix read from file specified in the .dataset file specified in YAML
+@@ -228,8 +257,8 @@ def progress_bar(train_loss, valid_loss, start_time, epoch, total_epochs, optim)
+ # training routine
+ 
+ def train_emulator(train_yaml, probe,
+-            nepochs=250, batch_size=32, learning_rate=1e-3, weight_decay=0, 
+-            save_losses=False):
++            nepochs=250, batch_size=32, learning_rate=1e-3, weight_decay=0,
++            save_losses=False, val_fraction=0.0, data_path=None):
+     '''
+     routine to train an emulator. 
+ 
+@@ -264,20 +293,22 @@ def train_emulator(train_yaml, probe,
+         args = yaml.safe_load(stream)
+ 
+     # get training and validation_data
+-    if args['train_args']['training_data_path'][0] == '/':
++    if data_path is not None:
++        PATH = data_path
++    elif args['train_args']['training_data_path'][0] == '/':
+         PATH = args['train_args']['training_data_path']
+     else:
+         PATH = os.environ.get("ROOTDIR") + '/' + args['train_args']['training_data_path']
++    PATH = os.path.join(PATH, '')  # ensure trailing slash
+ 
+-    # get saving filenames      
++    # get saving filenames
+     model_filename = args['train_args'][probe]['extra_args']['file'][0]
+     extra_filename = args['train_args'][probe]['extra_args']['extra'][0]
++    losses_filename = os.path.splitext(model_filename)[0] + '_losses.txt'
+ 
+     print('Model will be saved to:',model_filename,'and',extra_filename)
+     print('')
+ 
+-    covmat_file      = PATH + args['train_args']['data_covmat_file']
+-
+     train_datavectors_file = PATH + args['train_args']['train_datavectors_file']
+     train_parameters_file  = PATH + args['train_args']['train_parameters_file']
+ 
+@@ -325,9 +356,19 @@ def train_emulator(train_yaml, probe,
+     elif( 'CNN' == model_info['MLA'] ):
+         model = ResCNN(sampling_dim,
+             int(np.sum(mask)),
+-            model_info['INT_DIM_RES'], 
++            model_info['INT_DIM_RES'],
+             model_info['CNN_DIM'],
+             model_info['KERNEL_DIM'])
++    elif( 'CNNMLP' == model_info['MLA'] ):
++        model = CNNMLP(sampling_dim,
++            int(np.sum(mask)),
++            model_info['INT_DIM_RES'],
++            model_info['CNN_DIM'],
++            kernel_size=model_info.get('KERNEL_DIM', 5),
++            cnn_out_ch=model_info.get('CNN_OUT_CH', 16),
++            stride=model_info.get('CNN_STRIDE', 16),
++            padding=model_info.get('CNN_PADDING', 2),
++            dropout=model_info.get('DROPOUT', 0.0))
+     else:
+         raise NotImplementedError
+     print('Model output shape (# unmasked elements) =',int(np.sum(mask)))
+@@ -337,17 +378,23 @@ def train_emulator(train_yaml, probe,
+     print('Processing the data. May take some time...')
+ 
+     # read the header from the train_parameters:
+-    f_train = open(train_parameters_file)
+-    train_params = np.array(f_train.readline().split(' ')[1:])
+-    train_params[-1] = train_params[-1][:-1] # because the last param has a \n
+-
+-    f_valid = open(valid_parameters_file)
+-    valid_params = np.array(f_valid.readline().split(' ')[1:])
+-    valid_params[-1] = valid_params[-1][:-1] # because the last param has a \n
+-
+-    f_test = open(test_parameters_file)
+-    test_params = np.array(f_test.readline().split(' ')[1:])
+-    test_params[-1] = test_params[-1][:-1] # because the last param has a \n
++    # The file may start with other comment lines ("# nwalkers=N",
++    # "# Uniform Sampling", ...) before the column-name header
++    # "# weights lnp param1 param2 ...". Use the first comment line that
++    # contains every sampled parameter.
++    def read_param_header(filepath):
++        with open(filepath) as f:
++            for line in f:
++                if not line.startswith('#'):
++                    break
++                cols = line[1:].split()
++                if all(p in cols for p in sampled_params):
++                    return np.array(cols)
++        raise ValueError(f"Could not find a header with all of {sampled_params} in {filepath}")
++
++    train_params = read_param_header(train_parameters_file)
++    valid_params = read_param_header(valid_parameters_file)
++    test_params  = read_param_header(test_parameters_file)
+ 
+     train_idxs = []
+     valid_idxs = []
+@@ -366,14 +413,48 @@ def train_emulator(train_yaml, probe,
+     x_train = torch.as_tensor(np.loadtxt(train_parameters_file)[:,train_idxs],dtype=torch.float32)
+     y_train = torch.as_tensor(np.load(train_datavectors_file)[:,dv_idxs],dtype=torch.float32)
+ 
+-    x_valid = torch.as_tensor(np.loadtxt(valid_parameters_file)[:,valid_idxs],dtype=torch.float32)
+-    y_valid = torch.as_tensor(np.load(valid_datavectors_file)[:,dv_idxs],dtype=torch.float32)
+-
+-    x_test = torch.as_tensor(np.loadtxt(test_parameters_file)[:,test_idxs],dtype=torch.float32)
+-    y_test = torch.as_tensor(np.load(test_datavectors_file)[:,dv_idxs],dtype=torch.float32)
+-
+-    # convert data
+-    covmat = torch.as_tensor(get_cov(train_yaml,masked=training_masked)[start:stop, start:stop],dtype=torch.float32)
++    if val_fraction > 0.0:
++        n_total = x_train.shape[0]
++        n_val   = max(1, int(n_total * val_fraction))
++        n_train = n_total - n_val
++        # Shuffle with a fixed seed so train and val draw from the same
++        # distribution (MCMC chains are chronological, so without shuffling
++        # the last chunk is more converged/concentrated than the first).
++        rng = torch.Generator()
++        rng.manual_seed(42)
++        perm = torch.randperm(n_total, generator=rng)
++        train_idx = perm[:n_train]
++        val_idx   = perm[n_train:]
++        print(f'Using {n_val}/{n_total} shuffled training samples as validation split '
++              f'(val_fraction={val_fraction}, seed=42)')
++        x_valid = x_train[val_idx]
++        y_valid = y_train[val_idx]
++        x_train = x_train[train_idx]
++        y_train = y_train[train_idx]
++        # still load the test set from file
++        x_test = torch.as_tensor(np.loadtxt(test_parameters_file)[:,test_idxs],dtype=torch.float32)
++        y_test = torch.as_tensor(np.load(test_datavectors_file)[:,dv_idxs],dtype=torch.float32)
++    else:
++        x_valid = torch.as_tensor(np.loadtxt(valid_parameters_file)[:,valid_idxs],dtype=torch.float32)
++        y_valid = torch.as_tensor(np.load(valid_datavectors_file)[:,dv_idxs],dtype=torch.float32)
++        x_test = torch.as_tensor(np.loadtxt(test_parameters_file)[:,test_idxs],dtype=torch.float32)
++        y_test = torch.as_tensor(np.load(test_datavectors_file)[:,dv_idxs],dtype=torch.float32)
++
++    # the data generator stores failed cosmologies as all-zero data vectors;
++    # drop them so they do not enter training/validation/testing as outliers
++    def drop_failed(x, y, name):
++        good = torch.any(y != 0, dim=1)
++        nbad = int((~good).sum())
++        if nbad > 0:
++            print(f'Dropping {nbad}/{len(good)} failed (all-zero) {name} data vectors')
++        return x[good], y[good]
++    x_train, y_train = drop_failed(x_train, y_train, 'training')
++    x_valid, y_valid = drop_failed(x_valid, y_valid, 'validation')
++    x_test,  y_test  = drop_failed(x_test,  y_test,  'test')
++
++    # convert data. The covariance spans many orders of magnitude, so do the
++    # eigendecomposition in float64 and cast the results to float32 afterwards.
++    covmat64 = torch.as_tensor(get_cov(train_yaml,masked=training_masked)[start:stop, start:stop],dtype=torch.float64)
+     #dv_fid = torch.as_tensor(torch.mean(y_train[dv_idxs],axis=0),dtype=torch.float64)
+     dv_fid = torch.as_tensor(get_datavector(train_yaml)[dv_idxs],dtype=torch.float32)
+ 
+@@ -399,7 +480,11 @@ def train_emulator(train_yaml, probe,
+ 
+ 
+     # diagonalize the training datavectors
+-    dv_evals, dv_evecs = torch.linalg.eigh(covmat)
++    dv_evals64, dv_evecs64 = torch.linalg.eigh(covmat64)
++    if torch.any(dv_evals64 <= 0):
++        raise ValueError('Covariance matrix is not positive definite for probe ' + probe)
++    dv_evals = dv_evals64.to(torch.float32)
++    dv_evecs = dv_evecs64.to(torch.float32)
+     #inv_covmat = torch.diag(1/dv_evals).type(torch.float32).to(device)
+ 
+     y_train = torch.div( (y_train - dv_fid) @ dv_evecs, torch.sqrt(dv_evals))
+@@ -425,17 +510,20 @@ def train_emulator(train_yaml, probe,
+ 
+     # setup ADAM optimizer and reduce_lr scheduler
+     optim = torch.optim.Adam(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
+-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optim, 'min',patience=10,factor=0.5)
++    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optim, 'min',patience=15,factor=0.5)
+      
+     # load the data into loaders
+     model.to(device)
+ 
+-    generator = torch.Generator(device=device)
+     trainset    = torch.utils.data.TensorDataset(x_train, y_train)
+     validset    = torch.utils.data.TensorDataset(x_valid, y_valid)
+ 
+-    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=False, drop_last=True, num_workers=0)#, generator=generator)
+-    validloader = torch.utils.data.DataLoader(validset, batch_size=batch_size, shuffle=False, drop_last=True, num_workers=0)#, generator=generator)
++    # shuffle the training set every epoch: the data come from MCMC chains and
++    # are ordered/autocorrelated, so unshuffled batches are highly correlated
++    loader_rng = torch.Generator()
++    loader_rng.manual_seed(1234)
++    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True,  drop_last=True,  num_workers=0, generator=loader_rng)
++    validloader = torch.utils.data.DataLoader(validset, batch_size=batch_size, shuffle=False, drop_last=False, num_workers=0)
+ 
+     # begin training
+     print('\rBegin training...',end='')
+@@ -444,11 +532,9 @@ def train_emulator(train_yaml, probe,
+     losses_train = []
+     losses_valid = []
+     loss = 100.
+-
+-    tmp_evecs = dv_evecs.to(device)
+-    tmp_evals = dv_evals.to(device)
+-    tmp_dvfid = dv_fid.to(device)
+-    tmp_invcovmat = torch.linalg.inv(covmat).to(device)
++    best_valid = np.inf
++    best_epoch = -1
++    best_state = None
+ 
+     for e in range(nepochs):
+         model.train()
+@@ -463,10 +549,6 @@ def train_emulator(train_yaml, probe,
+             # PCA part
+             diff = Y_batch - Y_pred
+             chi2 = torch.bmm(diff.view(batch_size,1,output_dim), diff.view(batch_size, output_dim, 1))
+-            # i give up, lets just change basis back.
+-            #Y_pred  = torch.mul(Y_pred,  torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
+-            #Y_batch = torch.mul(Y_batch, torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
+-            #chi2 = torch.diag((Y_pred - Y_batch) @ tmp_invcovmat @ torch.t(Y_pred - Y_batch))
+ 
+             # loss = torch.mean(chi2)                      # ordinary chi2
+             # loss = torch.mean((1+2*chi2)**(1/2))-1       # hyperbola
+@@ -492,11 +574,9 @@ def train_emulator(train_yaml, probe,
+ 
+                 diff_v = Y_v_batch - Y_v_pred
+                 #chi2_v = torch.diag(diff_v @ torch.t(diff_v))
+-                chi2_v = torch.bmm(diff_v.view(batch_size,1,output_dim), diff_v.view(batch_size, output_dim, 1))
++                n_v = diff_v.shape[0]
++                chi2_v = torch.bmm(diff_v.view(n_v,1,output_dim), diff_v.view(n_v, output_dim, 1))
+ 
+-                # Y_v_pred  = torch.mul(Y_v_pred,  torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
+-                # Y_v_batch = torch.mul(Y_v_batch, torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
+-                # chi2_v = torch.diag((Y_v_pred - Y_v_batch) @ tmp_invcovmat @ torch.t(Y_v_pred - Y_v_batch))
+ 
+                 # loss_vali = torch.mean(chi2_v)                      # ordinary chi2
+                 # loss_vali = torch.mean((1+2*chi2_v)**(1/2))-1       # hyperbola
+@@ -509,11 +589,23 @@ def train_emulator(train_yaml, probe,
+             scheduler.step(losses_valid[e])
+             optim.zero_grad()
+ 
++            # keep the weights with the lowest validation loss
++            if losses_valid[-1] < best_valid:
++                best_valid = losses_valid[-1]
++                best_epoch = e
++                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
++
+ 
+         progress_bar(losses_train[-1],losses_valid[-1],train_start_time, e, nepochs, optim)
+-    
++
++    print('')
++    print(f'Best validation loss {best_valid:1.3e} at epoch {best_epoch+1}; saving those weights')
++    model.load_state_dict(best_state)
++
+     if ( save_losses ):
+-        np.savetxt("losses.txt", np.array([losses_train,losses_valid],dtype=np.float32))
++        np.savetxt(losses_filename, np.array([losses_train,losses_valid],dtype=np.float32),
++                   header='row 0: training loss per epoch; row 1: validation loss per epoch')
++        print('Losses saved to:', losses_filename)
+ 
+     # save the model
+     torch.save(model.state_dict(), model_filename)
+@@ -546,71 +638,39 @@ def train_emulator(train_yaml, probe,
+     #      = (dv.T U D^{-1/2}) @ (D^{-1/2} U^{-1} dv)
+     #      = dv_norm.T @ dv_norm
+     # and dv_norm is just the model output!
++    def batched_delta_chi2(x, y, bs=4096):
++        # evaluate in batches: pushing the full training set through the
++        # network in one call exhausts GPU memory
++        out = []
++        for i in range(0, len(x), bs):
++            Y_p  = model(x[i:i+bs].to(device))*y_scale
++            diff = y[i:i+bs].to(device) - Y_p
++            out.append((diff*diff).sum(dim=1).cpu())
++        return torch.cat(out)
++
+     with torch.no_grad():
+         model.eval()
+ 
+-        Y_t = model(x_test.to(device))*y_scale
+-        diff = y_test.to(device) - Y_t
+-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
+-        #Y_pred  = torch.mul(Y_t,  torch.sqrt(dv_evals).to(device)) @ torch.t(dv_evecs.to(device)) + dv_fid.to(device)
+-        #Y_batch = torch.mul(y_test, torch.sqrt(dv_evals)) @ torch.t(dv_evecs) + dv_fid
+-        #delta_chi2 = torch.diag((Y_pred.to('cpu') - Y_batch) @ torch.linalg.inv(covmat) @ torch.t(Y_pred.to('cpu') - Y_batch))
+-
+-        # want to do a manual check of chi2 to see if they are the same? # THEY ARE! so why is my NN performing so bad on real data?
+-        # y_test_data_basis = torch.mul(y_test, torch.sqrt(dv_evals))
+-        # y_test_data_basis = y_test_data_basis @ torch.t(dv_evecs) + dv_fid
+-
+-        # Y_t_data_basis = torch.mul(Y_t.to('cpu'), torch.sqrt(dv_evals)) 
+-        # Y_t_data_basis = Y_t_data_basis @ torch.t(dv_evecs) + dv_fid
+-        # diff_data_basis = Y_t_data_basis - y_test_data_basis
+-        # delta_chi2_data_basis = torch.diag(diff_data_basis @ torch.linalg.inv(covmat) @ torch.t(diff_data_basis))
+-        # print(delta_chi2.to('cpu') - delta_chi2_data_basis)
+-        # print(torch.mean(delta_chi2))
+-        # print(torch.mean(delta_chi2_data_basis))
+-
+-        chi2_g_1  = 0
+-        chi2_g_p2 = 0
+-
+-        for c in delta_chi2:
+-            if( c>0.2 ):
+-                chi2_g_p2 += 1
+-            if( c>=1 ):
+-                chi2_g_1 += 1
++        delta_chi2 = batched_delta_chi2(x_test, y_test)
+ 
+         print('Testing results.')
+-        print('Mean   Delta Chi2 = {:1.3e}'.format(torch.mean(delta_chi2).cpu().detach().numpy()))
+-        print('Median Delta Chi2 = {:1.3e}'.format(torch.median(delta_chi2).cpu().detach().numpy()))
+-        print('N points with Chi2 > 1  :', chi2_g_1)
+-        print('N points with Chi2 > 0.2:', chi2_g_p2)
++        print('Mean   Delta Chi2 = {:1.3e}'.format(float(torch.mean(delta_chi2))))
++        print('Median Delta Chi2 = {:1.3e}'.format(float(torch.median(delta_chi2))))
++        for q in (0.68, 0.95, 0.99):
++            print('{:d}% quantile Delta Chi2 = {:1.3e}'.format(int(q*100), float(torch.quantile(delta_chi2, q))))
++        print('N points with Chi2 > 1  :', int((delta_chi2 >= 1).sum()), '/', len(delta_chi2))
++        print('N points with Chi2 > 0.2:', int((delta_chi2 > 0.2).sum()), '/', len(delta_chi2))
++
++        # mean Delta chi2 on the validation and training sets (overfitting check)
++        print('Mean Delta Chi2 (validation) = {:1.3e}'.format(float(torch.mean(batched_delta_chi2(x_valid, y_valid)))))
++        print('Mean Delta Chi2 (training)   = {:1.3e}'.format(float(torch.mean(batched_delta_chi2(x_train, y_train)))))
+ 
+         # Done :)
+         print('\nDone!')
+ 
+-        # for debugging purposes, I'm going to look for the BEST point and check chi2 against cocoa
+-        Y_t = model(x_test.to(device))
+-        diff = y_test.to(device) - Y_t
+-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
+-        delta_chi2_testing = torch.min(delta_chi2)
+-        idx_testing = torch.where(delta_chi2==delta_chi2_testing)
+-        print(delta_chi2_testing,idx_testing)
+-
+-        Y_v = model(x_valid.to(device))
+-        diff = y_valid.to(device) - Y_v
+-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
+-        delta_chi2_valid = torch.min(delta_chi2)
+-        idx_valid = torch.where(delta_chi2==delta_chi2_valid)
+-        print(delta_chi2_valid,idx_valid)
+-
+-        Y_t = model(x_train.to(device))
+-        diff = y_train.to(device) - Y_t
+-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
+-        delta_chi2_train = torch.min(delta_chi2)
+-        idx_train = torch.where(delta_chi2==delta_chi2_train)
+-        print(delta_chi2_train,idx_train)
+-
+     return
+ 
+ if __name__ == "__main__":
+-    train_emulator(cobaya_yaml, probe, 
+-        nepochs, batch_size, learning_rate, weight_decay, 
+-        save_losses)
++    train_emulator(cobaya_yaml, probe,
++        nepochs, batch_size, learning_rate, weight_decay,
++        save_losses, val_fraction, data_path)

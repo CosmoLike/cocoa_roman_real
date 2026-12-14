@@ -33,9 +33,10 @@ class emul_ggl(Theory):
         self.eval  = [True] * imax
         for name in ("M", "info", "ord", "extrapar"):
             setattr(self, name, [None] * imax)
-        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs", "param_mask", "dv_mask"):
+        for name in ("X_mean", "X_std", "Y_mean", "dv_evals", "dv_evecs", "inv_dv_evecs", "train_params", "dv_mask"):
             setattr(self, name, [None] * imax)
         self.req   = [] 
+        self._nwarn_extrap = 0
         self.device = "cpu" if (d := self.extra_args.get("device")) is None else d.lower()
         self.device = (
             "cuda" if ((req := self.device) == "cuda" and torch.cuda.is_available()) 
@@ -46,6 +47,9 @@ class emul_ggl(Theory):
             else "tpu" if (req in ("cuda","tpu") and _tpu_ok)
             else "cpu"
         )
+        if self.device != req:
+            print(f"Emulator ggl: requested device '{req}' is not available; "
+                  f"using '{self.device}' instead", flush=True)
         self.device = get_device(self.device)
 
         # BASIC CHECKS BEGINS ------------------------------------------------
@@ -74,14 +78,15 @@ class emul_ggl(Theory):
             self.info[i] = self.extra_args.get('extra')[i]
             # load extra stuff for
             if 'h5' in self.info[i]:
-                with h5.File(self.info[i], 'r') as f:
+                with h5.File(self.info[i], 'r', locking=False) as f:
                     self.X_mean[i] = torch.Tensor(f['sample_mean'][:]).to(self.device)
                     self.X_std[i] = torch.Tensor(f['sample_std'][:]).to(self.device)
                     self.Y_mean[i] = torch.Tensor(f['dv_fid'][:]).to(self.device)
                     self.dv_evals[i] = torch.Tensor(f['dv_evals'][:]).to(self.device)
                     self.dv_evecs[i] = torch.Tensor(f['dv_evecs'][:]).to(self.device)
-                    if 'param_mask' in f:
-                        self.param_mask[i] = torch.BoolTensor(f['param_mask'][:])
+                    if 'train_params' in f:
+                        self.train_params[i] = [x.decode() if isinstance(x, bytes) else str(x)
+                                                for x in f['train_params'][:]]
                     if 'dv_mask' in f:
                         self.dv_mask[i] = f['dv_mask'][:].astype(bool)
                     # right here I would like to have a "trained_params" 
@@ -97,6 +102,12 @@ class emul_ggl(Theory):
                 self.inv_dv_evecs[i] = torch.linalg.inv(self.dv_evecs[i])
 
             self.ord[i] = self.extra_args.get('ord')[i]
+            if (self.train_params[i] is not None and
+                list(self.train_params[i]) != list(self.ord[i])):
+                raise ValueError(f"Emulator ggl: 'ord' does not match the parameter "
+                                 f"order the emulator was trained with.\n"
+                                 f"  ord          = {self.ord[i]}\n"
+                                 f"  train_params = {self.train_params[i]}")
 
             if self.extrapar[i]['MLA'] == 'TRF':
                 self.M[i] = ResTRF(input_dim = len(self.ord[i]),
@@ -110,26 +121,13 @@ class emul_ggl(Theory):
                                    int_dim = self.extrapar[i]['INT_DIM_RES'],
                                    cnn_dim = self.extrapar[i]['CNN_DIM'],
                                    kernel_size = self.extrapar[i]['KERNEL_DIM'])
-            elif self.extrapar[i]['MLA'] == 'FULLMODEL':
-                _fpath = self.extra_args.get('file')[i]
-                _rt = os.environ.get("ROOTDIR", "")
-                _emu_path = os.path.join(_rt, "projects", "roman_real")
-                if _emu_path not in sys.path:
-                    sys.path.insert(0, _emu_path)
-                _obj = torch.load(_fpath, map_location=self.device, weights_only=False)
-                if not isinstance(_obj, torch.nn.Module):
-                    _fpath_base = _fpath[:-3] if _fpath.endswith('.pt') else _fpath
-                    _obj = torch.load(_fpath_base, map_location=self.device, weights_only=False)
-                self.M[i] = _obj.eval()
-                self.req.extend(self.ord[i])
-                continue
             elif self.extrapar[i]['MLA'] == 'MLP':
                 self.M[i] = ResMLP(input_dim = len(self.ord[i]),
                                    output_dim  = self.extrapar[i]['OUTPUT_DIM'],
                                    int_dim_res = self.extrapar[i]['INT_DIM_RES'])
             else:
-                print("MLA must be one of [TRF, CNN, MLP, FULLMODEL]")
-                exit()
+                raise ValueError(f"Emulator ggl: MLA must be one of [TRF, CNN, MLP], "
+                                 f"got {self.extrapar[i]['MLA']!r}")
 
             self.M[i] = self.M[i].to(self.device)
             self.M[i].load_state_dict(torch.load(self.extra_args.get('file')[i],map_location=self.device))
@@ -154,6 +152,14 @@ class emul_ggl(Theory):
                 getattr(self, _attr)[i] = v.to(dtype=_dtype)
         with torch.no_grad():
             X_norm = torch.nan_to_num((X - self.X_mean[i]) / self.X_std[i], nan=0.0)
+            # X_std stores 5 sigma of the training samples, so |X_norm| > 1
+            # means a parameter is more than 5 sigma away from the training
+            # mean: the emulator is extrapolating. Warn (a limited number of times).
+            if self._nwarn_extrap < 10 and bool(torch.any(torch.abs(X_norm) > 1)):
+                self._nwarn_extrap += 1
+                bad = [p for p, v in zip(self.ord[i], torch.abs(X_norm).flatten().tolist()) if v > 1]
+                print(f"Emulator ggl: WARNING parameters {bad} are > 5 sigma from the "
+                      f"training mean (extrapolating)", flush=True)
             M_pred = self.M[i](X_norm)
         res = (M_pred * self.dv_evals[i]) @ self.inv_dv_evecs[i] + self.Y_mean[i]
         res = res[0].detach().cpu().numpy()

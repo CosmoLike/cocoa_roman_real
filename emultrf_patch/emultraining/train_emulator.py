@@ -9,25 +9,28 @@ import argparse
 # Example how to run this program
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
-#mpirun -n 2 --oversubscribe \
-#  python external_modules/code/emulators/emultrf/emultraining/train_emulator.py \
-#    --root projects/roman_real/  \
-#    --fileroot emulators/nla_cosmic_shear/ \
-#    --nparams 1000 \
-#    --temp 128 \
-#    --yaml 'w0wa_takahashi_cs_CNN.yaml' \
-#    --datavsfile 'w0wa_takahashi_dvs_train' \
-#    --paramfile 'w0wa_takahashi_params_train' \
-#    --failfile  'w0wa_params_failed_train' \
-#    --chain 1 \
-#    --maxcorr 0.15 \
-#    --loadchk 1
-#    --freqchk 2000
+#python external_modules/code/emulators/emultrf/emultraining/train_emulator.py \
+#    --yaml projects/roman_real/emulators/dc1_nn_training.yaml \
+#    --probe cosmic_shear \
+#    --epochs 250 --batchsize 512 --learningrate 1e-3 --weight_decay 1e-4 \
+#    --save_losses True --mask False --val_fraction 0.0 \
+#    --data_path /path/to/emu_training_data/
+# (run from $ROOTDIR; see projects/roman_real/scripts/dc1_emu_nntrain.sbatch)
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
 # Command line args
 #-------------------------------------------------------------------------------
 #-------------------------------------------------------------------------------
+def str2bool(v):
+    # argparse type=bool treats any non-empty string (including "False") as True
+    if isinstance(v, bool):
+        return v
+    if v.lower() in ('true', 't', 'yes', 'y', '1'):
+        return True
+    if v.lower() in ('false', 'f', 'no', 'n', '0'):
+        return False
+    raise argparse.ArgumentTypeError(f"Boolean value expected, got {v!r}")
+
 parser = argparse.ArgumentParser(prog='train_emulator')
 parser.add_argument("--yaml",
                     dest="yaml",
@@ -36,14 +39,20 @@ parser.add_argument("--yaml",
                     required=True)
 parser.add_argument("--root",
                     dest="root",
-                    help="Project folder",
+                    help="(unused; kept for backward compatibility)",
                     type=str,
-                    required=True)
+                    default=None)
 parser.add_argument("--fileroot",
                     dest="fileroot",
-                    help="Subfolder of Project folder where we find yaml and fisher",
+                    help="(unused; kept for backward compatibility)",
                     type=str,
-                    required=True)
+                    default=None)
+parser.add_argument("--data_path",
+                    dest="data_path",
+                    help="Directory holding the training/validation/test files. "
+                         "Overrides train_args.training_data_path in the yaml.",
+                    type=str,
+                    default=None)
 parser.add_argument("--epochs", 
                     dest="nepochs",
                     help="(int) number of training epochs",
@@ -67,27 +76,34 @@ parser.add_argument("--weight_decay",
                     nargs='?')
 parser.add_argument("--save_losses",
                     dest="sl",
-                    help="save losses at each epoch. Default=False",
-                    type=bool,
+                    help="save losses at each epoch (True/False)",
+                    type=str2bool,
                     required=True)
 parser.add_argument("--mask",
                     dest="mask",
-                    help="mask the training data (mask define in dataset file)",
-                    type=bool,
+                    help="mask the covariance (mask defined in dataset file) (True/False)",
+                    type=str2bool,
                     required=True)
-parser.add_argument("--probe", dest="probe", type=str, required=True)
+parser.add_argument("--probe",
+                    dest="probe",
+                    help="cosmic_shear | galaxy_galaxy_lensing | galaxy_clustering",
+                    type=str,
+                    choices=['cosmic_shear', 'galaxy_galaxy_lensing', 'galaxy_clustering'],
+                    required=True)
 parser.add_argument("--val_fraction",
                     dest="val_fraction",
                     help="Fraction of training data to use as validation split "
-                         "(0.0 = use separate val files from yaml, default). "
-                         "When > 0, the last val_fraction of the training data "
-                         "is held out as validation; the yaml val/test files are "
-                         "still used for the test set.",
+                         "(0.0 = use separate val files from yaml, default and recommended). "
+                         "When > 0, a random (seed=42) val_fraction of the training data "
+                         "is held out as validation. NOTE: MCMC-generated training data are "
+                         "autocorrelated, so this split is not independent of training.",
                     type=float,
                     default=0.0)
 
 
 args, unknown     = parser.parse_known_args()
+if unknown:
+    print('WARNING: ignoring unknown arguments:', unknown)
 cobaya_yaml       = args.yaml
 probe             = args.probe
 nepochs           = args.nepochs
@@ -97,6 +113,7 @@ weight_decay      = args.wd
 save_losses       = args.sl
 training_masked   = args.mask
 val_fraction      = args.val_fraction
+data_path         = args.data_path
 
 #===================================================================================================
 # covariance matrix read from file specified in the .dataset file specified in YAML
@@ -241,7 +258,7 @@ def progress_bar(train_loss, valid_loss, start_time, epoch, total_epochs, optim)
 
 def train_emulator(train_yaml, probe,
             nepochs=250, batch_size=32, learning_rate=1e-3, weight_decay=0,
-            save_losses=False, val_fraction=0.0):
+            save_losses=False, val_fraction=0.0, data_path=None):
     '''
     routine to train an emulator. 
 
@@ -276,19 +293,21 @@ def train_emulator(train_yaml, probe,
         args = yaml.safe_load(stream)
 
     # get training and validation_data
-    if args['train_args']['training_data_path'][0] == '/':
+    if data_path is not None:
+        PATH = data_path
+    elif args['train_args']['training_data_path'][0] == '/':
         PATH = args['train_args']['training_data_path']
     else:
         PATH = os.environ.get("ROOTDIR") + '/' + args['train_args']['training_data_path']
+    PATH = os.path.join(PATH, '')  # ensure trailing slash
 
-    # get saving filenames      
+    # get saving filenames
     model_filename = args['train_args'][probe]['extra_args']['file'][0]
     extra_filename = args['train_args'][probe]['extra_args']['extra'][0]
+    losses_filename = os.path.splitext(model_filename)[0] + '_losses.txt'
 
     print('Model will be saved to:',model_filename,'and',extra_filename)
     print('')
-
-    covmat_file      = PATH + args['train_args']['data_covmat_file']
 
     train_datavectors_file = PATH + args['train_args']['train_datavectors_file']
     train_parameters_file  = PATH + args['train_args']['train_parameters_file']
@@ -359,16 +378,19 @@ def train_emulator(train_yaml, probe,
     print('Processing the data. May take some time...')
 
     # read the header from the train_parameters:
-    # The file may have a first line "# nwalkers=N" followed by the actual
-    # column-name header "# weights lnp param1 param2 ..."; find that line.
+    # The file may start with other comment lines ("# nwalkers=N",
+    # "# Uniform Sampling", ...) before the column-name header
+    # "# weights lnp param1 param2 ...". Use the first comment line that
+    # contains every sampled parameter.
     def read_param_header(filepath):
         with open(filepath) as f:
             for line in f:
-                parts = line.split()
-                if len(parts) > 2 and parts[0] == '#' and parts[1] not in ('nwalkers',):
-                    arr = np.array(parts[1:])
-                    return arr
-        raise ValueError(f"Could not find parameter header in {filepath}")
+                if not line.startswith('#'):
+                    break
+                cols = line[1:].split()
+                if all(p in cols for p in sampled_params):
+                    return np.array(cols)
+        raise ValueError(f"Could not find a header with all of {sampled_params} in {filepath}")
 
     train_params = read_param_header(train_parameters_file)
     valid_params = read_param_header(valid_parameters_file)
@@ -418,8 +440,21 @@ def train_emulator(train_yaml, probe,
         x_test = torch.as_tensor(np.loadtxt(test_parameters_file)[:,test_idxs],dtype=torch.float32)
         y_test = torch.as_tensor(np.load(test_datavectors_file)[:,dv_idxs],dtype=torch.float32)
 
-    # convert data
-    covmat = torch.as_tensor(get_cov(train_yaml,masked=training_masked)[start:stop, start:stop],dtype=torch.float32)
+    # the data generator stores failed cosmologies as all-zero data vectors;
+    # drop them so they do not enter training/validation/testing as outliers
+    def drop_failed(x, y, name):
+        good = torch.any(y != 0, dim=1)
+        nbad = int((~good).sum())
+        if nbad > 0:
+            print(f'Dropping {nbad}/{len(good)} failed (all-zero) {name} data vectors')
+        return x[good], y[good]
+    x_train, y_train = drop_failed(x_train, y_train, 'training')
+    x_valid, y_valid = drop_failed(x_valid, y_valid, 'validation')
+    x_test,  y_test  = drop_failed(x_test,  y_test,  'test')
+
+    # convert data. The covariance spans many orders of magnitude, so do the
+    # eigendecomposition in float64 and cast the results to float32 afterwards.
+    covmat64 = torch.as_tensor(get_cov(train_yaml,masked=training_masked)[start:stop, start:stop],dtype=torch.float64)
     #dv_fid = torch.as_tensor(torch.mean(y_train[dv_idxs],axis=0),dtype=torch.float64)
     dv_fid = torch.as_tensor(get_datavector(train_yaml)[dv_idxs],dtype=torch.float32)
 
@@ -445,7 +480,11 @@ def train_emulator(train_yaml, probe,
 
 
     # diagonalize the training datavectors
-    dv_evals, dv_evecs = torch.linalg.eigh(covmat)
+    dv_evals64, dv_evecs64 = torch.linalg.eigh(covmat64)
+    if torch.any(dv_evals64 <= 0):
+        raise ValueError('Covariance matrix is not positive definite for probe ' + probe)
+    dv_evals = dv_evals64.to(torch.float32)
+    dv_evecs = dv_evecs64.to(torch.float32)
     #inv_covmat = torch.diag(1/dv_evals).type(torch.float32).to(device)
 
     y_train = torch.div( (y_train - dv_fid) @ dv_evecs, torch.sqrt(dv_evals))
@@ -476,12 +515,15 @@ def train_emulator(train_yaml, probe,
     # load the data into loaders
     model.to(device)
 
-    generator = torch.Generator(device=device)
     trainset    = torch.utils.data.TensorDataset(x_train, y_train)
     validset    = torch.utils.data.TensorDataset(x_valid, y_valid)
 
-    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=False, drop_last=True,  num_workers=0)#, generator=generator)
-    validloader = torch.utils.data.DataLoader(validset, batch_size=batch_size, shuffle=False, drop_last=False, num_workers=0)#, generator=generator)
+    # shuffle the training set every epoch: the data come from MCMC chains and
+    # are ordered/autocorrelated, so unshuffled batches are highly correlated
+    loader_rng = torch.Generator()
+    loader_rng.manual_seed(1234)
+    trainloader = torch.utils.data.DataLoader(trainset, batch_size=batch_size, shuffle=True,  drop_last=True,  num_workers=0, generator=loader_rng)
+    validloader = torch.utils.data.DataLoader(validset, batch_size=batch_size, shuffle=False, drop_last=False, num_workers=0)
 
     # begin training
     print('\rBegin training...',end='')
@@ -490,11 +532,9 @@ def train_emulator(train_yaml, probe,
     losses_train = []
     losses_valid = []
     loss = 100.
-
-    tmp_evecs = dv_evecs.to(device)
-    tmp_evals = dv_evals.to(device)
-    tmp_dvfid = dv_fid.to(device)
-    tmp_invcovmat = torch.linalg.inv(covmat).to(device)
+    best_valid = np.inf
+    best_epoch = -1
+    best_state = None
 
     for e in range(nepochs):
         model.train()
@@ -509,10 +549,6 @@ def train_emulator(train_yaml, probe,
             # PCA part
             diff = Y_batch - Y_pred
             chi2 = torch.bmm(diff.view(batch_size,1,output_dim), diff.view(batch_size, output_dim, 1))
-            # i give up, lets just change basis back.
-            #Y_pred  = torch.mul(Y_pred,  torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
-            #Y_batch = torch.mul(Y_batch, torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
-            #chi2 = torch.diag((Y_pred - Y_batch) @ tmp_invcovmat @ torch.t(Y_pred - Y_batch))
 
             # loss = torch.mean(chi2)                      # ordinary chi2
             # loss = torch.mean((1+2*chi2)**(1/2))-1       # hyperbola
@@ -541,9 +577,6 @@ def train_emulator(train_yaml, probe,
                 n_v = diff_v.shape[0]
                 chi2_v = torch.bmm(diff_v.view(n_v,1,output_dim), diff_v.view(n_v, output_dim, 1))
 
-                # Y_v_pred  = torch.mul(Y_v_pred,  torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
-                # Y_v_batch = torch.mul(Y_v_batch, torch.sqrt(tmp_evals)) @ torch.t(tmp_evecs) + tmp_dvfid
-                # chi2_v = torch.diag((Y_v_pred - Y_v_batch) @ tmp_invcovmat @ torch.t(Y_v_pred - Y_v_batch))
 
                 # loss_vali = torch.mean(chi2_v)                      # ordinary chi2
                 # loss_vali = torch.mean((1+2*chi2_v)**(1/2))-1       # hyperbola
@@ -556,11 +589,23 @@ def train_emulator(train_yaml, probe,
             scheduler.step(losses_valid[e])
             optim.zero_grad()
 
+            # keep the weights with the lowest validation loss
+            if losses_valid[-1] < best_valid:
+                best_valid = losses_valid[-1]
+                best_epoch = e
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+
 
         progress_bar(losses_train[-1],losses_valid[-1],train_start_time, e, nepochs, optim)
-    
+
+    print('')
+    print(f'Best validation loss {best_valid:1.3e} at epoch {best_epoch+1}; saving those weights')
+    model.load_state_dict(best_state)
+
     if ( save_losses ):
-        np.savetxt("losses.txt", np.array([losses_train,losses_valid],dtype=np.float32))
+        np.savetxt(losses_filename, np.array([losses_train,losses_valid],dtype=np.float32),
+                   header='row 0: training loss per epoch; row 1: validation loss per epoch')
+        print('Losses saved to:', losses_filename)
 
     # save the model
     torch.save(model.state_dict(), model_filename)
@@ -593,71 +638,39 @@ def train_emulator(train_yaml, probe,
     #      = (dv.T U D^{-1/2}) @ (D^{-1/2} U^{-1} dv)
     #      = dv_norm.T @ dv_norm
     # and dv_norm is just the model output!
+    def batched_delta_chi2(x, y, bs=4096):
+        # evaluate in batches: pushing the full training set through the
+        # network in one call exhausts GPU memory
+        out = []
+        for i in range(0, len(x), bs):
+            Y_p  = model(x[i:i+bs].to(device))*y_scale
+            diff = y[i:i+bs].to(device) - Y_p
+            out.append((diff*diff).sum(dim=1).cpu())
+        return torch.cat(out)
+
     with torch.no_grad():
         model.eval()
 
-        Y_t = model(x_test.to(device))*y_scale
-        diff = y_test.to(device) - Y_t
-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
-        #Y_pred  = torch.mul(Y_t,  torch.sqrt(dv_evals).to(device)) @ torch.t(dv_evecs.to(device)) + dv_fid.to(device)
-        #Y_batch = torch.mul(y_test, torch.sqrt(dv_evals)) @ torch.t(dv_evecs) + dv_fid
-        #delta_chi2 = torch.diag((Y_pred.to('cpu') - Y_batch) @ torch.linalg.inv(covmat) @ torch.t(Y_pred.to('cpu') - Y_batch))
-
-        # want to do a manual check of chi2 to see if they are the same? # THEY ARE! so why is my NN performing so bad on real data?
-        # y_test_data_basis = torch.mul(y_test, torch.sqrt(dv_evals))
-        # y_test_data_basis = y_test_data_basis @ torch.t(dv_evecs) + dv_fid
-
-        # Y_t_data_basis = torch.mul(Y_t.to('cpu'), torch.sqrt(dv_evals)) 
-        # Y_t_data_basis = Y_t_data_basis @ torch.t(dv_evecs) + dv_fid
-        # diff_data_basis = Y_t_data_basis - y_test_data_basis
-        # delta_chi2_data_basis = torch.diag(diff_data_basis @ torch.linalg.inv(covmat) @ torch.t(diff_data_basis))
-        # print(delta_chi2.to('cpu') - delta_chi2_data_basis)
-        # print(torch.mean(delta_chi2))
-        # print(torch.mean(delta_chi2_data_basis))
-
-        chi2_g_1  = 0
-        chi2_g_p2 = 0
-
-        for c in delta_chi2:
-            if( c>0.2 ):
-                chi2_g_p2 += 1
-            if( c>=1 ):
-                chi2_g_1 += 1
+        delta_chi2 = batched_delta_chi2(x_test, y_test)
 
         print('Testing results.')
-        print('Mean   Delta Chi2 = {:1.3e}'.format(torch.mean(delta_chi2).cpu().detach().numpy()))
-        print('Median Delta Chi2 = {:1.3e}'.format(torch.median(delta_chi2).cpu().detach().numpy()))
-        print('N points with Chi2 > 1  :', chi2_g_1)
-        print('N points with Chi2 > 0.2:', chi2_g_p2)
+        print('Mean   Delta Chi2 = {:1.3e}'.format(float(torch.mean(delta_chi2))))
+        print('Median Delta Chi2 = {:1.3e}'.format(float(torch.median(delta_chi2))))
+        for q in (0.68, 0.95, 0.99):
+            print('{:d}% quantile Delta Chi2 = {:1.3e}'.format(int(q*100), float(torch.quantile(delta_chi2, q))))
+        print('N points with Chi2 > 1  :', int((delta_chi2 >= 1).sum()), '/', len(delta_chi2))
+        print('N points with Chi2 > 0.2:', int((delta_chi2 > 0.2).sum()), '/', len(delta_chi2))
+
+        # mean Delta chi2 on the validation and training sets (overfitting check)
+        print('Mean Delta Chi2 (validation) = {:1.3e}'.format(float(torch.mean(batched_delta_chi2(x_valid, y_valid)))))
+        print('Mean Delta Chi2 (training)   = {:1.3e}'.format(float(torch.mean(batched_delta_chi2(x_train, y_train)))))
 
         # Done :)
         print('\nDone!')
-
-        # for debugging purposes, I'm going to look for the BEST point and check chi2 against cocoa
-        Y_t = model(x_test.to(device))
-        diff = y_test.to(device) - Y_t
-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
-        delta_chi2_testing = torch.min(delta_chi2)
-        idx_testing = torch.where(delta_chi2==delta_chi2_testing)
-        print(delta_chi2_testing,idx_testing)
-
-        Y_v = model(x_valid.to(device))
-        diff = y_valid.to(device) - Y_v
-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
-        delta_chi2_valid = torch.min(delta_chi2)
-        idx_valid = torch.where(delta_chi2==delta_chi2_valid)
-        print(delta_chi2_valid,idx_valid)
-
-        Y_t = model(x_train.to(device))
-        diff = y_train.to(device) - Y_t
-        delta_chi2 = torch.bmm(diff.view(len(diff),1,output_dim), diff.view(len(diff), output_dim, 1)).detach()[:,0,0]
-        delta_chi2_train = torch.min(delta_chi2)
-        idx_train = torch.where(delta_chi2==delta_chi2_train)
-        print(delta_chi2_train,idx_train)
 
     return
 
 if __name__ == "__main__":
     train_emulator(cobaya_yaml, probe,
         nepochs, batch_size, learning_rate, weight_decay,
-        save_losses, val_fraction)
+        save_losses, val_fraction, data_path)

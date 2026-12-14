@@ -210,7 +210,7 @@ class ResBlock_v2(nn.Module):
 
 class CNNMLP(nn.Module):
     """
-    Replicates cocoa_emu_v2 Model 9 architecture for use in the cocoa_sbu pipeline.
+    Replicates the cocoa_emu_v2 "Model 9" architecture (CNN + MLP head).
 
     Architecture:
       Linear(input_dim → int_dim)
