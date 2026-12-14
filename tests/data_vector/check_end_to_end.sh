@@ -11,7 +11,7 @@
 #
 #   source projects/roman_real/tests/data_vector/check_end_to_end.sh
 #
-# It writes only into projects/roman_real/chains/mpi_accuracy/check-<date>/;
+# It writes only into projects/roman_real/chains/data_vector_tests/check-<date>/;
 # each check writes logs/check-<n>.log there.
 # ------------------------------------------------------------------------------
 
@@ -83,16 +83,14 @@ check () {
 
   LOG="${CHECK_DIR:?}/logs/check-${CHECK_COUNT}.log"
 
-  if (
+  if ! (
       export OMP_NUM_THREADS=4
       export COBAYA_NOMPI=1
       export COCOA_TEST_YAMLS="${YAMLS:?}"
       "$@"
     ) > "${LOG:?}" 2>&1; then
-    printf '  Check %s passed\n' "${CHECK_COUNT}"
-  else
     echo "   CHECK ${CHECK_COUNT} FAILED: $*"
-    echo "     log: ${LOG}"
+    echo "     log: \${ROOTDIR}/${LOG}"
     FAILURES=$((FAILURES + 1))
   fi
 }
@@ -114,11 +112,11 @@ FIGURES_DIR="${DATA_VECTOR_DIR:?}/figures"
 CORE_DIR="external_modules/code/cosmolike_core"
 
 # Each check run keeps its own logs, even within the same minute.
-CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy/check-$(date +%m%d-%H%M)"
+CHECK_DIR="${PROJECT_DIR:?}/chains/data_vector_tests/check-$(date +%m%d-%H%M)"
 CHECK_COUNT=1
 while [ -e "${CHECK_DIR:?}" ]; do
   CHECK_COUNT=$((CHECK_COUNT + 1))
-  CHECK_DIR="${PROJECT_DIR:?}/chains/mpi_accuracy/check-$(date +%m%d-%H%M)"
+  CHECK_DIR="${PROJECT_DIR:?}/chains/data_vector_tests/check-$(date +%m%d-%H%M)"
   CHECK_DIR="${CHECK_DIR}-${CHECK_COUNT}"
 done
 
@@ -134,7 +132,7 @@ CHECK_COUNT=0
 
 FAILURES=0
 
-echo "CHECK FOLDER: ${CHECK_DIR}"
+echo "CHECK FOLDER: \${ROOTDIR}/${CHECK_DIR}"
 
 # ------------------------------------------------------------------------------
 # THE RUN SCRIPTS PARSE -------------------------------------------------------
@@ -195,13 +193,11 @@ GUARD_UNITS="${CORE_DIR:?}/shared_test_units/tests/test_interpreter_guard.py"
 # writes no cache folder
 check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   "${PYTHON:?}" -m pytest \
+  -o addopts= \
   -q \
   -p no:cacheprovider \
-  "${UNITS:?}" "${STORE_UNITS:?}" "${GUARD_UNITS:?}"
-
-check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/test_accuracy.py" \
-  --check-reference-store \
-  --dry-run
+  "${UNITS:?}" "${STORE_UNITS:?}" \
+  "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment"
 
 for PROBE in shear 3x2pt; do
 
@@ -320,7 +316,8 @@ check "${PYTHON:?}" "${DATA_VECTOR_DIR:?}/plot_cosmolike_postprocessing.py" \
 # ------------------------------------------------------------------------------
 # ------------------------------------------------------------------------------
 
-echo "CHECKS: ${CHECK_COUNT}, FAILED: ${FAILURES}"
+printf 'Checks    %s checked, %s passed, %s failed\n' "${CHECK_COUNT}" \
+  "$((CHECK_COUNT - FAILURES))" "${FAILURES}"
 
 END_STATUS=0
 

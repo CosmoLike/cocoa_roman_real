@@ -52,8 +52,8 @@ if [ "${CORES}" -lt 5 ]; then
   TIMING_THREADS="${CORES}"
 fi
 
-# the refined cost search measures run times on at most 2 ranks: more
-# ranks would compete for the CPUs while it measures
+# The refinement has two independent grids. A third grid is needed
+# only if the first pair disagrees.
 COST_RANKS="${RANKS}"
 
 if [ "${RANKS}" -gt 2 ]; then
@@ -324,8 +324,9 @@ if begin_stage 2 "selections"; then
       --bias-study preflight \
       --output "${BIAS:?}" || warning "TEST FAILED: bias_preflight"
 
-    run_step bias_steps 1 "${NONLIMBER:?}" \
+    run_step bias_steps "${RANKS:?}" "${NONLIMBER:?}" \
       --bias-study steps \
+      --mpi \
       --output "${BIAS:?}" || warning "TEST FAILED: bias_steps"
 
     run_step bias_fisher "${RANKS:?}" "${NONLIMBER:?}" \
@@ -368,8 +369,9 @@ if begin_stage 2 "selections"; then
     --mpi || warning "TEST FAILED: bias_compare"
 
   # the radial grid doubled at two points; records stay in the run folder
-  run_step bias_radial 1 "${NONLIMBER:?}" \
+  run_step bias_radial "${RANKS:?}" "${NONLIMBER:?}" \
     --bias-study radial \
+    --mpi \
     --output "${BIAS:?}" || warning "TEST FAILED: bias_radial"
 
   run_step bias_install 1 "${NONLIMBER:?}" \
@@ -533,13 +535,22 @@ if begin_stage 6 "LCDM vs w0wa"; then
   # --retime requires the timing thread count
   STEP_THREADS="${TIMING_THREADS:?}"
 
-  # Both probes share the ranks. Each cache check stays in one process.
+  # Each step below reads the previous step's results. Stop on a missing
+  # prerequisite so a failed check cannot leave an older selection in use.
   run_step w0wa_preflight "${RANKS:?}" "${W0WA_SCRIPT:?}" \
     --probe both \
     --preflight \
     --mpi \
     --output "${RUN_W0WA_DIR:?}" \
-    || warning "TEST FAILED: w0wa_preflight"
+    || { error "STEP FAILED: w0wa_preflight"; return 1; }
+
+  # Pair baseline and candidate times by point on the same MPI rank.
+  run_step w0wa_retime_both "${RANKS:?}" "${W0WA_SCRIPT:?}" \
+    --probe both \
+    --retime \
+    --mpi \
+    --output "${RUN_W0WA_DIR:?}" \
+    || { error "STEP FAILED: w0wa_retime_both"; return 1; }
 
   for PROBE in shear 3x2pt; do
 
@@ -550,19 +561,14 @@ if begin_stage 6 "LCDM vs w0wa"; then
       EXAMPLE="${YAMLS:?}/mcmc/EXAMPLE_MCMC4.yaml"
     fi
 
-    run_step "w0wa_retime_${PROBE:?}" 1 "${W0WA_SCRIPT:?}" \
-      --probe "${PROBE:?}" \
-      --retime \
-      --output "${RUN_W0WA_DIR:?}" \
-      || warning "TEST FAILED: w0wa_retime_${PROBE}"
-
     run_step "w0wa_run_${PROBE:?}" \
       "${RANKS:?}" "${W0WA_SCRIPT:?}" \
       --probe "${PROBE:?}" \
       --run \
       --mpi \
       --output "${RUN_W0WA_DIR:?}" \
-      ${RECOMPUTE_OPTION} || warning "TEST FAILED: w0wa_run_${PROBE}"
+      ${RECOMPUTE_OPTION} \
+      || { error "STEP FAILED: w0wa_run_${PROBE}"; return 1; }
 
     run_step "w0wa_apply_${PROBE:?}" 1 "${W0WA_SCRIPT:?}" \
       --probe "${PROBE:?}" \
@@ -592,8 +598,9 @@ if begin_stage 6 "LCDM vs w0wa"; then
       --install || warning "TEST FAILED: w0wa_lcdm_baseline_${PROBE}"
 
     # the w0waCDM postprocessing column of Table 1 (timed)
-    run_step "w0wa_table1_${PROBE:?}" 1 \
+    run_step "w0wa_table1_${PROBE:?}" "${RANKS:?}" \
       "${DATA_VECTOR_DIR:?}/score_w0wa_table1_post.py" \
+      --mpi \
       --probe "${PROBE:?}" \
       --output "${RUN_W0WA_DIR:?}" \
       || warning "TEST FAILED: w0wa_table1_${PROBE}"

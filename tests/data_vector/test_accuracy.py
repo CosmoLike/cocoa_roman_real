@@ -319,6 +319,7 @@ TestNativeIntegrationAccuracy = projection_suites.native_integration_suite(
     candidates=projection_suites.NATIVE_EXTENDED_CANDIDATES,
     reference_setting=NATIVE_REFERENCE,
     finer_setting=NATIVE_FINER,
+    reuse_camb=True,
     # the finer reference of each family comes from the reference store
     reference_producer=os.path.abspath(__file__),
 )
@@ -614,7 +615,7 @@ def select_focused_native(
         error = mpi_comm.bcast(error, root=0)
     if error is not None:
         raise RuntimeError(error)
-    setting = projection_suites.select_focused_native_setting(
+    projection_suites.select_focused_native_setting(
         u=u,
         label=probe,
         families=families,
@@ -628,8 +629,6 @@ def select_focused_native(
         store=store,
         mpi_comm=mpi_comm,
     )
-    if root:
-        print(f"{probe}: selected MCMC native setting {setting}", flush=True)
     return 0
 
 

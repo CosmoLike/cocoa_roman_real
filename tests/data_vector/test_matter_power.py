@@ -64,7 +64,6 @@ def test_emul2_applies_external_baryon_suppression():
     """
     import numpy as np
     import pytest
-    from cobaya.model import get_model
     from cobaya.theory import Theory
     from cobaya.yaml import yaml_load_file
     import cosmolike_roman_real_interface as ci
@@ -114,7 +113,7 @@ def test_emul2_applies_external_baryon_suppression():
     info["params"]["feedback_factor"] = {"prior": {"min": -0.5, "max": 1.5}}
     point["feedback_factor"] = 1.0
 
-    with get_model(info) as model:
+    with u.make_model(info) as model:
         assert "camb" not in model.theory
         likelihood = model.likelihood["roman_real.cosmic_shear"]
         grid = likelihood.get_requirements()["baryon_suppression"]

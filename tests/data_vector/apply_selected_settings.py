@@ -550,7 +550,7 @@ def apply_working(
 
     run = os.environ.get("COCOA_TEST_RUN", "")
     if "" != run:
-        # RUN = <project>/chains/mpi_accuracy/<run>
+        # RUN = <project>/chains/data_vector_tests/<run>
         project = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(run))))
         for relative in WORKING_BENCHMARKS:
             path = os.path.join(run, "tests", relative)
@@ -670,8 +670,11 @@ def compare_yamls(
         handle.write("\t".join(WORKING_REPORT_COLUMNS) + "\n")
         for line in lines:
             handle.write(line + "\n")
-    print(f"{output}: {len(lines)} setting(s) differ from the baseline yamls",
-          flush=True)
+    if lines:
+        print(f"{len(lines)} numerical settings differ from the baseline YAMLs",
+              flush=True)
+    else:
+        print("Numerical settings match the baseline YAMLs.", flush=True)
     return len(lines)
 
 

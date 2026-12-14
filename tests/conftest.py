@@ -13,11 +13,31 @@ import sys
 
 import pytest
 
-# The tests folder is not a package; put it on the import path so the
-# project shim resolves no matter where pytest was launched from (the
-# shim itself puts cosmolike_core on the path).
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# The tests folder first (cocoa_test_utils), then cosmolike_core
+# (shared_test_units), both computed from this file's location so the
+# imports work no matter where pytest was launched from.
+# cocoa_test_utils.py is the project's short binding to the shared
+# harness cosmolike_core/shared_test_units/ (it adds the core path
+# itself); the explicit core path below only keeps this file
+# independent of that import order.
+_TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _TESTS_DIR)
+sys.path.insert(
+    0,
+    os.path.abspath(
+        os.path.join(
+            _TESTS_DIR,
+            "..",
+            "..",
+            "..",
+            "external_modules",
+            "code",
+            "cosmolike_core",
+        ),
+    ),
+)
 import cocoa_test_utils as u
+import shared_test_units as _cct
 
 
 def pytest_addoption(parser):
@@ -32,7 +52,7 @@ def pytest_addoption(parser):
     Returns:
       nothing; the options become readable through config.getoption.
     """
-    u._cct.conftest_addoption(parser, u._H.fastpt_masks)
+    _cct.conftest_addoption(parser, tuple(u.FASTPT_MASK_DATASETS))
     parser.addoption("--mpi-classes", action="store_true",
                      help="Distribute whole fiducial test classes over MPI ranks")
     parser.addoption("--mpi-fastpt", action="store_true",
@@ -53,7 +73,7 @@ def pytest_configure(config):
     Returns:
       nothing; the environment of this process gains the variables.
     """
-    u._cct.conftest_configure(config)
+    _cct.conftest_configure(config)
     modes = ("--mpi-classes", "--mpi-fastpt", "--mpi-nmodels")
     if 1 < sum(config.getoption(mode) for mode in modes):
         raise pytest.UsageError("Choose one MPI work distribution.")

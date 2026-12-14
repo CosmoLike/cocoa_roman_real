@@ -92,36 +92,23 @@ import cosmolike_roman_real_interface as ci
 COSMOLIKE_OMP_THREADS = int(os.environ.get("OMP_NUM_THREADS", 1))
 
 def with_omp_threads(fn):
-    """Return fn wrapped so that cosmolike's OpenMP thread count is reset first.
+    """Restore the CosmoLike OpenMP team before a likelihood call.
 
-    cosmolike's hot loops are OpenMP parallel regions sized by
-    omp_get_max_threads(), which starts at OMP_NUM_THREADS. Some Python
-    libraries call omp_set_num_threads(1) without saying so; the setting is
-    process-wide, so afterwards every cosmolike parallel loop would run on
-    one core. The wrapper calls ci.set_omp_threads(COSMOLIKE_OMP_THREADS)
-    before each call of fn (the binding also keeps OpenBLAS at one thread,
-    so BLAS workers do not compete with the OpenMP threads).
-
-    A decorator is a function that receives a function and returns its
-    replacement: writing @with_omp_threads above a method makes the method
-    name refer to the wrapper. functools.wraps copies fn's name and
-    docstring onto the wrapper; *args and **kwargs pass every positional and
-    keyword argument through unchanged.
-
-    Arguments:
-      fn = the function or method to wrap
-
-    Returns:
-      wrapper, a function with fn's arguments and return value
+    The wrapper normally uses the count set when the module loaded.
+    The thread check can override it on one likelihood instance without
+    reducing the team used by CAMB. The returned function passes the
+    arguments and result through unchanged.
     """
     @functools.wraps(fn)
     def wrapper(
+        self,  # likelihood instance with an optional CosmoLike thread count
         *args,  # positional arguments passed to the decorated method
         **kwargs,  # keyword arguments passed to the decorated method
     ):
         """Reset cosmolike's OpenMP thread count, then call fn unchanged."""
-        ci.set_omp_threads(COSMOLIKE_OMP_THREADS)
-        return fn(*args, **kwargs)
+        count = getattr(self, "_cosmolike_omp_threads", COSMOLIKE_OMP_THREADS)
+        ci.set_omp_threads(n=count)
+        return fn(self, *args, **kwargs)
     return wrapper
 
 # Prefix of every nuisance-parameter name in params_source.yaml and
