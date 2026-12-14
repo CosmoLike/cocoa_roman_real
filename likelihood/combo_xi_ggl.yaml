@@ -25,6 +25,9 @@ speed: 1
 non_linear_emul: 2
 external_nz_modeling: 0
 use_emulator: False
+# use_emulator = 1: request H0 + chi(z) for the gamma_t point-mass term.
+# Set False when every roman_PM<i> is fixed to 0 and no distance provider is loaded
+emulator_point_mass: True
 debug: False
 # IA REDSHIFT EVOLUTION: 0 = NO_IA (AMPLITUDES SET TO ZERO), 
 #                        1 = IA_NLA_LF

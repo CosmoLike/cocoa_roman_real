@@ -141,6 +141,10 @@ class _cosmolike_prototype_base(DataSetLikelihood):
                            internal tables
     use_emulator           0/False = CAMB, 1 = data-vector emulators,
                            2 = hybrid (emulated distances and P(k))
+    emulator_point_mass    with use_emulator = 1: request H0 and chi(z) for
+                           the gamma_t point-mass term (default True). Set
+                           False when every roman_PM<i> is fixed to 0 and no
+                           distance provider is loaded (e.g. DC1)
     non_linear_emul        1 = EuclidEmulator2 boost below z = 10,
                            2 = the nonlinear P(k) of the theory code
     IA_model               intrinsic alignments: 0 = NLA (nonlinear
@@ -469,19 +473,25 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       dict mapping requirement names to option dicts or None
     """
     if self.use_emulator == 1:
+      # The point-mass term of gamma_t needs H0 and chi(z). With
+      # emulator_point_mass = False (all roman_PM<i> fixed to 0) they are
+      # not requested, so no distance provider (CAMB, emulbaosn) is needed.
+      pm_reqs = {
+        "H0": None,
+        'comoving_radial_distance': {
+          "z": self.z_interp_1D
+        } # in Mpc
+      } if self.emulator_point_mass else {}
       if self.probe == "xi":
         return {
           'cosmic_shear': None
         }
       elif self.probe == "3x2pt":
         return {
-          "H0": None,
           'cosmic_shear': None,
           'ggl': None,
           'wtheta': None,
-          'comoving_radial_distance': {
-            "z": self.z_interp_1D 
-          } # in Mpc
+          **pm_reqs
         }
       elif self.probe == "xi_gg":
         return {
@@ -490,21 +500,15 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         }
       elif self.probe == "xi_ggl":
         return {
-          "H0": None,
           'cosmic_shear': None,
           'ggl': None,
-          'comoving_radial_distance': {
-            "z": self.z_interp_1D
-          } # in Mpc
+          **pm_reqs
         }
       elif self.probe == "2x2pt":
         return {
-          "H0": None,
           'ggl': None,
           'wtheta': None,
-          'comoving_radial_distance': {
-            "z": self.z_interp_1D 
-          } # in Mpc
+          **pm_reqs
         }     
     elif self.use_emulator == 2:
       _requirements_ = {
@@ -1060,6 +1064,12 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # set_cosmo_related run only when the probe set contains gamma_t and some
     # PM is nonzero (all(v == 0 for v in PM) is True when every PM is 0).
     PM = [params.get(p,0) for p in [survey+"_PM"+str(i+1) for i in range(self.lens_ntomo)]]
+    if (self.probe not in ("xi", "xi_gg") and not all(v == 0 for v in PM)
+        and not self.emulator_point_mass):
+      raise LoggedError(self.log, "Nonzero %s_PM<i> with emulator_point_mass = "
+        "False: the point-mass term needs H0 and comoving_radial_distance. Set "
+        "emulator_point_mass: True and add a distance provider (e.g. CAMB or "
+        "emulbaosn), or fix every %s_PM<i> to 0.", survey, survey)
     if self.probe not in ("xi", "xi_gg") and not all(v == 0 for v in PM):
       self.set_lens_related(**params)
       self.set_cosmo_related()
