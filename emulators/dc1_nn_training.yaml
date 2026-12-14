@@ -1,0 +1,135 @@
+# Training YAML for train_emulator.py
+# DC1 (challenge1.nz) emulator training
+# Used with: python .../train_emulator.py --yaml dc1_nn_training.yaml --probe <probe> ...
+# where <probe> is one of: cosmic_shear, galaxy_galaxy_lensing, galaxy_clustering
+
+likelihood:
+  roman_real.combo_xi_ggl:
+    path: ./external_modules/data/roman_real
+    data_file: challenge1_ones.dataset
+
+train_args:
+  # Path to training data relative to ROOTDIR (or absolute)
+  training_data_path: projects/roman_real/emulators/
+  # Covariance matrix file (path relative to training_data_path)
+  # Note: currently unused by train_emulator.py
+  data_covmat_file: nla_cosmic_shear/dc1_covmat.txt
+
+  # Training data files (relative to training_data_path)
+  # --- cosmic_shear (cs) ---
+  #train_datavectors_file: ../chains/dc1_cs_dvs_train_cs_512.npy
+  #train_parameters_file:  ../chains/dc1_params_cs_train_cs_512.1.txt
+  #valid_datavectors_file: ../chains/dc1_cs_dvs_val_cs_256.npy
+  #valid_parameters_file:  ../chains/dc1_params_cs_val_cs_256.1.txt
+  #test_datavectors_file:  ../chains/dc1_cs_dvs_test_cs_256.npy
+  #test_parameters_file:   ../chains/dc1_params_cs_test_cs_256.1.txt
+
+  # --- galaxy_galaxy_lensing (ggl) ---
+  # NOTE: using train file for val/test until val/test data is generated
+  #train_datavectors_file: ../chains/dc1_ggl_dvs_large_train_ggl_512.npy
+  #train_parameters_file:  ../chains/dc1_params_ggl_large_train_ggl_512.1.txt
+  #valid_datavectors_file: ../chains/dc1_ggl_dvs_val_ggl_256.npy
+  #valid_parameters_file:  ../chains/dc1_params_ggl_val_ggl_256.1.txt
+  #test_datavectors_file:  ../chains/dc1_ggl_dvs_test_ggl_256.npy
+  #test_parameters_file:   ../chains/dc1_params_ggl_test_ggl_256.1.txt
+
+  # --- galaxy_clustering (gc) ---
+  train_datavectors_file: ../chains/dc1_3x2pt_dvs_train_3x2_512.npy
+  train_parameters_file:  ../chains/dc1_params_3x2pt_train_3x2_512.1.txt
+  valid_datavectors_file: ../chains/dc1_3x2pt_dvs_val_3x2_256.npy
+  valid_parameters_file:  ../chains/dc1_params_3x2pt_val_3x2_256.1.txt
+  test_datavectors_file:  ../chains/dc1_3x2pt_dvs_test_3x2_256.npy
+  test_parameters_file:   ../chains/dc1_params_3x2pt_test_3x2_256.1.txt
+
+  # NOTE: update these paths when switching probes
+
+  # -----------------------------------------------------------------------
+  # Cosmic shear emulator
+  # -----------------------------------------------------------------------
+  cosmic_shear:
+    extra_args:
+      device: 'cuda'
+      file:  ['./projects/roman_real/emulators/nla_cosmic_shear/dc1_takahashi_cs_MLP.pt']
+      extra: ['./projects/roman_real/emulators/nla_cosmic_shear/dc1_takahashi_cs_MLP.h5']
+      ord: [['As_1e9','ns','H0','omegab','omegam',
+             'roman_DZ_S1','roman_DZ_S2','roman_DZ_S3','roman_DZ_S4',
+             'roman_DZ_S5','roman_DZ_S6','roman_DZ_S7','roman_DZ_S8',
+             'roman_A1_1','roman_A1_2']]
+      # ResCNN (current):
+      #extrapar: [{'MLA': 'CNN',
+      #  'INT_DIM_RES': 512,
+      #  'CNN_DIM': 5120,
+      #  'KERNEL_DIM': 5,
+      #  'OUTPUT_DIM': 1080}]
+      # CNNMLP / Model 9 (switch MLA to use):
+      #extrapar: [{'MLA': 'CNNMLP',
+      #  'INT_DIM_RES': 512,
+      #  'CNN_DIM': 5120,
+      #  'KERNEL_DIM': 5,
+      #  'OUTPUT_DIM': 1080}]
+      # Optional CNNMLP keys (Model-9 defaults shown): CNN_OUT_CH=16, CNN_STRIDE=16, CNN_PADDING=2, DROPOUT=0.0
+      # ResMLP / Model 7 (switch MLA to use):
+      extrapar: [{'MLA': 'MLP',
+        'INT_DIM_RES': 512,
+        'OUTPUT_DIM': 1080}]
+
+  # -----------------------------------------------------------------------
+  # Galaxy-galaxy lensing emulator
+  # -----------------------------------------------------------------------
+  galaxy_galaxy_lensing:
+    extra_args:
+      device: 'cuda'
+      file:  ['./projects/roman_real/emulators/nla_ggl/dc1_takahashi_ggl_MLP.pt']
+      extra: ['./projects/roman_real/emulators/nla_ggl/dc1_takahashi_ggl_MLP.h5']
+      ord: [['As_1e9','ns','H0','omegab','omegam',
+             'roman_DZ_S1','roman_DZ_S2','roman_DZ_S3','roman_DZ_S4',
+             'roman_DZ_S5','roman_DZ_S6','roman_DZ_S7','roman_DZ_S8',
+             'roman_A1_1','roman_A1_2',
+             'roman_B1_1','roman_B1_2','roman_B1_3','roman_B1_4',
+             'roman_B1_5','roman_B1_6','roman_B1_7','roman_B1_8']]
+      # ResCNN (current):
+      #extrapar: [{'MLA': 'CNN',
+      #  'INT_DIM_RES': 256,
+      #  'CNN_DIM': 576,
+      #  'KERNEL_DIM': 21,
+      #  'OUTPUT_DIM': 915}]
+      # CNNMLP / Model 9 (switch MLA to use):
+      #extrapar: [{'MLA': 'CNNMLP',
+      #  'INT_DIM_RES': 512,
+      #  'CNN_DIM': 5120,
+      #  'KERNEL_DIM': 5,
+      #  'OUTPUT_DIM': 915}]
+      # ResMLP / Model 7 (switch MLA to use):
+      extrapar: [{'MLA': 'MLP',
+        'INT_DIM_RES': 1024,
+        'OUTPUT_DIM': 915}]
+
+  # -----------------------------------------------------------------------
+  # Galaxy clustering (wtheta) emulator
+  # -----------------------------------------------------------------------
+  galaxy_clustering:
+    extra_args:
+      device: 'cuda'
+      file:  ['./projects/roman_real/emulators/nla_wtheta/dc1_gc_MLP.pt']
+      extra: ['./projects/roman_real/emulators/nla_wtheta/dc1_gc_MLP.h5']
+      ord: [['As_1e9','ns','H0','omegab','omegam',
+             'roman_DZ_S1','roman_DZ_S2','roman_DZ_S3','roman_DZ_S4',
+             'roman_DZ_S5','roman_DZ_S6','roman_DZ_S7','roman_DZ_S8',
+             'roman_B1_1','roman_B1_2','roman_B1_3','roman_B1_4',
+             'roman_B1_5','roman_B1_6','roman_B1_7','roman_B1_8']]
+      # ResCNN (current):
+      #extrapar: [{'MLA': 'CNN',
+      #  'INT_DIM_RES': 256,
+      #  'CNN_DIM': 576,
+      #  'KERNEL_DIM': 21,
+      #  'OUTPUT_DIM': 120}]
+      # CNNMLP / Model 9 (switch MLA to use):
+      #extrapar: [{'MLA': 'CNNMLP',
+      #  'INT_DIM_RES': 512,
+      #  'CNN_DIM': 5120,
+      #  'KERNEL_DIM': 5,
+      #  'OUTPUT_DIM': 120}]
+      # ResMLP / Model 7 (switch MLA to use):
+      extrapar: [{'MLA': 'MLP',
+        'INT_DIM_RES': 1024,
+        'OUTPUT_DIM': 120}]

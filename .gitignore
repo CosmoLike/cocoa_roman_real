@@ -19,3 +19,6 @@ scripts/.DS_Store
 chains2/
 chains*/
 data/.DS_Store
+!scripts/dc1_emu_gendata.sbatch
+!scripts/dc1_emu_nntrain.sbatch
+!scripts/DC1_MCMC.sbatch
