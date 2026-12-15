@@ -527,8 +527,8 @@ def chi2(p):
 
     Arguments:
       p = the sampled-parameter values in the order of
-          model.parameterization.sampled_params(), as a sequence or
-          as a dict (its values are taken in order)
+          model.parameterization.sampled_params(), as a sequence or as a dict (its values
+          are taken in order)
 
     Returns:
       float, -2 (ln prior + ln likelihood); 1e20 where either is

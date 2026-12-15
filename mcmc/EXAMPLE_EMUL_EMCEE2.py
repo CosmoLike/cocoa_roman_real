@@ -473,8 +473,8 @@ def chi2(p):
 
     Arguments:
       p = the sampled-parameter values in the order of
-          model.parameterization.sampled_params(), as a sequence or
-          as a dict (its values are taken in order)
+          model.parameterization.sampled_params(), as a sequence or as a dict (its values
+          are taken in order)
 
     Returns:
       float, -2 (ln prior + ln likelihood); 1e20 where either is
@@ -536,13 +536,13 @@ def chain(
     """Run the emcee chains and return the thinned samples after burn-in.
 
     Arguments:
-      x0       = starting points, one row per walker, [nwalkers, ndim]
-      ndim     = number of sampled parameters
-      nwalkers = number of walkers
-      cov      = the prior covariance (not used)
-      names    = the sampled-parameter names, in order
-      maxfeval = emcee steps per walker
-      pool     = an MPI pool that evaluates the walkers, or None
+      x0         = starting points, one row per walker, [nwalkers, ndim]
+      ndim       = number of sampled parameters
+      nwalkers   = number of walkers
+      cov        = the prior covariance (not used)
+      names      = the sampled-parameter names, in order
+      maxfeval   = emcee steps per walker
+      pool       = an MPI pool that evaluates the walkers, or None
       checkpoint = the HDF5 file emcee writes every step to
 
     Returns:

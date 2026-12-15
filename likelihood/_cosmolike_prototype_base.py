@@ -161,8 +161,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
     Arguments:
       probe = "xi", "xi_ggl", "xi_gg", "2x2pt" or "3x2pt": the two-point
-              functions of the data vector (xi = xi_+ and xi_-, ggl =
-              gamma_t, gg = w(theta), 2x2pt = gamma_t and w, 3x2pt = all)
+              functions of the data vector (xi = xi_+ and xi_-, ggl = gamma_t,
+              gg = w(theta), 2x2pt = gamma_t and w, 3x2pt = all)
 
     Raises:
       LoggedError when pk_z_refinement or pk_k_refinement is not a
@@ -1149,8 +1149,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         (yaml option cold_power: eisenstein_hu).
 
     Arguments:
-      lnPL = ln P_lin [(Mpc/h)^3], flattened as set_cosmology's
-             lnP_linear (Fortran order: k index slow, z index fast)
+      lnPL = ln P_lin [(Mpc/h)^3], flattened as set_cosmology's lnP_linear
+             (Fortran order: k index slow, z index fast)
       h    = H0/100
 
     Returns:
@@ -1192,9 +1192,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     inputs.
 
     Arguments:
-      params = the sample's parameter values by name; **params collects
-               every keyword argument Cobaya passes (roman_M1=..., ...)
-               into this dictionary
+      params = the sample's parameter values by name; **params collects every
+               keyword argument Cobaya passes (roman_M1=..., ...) into this
+               dictionary
 
     Side effects: sets cosmolike's source nuisance parameters; with
     external_nz_modeling, re-sends the source n(z).

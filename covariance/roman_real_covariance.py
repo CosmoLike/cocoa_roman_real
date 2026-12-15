@@ -36,11 +36,11 @@ def configuration(
     Redshift-file normalization sets a shape, not a catalog number density.
 
     Arguments:
-        accuracy_boost = None uses default.yaml; 1, 2, 4 or 8 refines it.
-        gaussian = optional nonlimber/ia/A1/A2/B_TA model mapping.
+        accuracy_boost     = None uses default.yaml; 1, 2, 4 or 8 refines it.
+        gaussian           = optional nonlimber/ia/A1/A2/B_TA model mapping.
         accuracy_overrides = named internal controls from default.yaml;
-            **accuracy_overrides collects every other keyword argument
-            into this dict.
+                             **accuracy_overrides collects every other keyword
+                             argument into this dict.
     Returns:
         Fully resolved settings, including the unboosted accuracy parameters.
     """
@@ -156,7 +156,7 @@ def initialize(
 
     Arguments:
         interface = imported cosmolike_roman_real_interface module.
-        settings = resolved mapping from configuration().
+        settings  = resolved mapping from configuration().
 
     Returns:
         CAMB input tables as a dict, suitable for saving beside results.
@@ -183,13 +183,12 @@ def compute(
 
     Arguments:
         interface = the compiled project module, after initialize().
-        settings = the mapping from configuration().
-        space = "real" or "fourier".
-        rows = optional subset of measured rows.
-        progress = optional callback, called as progress(stage,
-            elapsed_seconds).
-        backend = None for the notebook wrappers, interface.covariance for
-            the command-line runner.
+        settings  = the mapping from configuration().
+        space     = "real" or "fourier".
+        rows      = optional subset of measured rows.
+        progress  = optional callback, called as progress(stage, elapsed_seconds).
+        backend   = None for the notebook wrappers, interface.covariance for the
+                    command-line runner.
 
     Returns:
         the shared forecast dict, including the resolved settings and the

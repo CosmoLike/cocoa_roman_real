@@ -178,9 +178,8 @@ def _worker(result_path):
     """Worker-side entry: compute the chi2 and save it as json.
 
     Arguments:
-      result_path = file the chi2 is written into; the parent reads
-                    it back. Progress prints go to the inherited
-                    stdout, so the terminal streams them.
+      result_path = file the chi2 is written into; the parent reads it back. Progress
+                    prints go to the inherited stdout, so the terminal streams them.
 
     Returns:
       nothing; the result lands in result_path.

@@ -424,7 +424,8 @@ def nfw_u_reference(
       xu = (1 + c) x,  m(c) = ln(1 + c) - c/(1 + c).
 
     Arguments:
-      c = concentration, x = k r_s.
+      c = concentration.
+      x = k r_s.
 
     Returns:
       u(c, x).
@@ -550,10 +551,11 @@ def hod_reference(
     ((M - M_0)/M_1)^alpha above M_0 (1e-15 at or below, as halo.c).
 
     Arguments:
-      ci = the cosmolike interface module; ni = lens bin; a = scale
-      factor; omega_cb = Omega_cb = Omega_m - Omega_nu of the fixture
-      point (the HOD counts halos of the cold dark matter + baryon
-      density rho_cb = RHO_CRIT Omega_cb).
+      ci       = the cosmolike interface module.
+      ni       = lens bin.
+      a        = scale factor.
+      omega_cb = Omega_cb = Omega_m - Omega_nu of the fixture point (the HOD counts halos
+                 of the cold dark matter + baryon density rho_cb = RHO_CRIT Omega_cb).
 
     Returns:
       (ngal in (c/H0)^-3, bgal).
@@ -691,8 +693,7 @@ def probe_inputs(state):
     """The input grid of every probe, as json-ready lists.
 
     Arguments:
-      state = the dictionary from build_halo_state (the HOD probes need
-              the lens n(z)).
+      state = the dictionary from build_halo_state (the HOD probes need the lens n(z)).
 
     Returns:
       {probe name: {argument name: list of values}}; for the per-bin

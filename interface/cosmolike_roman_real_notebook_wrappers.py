@@ -220,9 +220,9 @@ def fisher_accuracy(settings):
 
     Arguments:
       settings = dictionary with native_global_boost, integration, radial,
-              native_lmax, CAMB_AccuracyBoost, CAMB_transfer_kmax,
-              CAMB_k_per_logint and CAMB_lens_potential_accuracy, as
-              recorded by the project's FoM convergence check.
+                 native_lmax, CAMB_AccuracyBoost, CAMB_transfer_kmax,
+                 CAMB_k_per_logint and CAMB_lens_potential_accuracy, as recorded
+                 by the project's FoM convergence check.
 
     Returns:
       A context manager that yields no value.
@@ -278,8 +278,7 @@ def configure(**overrides):
     It must be finite and at least 4.0; invalid values leave _CONFIG intact.
 
     Arguments:
-      overrides = keyword form of any _CONFIG entry, e.g.
-                  configure(lmax=70000).
+      overrides = keyword form of any _CONFIG entry, e.g. configure(lmax=70000).
 
     Returns:
       nothing; later wrapper calls read the stored values.
@@ -323,13 +322,13 @@ def init_cosmolike(
     notebooks never need it.
 
     Arguments:
-      CLprobe   = "xi", "3x2pt", ... to select the probe set and
-                  (except for "xi") the galaxy-bias model, or None
-                  to skip init_probes for a plotting-only session.
-      with_data = True also loads covariance, mask, and data vector,
-                  which get_chi2 and compute_probes need.
-      lmax      = base lmax of the internal C_ell tables, or None
-                  for the configure()d value.
+      CLprobe   = "xi", "3x2pt", ... to select the probe set and (except for
+                  "xi") the galaxy-bias model, or None to skip init_probes for a
+                  plotting-only session.
+      with_data = True also loads covariance, mask, and data vector, which
+                  get_chi2 and compute_probes need.
+      lmax      = base lmax of the internal C_ell tables, or None for the
+                  configure()d value.
 
     Returns:
       the parsed IniFile, for notebooks that read extra entries.
@@ -1764,20 +1763,20 @@ def get_dv(
     photo-z shifts end at 14, and the M priors index 15..22).
 
     Arguments:
-      param = 1D float array in the FISHER_PARAM_NAMES layout, or
-              None for the fiducial vector.
-      AccuracyBoost = one overall accuracy multiplier, applied once.
-              CosmoLike's table boost becomes AccuracyBoost (the
-              CosmoLike-only CLAccuracyBoost stays 1.0), and the same
-              factor refines the redshift and k grids of the CAMB power
-              spectra handed to CosmoLike. CAMB's boost becomes
-              1.05*(1 + (AccuracyBoost - 1)/3), and get_camb_cosmology raises
-              CAMB's kmax and k_per_logint with it. The native
-              integration level becomes int(abs(3*(AccuracyBoost - 1))),
-              so AccuracyBoost = 1 keeps level 0, and the largest
-              multipole of the C_ell tables (summed into the real-space
-              correlation functions) becomes _CONFIG["lmax"] +
-              20000*(AccuracyBoost - 1).
+      param         = 1D float array in the FISHER_PARAM_NAMES layout, or None
+                      for the fiducial vector.
+      AccuracyBoost = one overall accuracy multiplier, applied once. CosmoLike's
+                      table boost becomes AccuracyBoost (the CosmoLike-only
+                      CLAccuracyBoost stays 1.0), and the same factor refines
+                      the redshift and k grids of the CAMB power spectra handed
+                      to CosmoLike. CAMB's boost becomes 1.05*(1 +
+                      (AccuracyBoost - 1)/3), and get_camb_cosmology raises
+                      CAMB's kmax and k_per_logint with it. The native
+                      integration level becomes int(abs(3*(AccuracyBoost - 1))),
+                      so AccuracyBoost = 1 keeps level 0, and the largest
+                      multipole of the C_ell tables (summed into the real-space
+                      correlation functions) becomes _CONFIG["lmax"] +
+                      20000*(AccuracyBoost - 1).
 
     Returns:
       1D float64 array: the masked data vector.
@@ -1831,9 +1830,10 @@ def get_ddv(
     Five-point finite-difference stencil with relative step h around CV.
 
     Arguments:
-      index = position of the parameter in the FISHER_PARAM_NAMES layout.
-      h     = relative step (0.02 = two percent).
-      CV    = fiducial parameter vector, or None for FISHER_PARAM_FID.
+      index         = position of the parameter in the FISHER_PARAM_NAMES
+                      layout.
+      h             = relative step (0.02 = two percent).
+      CV            = fiducial parameter vector, or None for FISHER_PARAM_FID.
       AccuracyBoost = forwarded to every get_dv evaluation.
 
     Within fisher_accuracy, zero-centered photo-z shifts and shear
@@ -1875,14 +1875,14 @@ def get_Fisher(
     have run).
 
     Arguments:
-      CV     = fiducial parameter vector, or None for FISHER_PARAM_FID.
-      h      = relative derivative step (see get_ddv).
+      CV            = fiducial parameter vector, or None for FISHER_PARAM_FID.
+      h             = relative derivative step (see get_ddv).
       AccuracyBoost = forwarded to every data-vector evaluation.
-      ddv    = derivative function, or None for get_ddv.
-      priors = {index: (mean, sigma)}, or None for
-               FISHER_GAUSSIAN_PRIORS.
-      invcov = inverse covariance of the masked data vector, or None
-               for ci.get_inv_cov_masked().
+      ddv           = derivative function, or None for get_ddv.
+      priors        = {index: (mean, sigma)}, or None for
+                      FISHER_GAUSSIAN_PRIORS.
+      invcov        = inverse covariance of the masked data vector, or None for
+                      ci.get_inv_cov_masked().
 
     Returns:
       the Fisher matrix, an (n_params, n_params) array.
@@ -1919,8 +1919,7 @@ def get_ddv_dkit(
 
     Arguments:
       index, CV, AccuracyBoost = as in get_ddv.
-      min_samples, fallback_mode = forwarded to derivkit (see
-               cnu.get_ddv_dkit).
+      min_samples, fallback_mode = forwarded to derivkit (see cnu.get_ddv_dkit).
 
     Returns:
       1D array, d(masked data vector)/d(parameter).
@@ -2127,20 +2126,20 @@ def get_dv_w0wa(
     energy) as w = w0 and w0pwa = w0 + wa.
 
     Arguments:
-      param = 1D float array in the FISHER_W0WA_PARAM_NAMES layout, or
-              None for FISHER_W0WA_PARAM_FID.
-      AccuracyBoost = one overall accuracy multiplier, applied once.
-              CosmoLike's table boost becomes AccuracyBoost (the
-              CosmoLike-only CLAccuracyBoost stays 1.0), and the same
-              factor refines the redshift and k grids of the CAMB power
-              spectra handed to CosmoLike. CAMB's boost becomes
-              1.05*(1 + (AccuracyBoost - 1)/3), and get_camb_cosmology raises
-              CAMB's kmax and k_per_logint with it. The native
-              integration level becomes int(abs(3*(AccuracyBoost - 1))),
-              so AccuracyBoost = 1 keeps level 0, and the largest
-              multipole of the C_ell tables (summed into the real-space
-              correlation functions) becomes _CONFIG["lmax"] +
-              20000*(AccuracyBoost - 1).
+      param         = 1D float array in the FISHER_W0WA_PARAM_NAMES layout, or
+                      None for FISHER_W0WA_PARAM_FID.
+      AccuracyBoost = one overall accuracy multiplier, applied once. CosmoLike's
+                      table boost becomes AccuracyBoost (the CosmoLike-only
+                      CLAccuracyBoost stays 1.0), and the same factor refines
+                      the redshift and k grids of the CAMB power spectra handed
+                      to CosmoLike. CAMB's boost becomes 1.05*(1 +
+                      (AccuracyBoost - 1)/3), and get_camb_cosmology raises
+                      CAMB's kmax and k_per_logint with it. The native
+                      integration level becomes int(abs(3*(AccuracyBoost - 1))),
+                      so AccuracyBoost = 1 keeps level 0, and the largest
+                      multipole of the C_ell tables (summed into the real-space
+                      correlation functions) becomes _CONFIG["lmax"] +
+                      20000*(AccuracyBoost - 1).
 
     Returns:
       1D float64 array: the masked data vector (masked entries 0).
@@ -2200,11 +2199,11 @@ def get_ddv_w0wa(
     """Return the derivative of get_dv_w0wa along one parameter (cnu.get_ddv).
 
     Arguments:
-      index = position of the parameter in the FISHER_W0WA_PARAM_NAMES
-              layout.
-      h     = relative step (0.02 = two percent); the absolute step for
-              wa, whose fiducial is 0.
-      CV    = fiducial vector, or None for FISHER_W0WA_PARAM_FID.
+      index         = position of the parameter in the FISHER_W0WA_PARAM_NAMES
+                      layout.
+      h             = relative step (0.02 = two percent); the absolute step for
+                      wa, whose fiducial is 0.
+      CV            = fiducial vector, or None for FISHER_W0WA_PARAM_FID.
       AccuracyBoost = forwarded to every get_dv_w0wa evaluation.
 
     Within fisher_accuracy, zero-centered photo-z shifts and shear
@@ -2246,11 +2245,11 @@ def get_dv_3x2pt(
     with_data=True for the mask).
 
     Arguments:
-      param = 1D float array in the FISHER_3X2PT_PARAM_NAMES layout, or
-              None for FISHER_3X2PT_PARAM_FID.
+      param         = 1D float array in the FISHER_3X2PT_PARAM_NAMES layout, or
+                      None for FISHER_3X2PT_PARAM_FID.
       AccuracyBoost = the same once-applied accuracy multiplier as in
-              get_dv_w0wa, with the same derived CAMB boost, integration
-              level and C_ell multipole cap.
+                      get_dv_w0wa, with the same derived CAMB boost, integration
+                      level and C_ell multipole cap.
 
     Returns:
       1D float64 array: the masked data vector (masked entries 0).
@@ -2315,10 +2314,10 @@ def get_ddv_3x2pt(
     """Return the derivative of get_dv_3x2pt along one parameter (cnu.get_ddv).
 
     Arguments:
-      index = position of the parameter in the FISHER_3X2PT_PARAM_NAMES
-              layout.
+      index            = position of the parameter in the
+                         FISHER_3X2PT_PARAM_NAMES layout.
       h, AccuracyBoost = as in get_ddv_w0wa.
-      CV    = fiducial vector, or None for FISHER_3X2PT_PARAM_FID.
+      CV               = fiducial vector, or None for FISHER_3X2PT_PARAM_FID.
 
     Within fisher_accuracy, zero-centered photo-z shifts and shear
     calibrations use an absolute step of one tenth of their prior width.
@@ -2355,12 +2354,12 @@ def get_Fisher_w0wa(
     priors FISHER_W0WA_GAUSSIAN_PRIORS.
 
     Arguments:
-      CV     = fiducial vector, or None for FISHER_W0WA_PARAM_FID.
-      h      = relative derivative step (absolute for wa).
+      CV            = fiducial vector, or None for FISHER_W0WA_PARAM_FID.
+      h             = relative derivative step (absolute for wa).
       AccuracyBoost = forwarded to every data-vector evaluation.
-      invcov = inverse covariance of the masked data vector, or None
-               for ci.get_inv_cov_masked() (init_cosmolike with data
-               must have run).
+      invcov        = inverse covariance of the masked data vector, or None for
+                      ci.get_inv_cov_masked() (init_cosmolike with data must
+                      have run).
 
     Returns:
       the Fisher matrix, a (25, 25) array in the
@@ -2392,9 +2391,9 @@ def get_Fisher_3x2pt(
     priors FISHER_W0WA_GAUSSIAN_PRIORS (the biases have flat priors).
 
     Arguments:
-      CV     = fiducial vector, or None for FISHER_3X2PT_PARAM_FID.
-      h, AccuracyBoost, invcov = as in get_Fisher_w0wa (init_cosmolike
-               with CLprobe="3x2pt" and data must have run).
+      CV = fiducial vector, or None for FISHER_3X2PT_PARAM_FID.
+      h, AccuracyBoost, invcov = as in get_Fisher_w0wa (init_cosmolike with
+          CLprobe="3x2pt" and data must have run).
 
     Returns:
       the Fisher matrix, a (33, 33) array in the
@@ -2433,9 +2432,9 @@ def get_baryon_suppression(
     module's fiducial cosmology, and returns {z: S array over k}.
 
     Arguments:
-      theory_options = bfmt options dict, e.g. {"baryon_model": 2}.
-      point   = {parameter name: value} for the method's feedback
-                parameters, fixed in the model.
+      theory_options      = bfmt options dict, e.g. {"baryon_model": 2}.
+      point               = {parameter name: value} for the method's feedback
+                            parameters, fixed in the model.
       z_grid, log10k_grid = the evaluation grid.
 
     Returns:
@@ -2501,10 +2500,9 @@ def compute_probes(
     lnPNL[i :: len(z_grid)] += ln S(z_i).
 
     Arguments:
-      sup = suppression dictionary on the CAMB interpolation grid,
-            or None.
-      ell = multipoles of the returned harmonic spectra, or None
-            for np.arange(25, 3000, 15).
+      sup = suppression dictionary on the CAMB interpolation grid, or None.
+      ell = multipoles of the returned harmonic spectra, or None for
+            np.arange(25, 3000, 15).
 
     Returns:
       dict with ell, C_ss, C_gs, theta, xip, xim, gammat, dv, chi2,

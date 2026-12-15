@@ -248,10 +248,10 @@ def load_covariance(path):
     """Read a cosmolike covariance file into a dense symmetric matrix.
 
     Arguments:
-      path = the covariance file: one (i, j, ...) row per entry of
-             the lower or upper triangle; 3 columns (i, j, cov), 4
-             (i, j, cov_g, cov_ng) or 10 (i, j, theta_i, theta_j, ...,
-             cov_g, cov_ng in columns 8 and 9).
+      path = the covariance file: one (i, j, ...) row per entry of the lower
+             or upper triangle; 3 columns (i, j, cov), 4 (i, j, cov_g,
+             cov_ng) or 10 (i, j, theta_i, theta_j, ..., cov_g, cov_ng in
+             columns 8 and 9).
 
     Returns:
       the n x n covariance as a numpy array.
@@ -285,8 +285,7 @@ def build_scoring(workdir):
     frozen covariance as its covariance (see the module docstring).
 
     Arguments:
-      workdir = the temporary directory the workers load the dataset
-                from.
+      workdir = the temporary directory the workers load the dataset from.
 
     Returns:
       a dictionary: n = data-vector length; "aggressive" and
@@ -416,9 +415,9 @@ def report_arm(
     Arguments:
       number = the test number (IA1-IA5).
       label  = the arm's settings.
-      scores = {"ia_aggr", "ia_prod", "full_aggr", "full_prod"}: the
-               chi2 of the IA increment and of the whole vector,
-               against the reference arm, on both masks.
+      scores = {"ia_aggr", "ia_prod", "full_aggr", "full_prod"}: the chi2 of
+               the IA increment and of the whole vector, against the
+               reference arm, on both masks.
       tol    = the pass limit on scores["ia_aggr"].
 
     Returns:
@@ -458,9 +457,9 @@ def build_model(
 
     Arguments:
       workdir         = the directory holding the scratch dataset.
-      include_halo_IA = 0 or 1 written into the likelihood block, or
-                        None to leave the key out (the likelihood's
-                        default applies).
+      include_halo_IA = 0 or 1 written into the likelihood block, or None to
+                        leave the key out (the likelihood's default
+                        applies).
 
     Returns:
       (model, frozen point, compiled interface).
@@ -547,10 +546,10 @@ def worker_main(
                   flag on: dv_on; flag back off: dv_b.
 
     Arguments:
-      spec_json = the spec dictionary as json text (kind, workdir and
-                  the kind's settings)
-      out_path  = the .npz file the vectors are saved into; np.savez
-                  stores one array per keyword of **out
+      spec_json = the spec dictionary as json text (kind, workdir and the
+                  kind's settings)
+      out_path  = the .npz file the vectors are saved into; np.savez stores
+                  one array per keyword of **out
     """
     import numpy as np
 
@@ -660,8 +659,8 @@ def run_worker(
     Arguments:
       workdir = the temporary directory (scratch dataset, results).
       label   = a short name for the progress lines and the file.
-      spec    = the worker's spec dictionary (see worker_main);
-                workdir is added here.
+      spec    = the worker's spec dictionary (see worker_main); workdir is
+                added here.
 
     Returns:
       {name: numpy array} as the worker saved it.
