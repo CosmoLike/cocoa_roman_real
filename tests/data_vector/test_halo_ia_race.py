@@ -31,16 +31,16 @@ _IS_WORKER = 1 < len(sys.argv) and "--worker" == sys.argv[1]
 if not _IS_WORKER:
     os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
 
-import subprocess
 import tempfile
 import unittest
-
-import numpy as np
 
 # The harness stays in the parent tests/ folder. Add it explicitly so
 # direct execution and worker processes resolve this project's stored inputs.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units import worker_process
+
+import numpy as np
 
 RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
@@ -369,7 +369,7 @@ def run_worker(
         out_path = os.path.join(tmp, "result.npz")
         environment = dict(os.environ)
         environment["OMP_NUM_THREADS"] = threads
-        completed = subprocess.run(
+        completed = worker_process.run_worker(
             [
                 sys.executable,
                 os.path.abspath(__file__),

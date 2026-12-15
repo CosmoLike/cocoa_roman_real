@@ -35,7 +35,6 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
 
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
@@ -45,6 +44,7 @@ import unittest
 # direct execution and worker processes resolve this project's stored inputs.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units import worker_process
 
 RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
@@ -681,7 +681,7 @@ def run_worker(
 
     print(f"  worker {label} ...", flush=True)
     start = time.perf_counter()
-    completed = subprocess.run(
+    completed = worker_process.run_worker(
         [
             sys.executable,
             THIS_FILE,

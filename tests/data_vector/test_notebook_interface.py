@@ -26,6 +26,7 @@ import unittest
 # direct execution and worker processes resolve this project's stored inputs.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units import worker_process
 
 EXAMPLE = "example1"
 
@@ -204,7 +205,6 @@ def notebook_interface_chi2():
       inconsistency (a changed binding or a rejected grid) instead of
       raising, and that abort is precisely what this test watches for.
     """
-    import subprocess
     import tempfile
 
     # .get returns None when the flag is absent, so a normal
@@ -225,9 +225,9 @@ def notebook_interface_chi2():
     environment = dict(os.environ)
     environment[_WORKER_FLAG] = "1"
     environment["OMP_NUM_THREADS"] = u.REQUIRED_OMP_THREADS
-    # subprocess.run starts the worker and waits until it exits;
+    # run_worker starts the worker and waits until it exits;
     # env=environment hands the child the edited environment copy
-    completed = subprocess.run(
+    completed = worker_process.run_worker(
         [
             sys.executable,
             "-c",

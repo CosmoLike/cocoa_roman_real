@@ -26,7 +26,6 @@ os.environ["OMP_NUM_THREADS"] = os.environ.get("OMP_NUM_THREADS", "4")
 
 import json
 import re
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -35,6 +34,7 @@ import unittest
 # search path so direct execution and the fresh subprocess also find it.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units import worker_process
 
 RUN_SLOW = "1" == os.environ.get("COCOA_HALO_SLOW", "0")
 
@@ -540,7 +540,7 @@ class TestHaloIACacheConsistency(unittest.TestCase):
         # 5. a fresh process, every cache built once, at the final point
         with tempfile.TemporaryDirectory() as tmp:
             out = os.path.join(tmp, "fresh.npz")
-            run = subprocess.run(
+            run = worker_process.run_worker(
                 [
                     sys.executable,
                     os.path.abspath(__file__),
