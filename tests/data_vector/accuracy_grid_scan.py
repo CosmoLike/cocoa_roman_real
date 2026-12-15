@@ -385,12 +385,9 @@ def load_inputs(
 ):
     """Return the Cobaya input of a family at the MCMC settings and the points.
 
-    The input is the trial input of the native check at the MCMC native
-    setting of the class yaml (projection_suites._native_trial_info): the
-    frozen example, the class yaml's non-Limber cap and early exits. The
-    grid keys take the values of the MCMC example (in a test run, the
-    working copy, which holds the grid selections made before this one);
-    the keys of the effect then start at its first candidate. The other
+    Both banks use the MCMC integration settings. During a run the working
+    example also supplies the selected non-Limber controls and earlier grid
+    choices. Only the effect being scanned starts at its first candidate. The other
     numerical controls must equal the MCMC example's
     (_native_mcmc_controls); the CAMB block must hold HMCode2020 and N_eff
     3.046 (_check_fixed_physics).
@@ -439,13 +436,20 @@ def load_inputs(
         for key in EFFECTS[name]["keys"]:
             if key in live:
                 block[key] = live[key]
-    suites._native_mcmc_controls(
+    _, selected_native = suites._native_mcmc_controls(
         u=u,
         family=family,
         case=case,
         block=block,
         label="frozen trial",
     )
+    if "focused" == bank:
+        assert ordinary == selected_native, (
+            f"{family}: the focused native setting differs from the MCMC example"
+        )
+    ordinary = selected_native
+    for key, value in zip(suites.NATIVE_KEYS, ordinary, strict=True):
+        block[key] = value
     for key, value in zip(EFFECTS[effect]["keys"], EFFECTS[effect]["candidates"][0],
                           strict=True):
         block[key] = value
