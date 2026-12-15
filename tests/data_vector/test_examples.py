@@ -26,7 +26,7 @@ import cocoa_test_utils as u
 #
 # To run (from the Cocoa/ folder, start_cocoa.sh sourced):
 #
-#     python -m pytest ./projects/roman_real/tests/data_vector
+#     python -m pytest ./projects/roman_real/tests/data_vector/test_examples.py
 
 # The shared factory (cosmolike_core/shared_test_units/suites.py) builds
 # the chi2 + race test class for one frozen example; assigning its
