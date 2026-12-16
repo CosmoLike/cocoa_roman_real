@@ -210,11 +210,17 @@ def tolerance_points(output):
             record = json.load(stream)
         edge = [row["point"] for row in record["points"] if "boundary" == row["kind"]]
     else:
-        # Before the first scan, plot the same proposals the scan will evaluate.
-        from nonlimber_joint_refinement import boundary_points
+        # Before the first run, plot the points the joint refinement will
+        # evaluate: the shared boundary rule on the broad points, with the
+        # Omega_m prior of the example yaml the tests read (tests_input above
+        # put cosmolike_core on the import path).
+        from cobaya.yaml import yaml_load_file
+        from shared_test_units.baseline_yamls import yaml_path
+        from shared_test_units.nonlimber_joint import edge_points
 
+        info = yaml_load_file(yaml_path(tests_dir=TESTS, relative="EXAMPLE_EVALUATE2.yaml"))
         points = [dict(zip(names, row, strict=True)) for row in values]
-        edge = boundary_points(points=points, held=held)
+        edge = edge_points(info=info, points=points, held=held)
     params, labels = panels(focused_names)
     index = [focused_names.index(p) for p in params]
     covariance = np.linalg.inv(precision)[np.ix_(index, index)]
