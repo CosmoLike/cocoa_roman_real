@@ -1,0 +1,56 @@
+{
+  "command": "python -m pytest -s -v projects/roman_real/tests/data_vector/test_nonlimber.py::TestNonLimberTolerance -k 'stencil or handoff or svd_noise'",
+  "openmp_threads": 5,
+  "blas_threads": 1,
+  "configuration": {
+    "step": 0.025,
+    "integration_accuracy": 0,
+    "ordinary_cap": 225,
+    "ordinary_early_exits_gg_gs": [
+      0.001,
+      0.0002
+    ],
+    "stencil_early_exits_gg_gs": [
+      0.0,
+      0.0
+    ],
+    "SVD_rank": 5
+  },
+  "coordinate_order": [
+    "w",
+    "wa",
+    "roman_B1_8"
+  ],
+  "whitened_fourth_difference_divided_by_sqrt70": {
+    "FKEM_cap_150": [
+      0.0030545754266589394,
+      0.0011629395430178464,
+      1.3301732606203222e-12
+    ],
+    "FKEM_cap_200": [
+      0.003081478018496787,
+      0.001163147070970841,
+      1.3318729210719698e-12
+    ],
+    "FKEM_cap_225": [
+      0.0031146767825110822,
+      0.0011631307805088985,
+      1.384654732955397e-12
+    ],
+    "SVD_cap_150": [
+      0.0030537072964469283,
+      0.0011628137341295741,
+      1.2929788582012544e-12
+    ],
+    "SVD_cap_200": [
+      0.0030892980077937117,
+      0.001163451934427263,
+      1.3038749425641647e-12
+    ]
+  },
+  "checks": {
+    "absolute_bound": 0.0035,
+    "svd_rule": "not_larger",
+    "svd_margin": 0.1
+  }
+}

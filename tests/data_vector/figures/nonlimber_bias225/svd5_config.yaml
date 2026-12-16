@@ -92,7 +92,7 @@ model:
       data_file: example1.dataset
       accuracyboost: 1.0
       internal_accuracyboost: 1.0
-      nonlimber_accuracyboost: 4.0
+      nonlimber_accuracyboost: 1.0
       nonlimber_zmax: 4.5
       pk_z_refinement: 1
       pk_k_refinement: 1

@@ -18,12 +18,9 @@ internal_accuracyboost: 1.0
 # nonlimber_accuracyboost: density of the radial (comoving-distance) grid where the
 # exact (non-Limber) C_ell sample the galaxy kernels before FFTLog, times
 # accuracyboost. Thin lens bins, or an n(z) ending between grid points, need a finer
-# grid; Limber C_ell and P(k, z) tables are unaffected
-# 4 here: the highest source bin's n(z) ends at z = 3.99, between the boost-1 radial
-# nodes, so its non-Limber gamma_t correction errs by up to 60%
-# (tests/data_vector/README.md);
+# grid; Limber C_ell and P(k, z) tables are unaffected;
 # used only when adopt_limber_gg: 0 or adopt_limber_gs: 0
-nonlimber_accuracyboost: 4.0
+nonlimber_accuracyboost: 1.0
 # nonlimber_zmax: upper redshift of that radial grid (core default and minimum 4.0);
 # every kernel must end below it, or its non-Limber C_ell is truncated
 # 4.5 here clears the n(z) end at z = 3.99, which a grid ending at 4.0 truncates

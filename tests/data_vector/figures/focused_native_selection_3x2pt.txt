@@ -1,11 +1,11 @@
 # focused native selection: 3x2pt; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
 # rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
 # reference (7,4,4,4); finer (7,8,8,8)
-# projects/roman_real/tests/fisher_reference/lcdm_forecast/focused_native_3x2pt.npz pin c74fb8d49904d6c74315d09d25741129c402a3fd90cd1646eda057b06da07ba9
+# projects/roman_real/tests/fisher_reference/lcdm_forecast/focused_native_3x2pt.npz pin e68a641951f6e3075c9f60390b5da5f0c140b9b07cad1fd9b3ccd289d7f61ed4
 # MCMC setting before the selection: (0,1,1,1)
 # node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
-# reference to finer, largest delta chi2: 3x2pt_nla 1.71615e-11
-# reference to finer, largest delta chi2: 3x2pt_tatt 1.71623e-11
+# reference to finer, largest delta chi2: 3x2pt_nla 1.71616e-11
+# reference to finer, largest delta chi2: 3x2pt_tatt 3.57289e-09
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt path = '$ROOTDIR/projects/roman_real/tests/frozen/data'
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt data_file = 'example1.dataset'
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt accuracyboost = 1.0
@@ -13,6 +13,9 @@
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 4.0
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_zmax = 4.5
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt pk_z_refinement = 1
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt pk_k_refinement = 1
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt fastpt_refinement = 1
+# 3x2pt_nla setting likelihood roman_real.combo_3x2pt lensing_efficiency_refinement = 1
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gg = 0.001
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gs = 0.0002
 # 3x2pt_nla setting likelihood roman_real.combo_3x2pt lmax_nonlimber = 225
@@ -104,6 +107,9 @@
 # 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 4.0
 # 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_zmax = 4.5
 # 3x2pt_tatt setting likelihood roman_real.combo_3x2pt pk_z_refinement = 1
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt pk_k_refinement = 1
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt fastpt_refinement = 1
+# 3x2pt_tatt setting likelihood roman_real.combo_3x2pt lensing_efficiency_refinement = 1
 # 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gg = 0.001
 # 3x2pt_tatt setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gs = 0.0002
 # 3x2pt_tatt setting likelihood roman_real.combo_3x2pt lmax_nonlimber = 225
@@ -188,11 +194,11 @@
 # 3x2pt_tatt setting theory camb extra_args lens_margin = 150
 # 3x2pt_tatt setting theory camb extra_args k_eta_fac = 2.5
 # 3x2pt_tatt setting theory camb extra_args lens_k_eta_reference = 18000.0
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_4_4_4_-d0fa0450af223074.npz recomputed key d0fa0450af223074bf0ba97fe83c9ac183539983f577ad3bc57cf3c48e204510 (setting 241dff597624a6c6, points f0f32230ce09f2fa, identity 8154550dc1c09698; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-ac28287ae43cee26.npz recomputed key ac28287ae43cee264125ceb9b353bf1f1c988306232f97c94fc4621f5c6a13b9 (setting 710ac7e8daab73b3, points f0f32230ce09f2fa, identity 8154550dc1c09698; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_4_4_4_-ac1e4158f9582a01.npz recomputed key ac1e4158f9582a0149eda67e94a24f59c103276e6134dfa4ee793e66b82af76b (setting 032a9edaaef50bf5, points f0f32230ce09f2fa, identity c081934088c1e9e9; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-d76f9a48b5c2caf1.npz recomputed key d76f9a48b5c2caf155ee4be30b8b532f0c0441515c8095ffec094ee7ba8adf2c (setting c836b05357314718, points f0f32230ce09f2fa, identity c081934088c1e9e9; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_4_4_4_-92d0cd9e1680dbbf.npz recomputed key 92d0cd9e1680dbbffb77b922912ec40f0d40efdd41d0e63e1888b30b765222eb (setting 7d600b8a7c383a24, points 54c03dd35b5c10c4, identity 0f26166e12c7d29e; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_nla__7_8_8_8_-da38430fe586db82.npz recomputed key da38430fe586db82548e5841c6d71bb439432b2ec520b38759dee22a3ac8e8cd (setting 29bd147cb5442346, points 54c03dd35b5c10c4, identity 0f26166e12c7d29e; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_4_4_4_-1f546a84eab410fa.npz recomputed key 1f546a84eab410fac37e9c4793f81e14fa824ae811dc0ab1983e4b9d6239a161 (setting c7c28f1d6cc28566, points 07ed8c2daab4fed1, identity 92eeb8f1ab03479f; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.combo_3x2pt_3x2pt_tatt__7_8_8_8_-4ae15ffca1e024f1.npz recomputed key 4ae15ffca1e024f1225b7df709c136b2c7dad38d72636ce3343f71b415bf65c6 (setting 1da6b6b2f1a384ba, points 07ed8c2daab4fed1, identity 92eeb8f1ab03479f; no stored entry with this key)
 # level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
 0 1 1 1 3x2pt_nla 0.0012426 0.00124261 5 yes
-0 1 1 1 3x2pt_tatt 0.00124255 0.00124256 5 yes
+0 1 1 1 3x2pt_tatt 0.000813488 0.000813967 194 yes
 # selected MCMC setting: (0,1,1,1)

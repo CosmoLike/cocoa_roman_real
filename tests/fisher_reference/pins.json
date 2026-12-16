@@ -1,10 +1,12 @@
 {
- "fisher_reference/3x2pt/focused_nuisance_25.npz": "92f20c353c175e65e691290384e87047333e1e3614798d3e48b7b967aecccdb4",
- "fisher_reference/focused_nuisance_25.npz": "ab80689b89dca30e093613c1ff8c45c74fd7141e2724e33ccf05066592d4d3f0",
- "fisher_reference/lcdm_forecast/3x2pt.json": "77e31169ba5ca7a9a2db73f90787b2436a31609dca21cfb8a88c66600f05003e",
- "fisher_reference/lcdm_forecast/focused_native_3x2pt.npz": "c74fb8d49904d6c74315d09d25741129c402a3fd90cd1646eda057b06da07ba9",
- "fisher_reference/lcdm_forecast/focused_native_shear.npz": "39821c3d08452909a9740055d9d4c723c178527765dc9af19c16c20fa3ab5d09",
+ "fisher_reference/3x2pt/focused_nuisance_25.npz": "44d9c60eb6e075bd4a445e78a716f445b5ec897557799be6929d1bf7d5d2213e",
+ "fisher_reference/focused_nuisance_25.npz": "76f25139957dec110285b50a31f5a02b12e68fe3d5e3b71654f4614270651c2d",
+ "fisher_reference/lcdm_forecast/3x2pt.json": "785b0bb647d895aa85568349e98c0d2f5eac72b3c0670068adb2282109d982ec",
+ "fisher_reference/lcdm_forecast/3x2pt_tatt.json": "5215c22559f043d22f4a8cc132ec9334b5d322eee36808d24812131aec5df65d",
+ "fisher_reference/lcdm_forecast/focused_native_3x2pt.npz": "e68a641951f6e3075c9f60390b5da5f0c140b9b07cad1fd9b3ccd289d7f61ed4",
+ "fisher_reference/lcdm_forecast/focused_native_shear.npz": "7fb4ff58e1fe99f43d029a48b8d4f3ffdd6d385199a704203cdc480e40ab3e7f",
  "fisher_reference/lcdm_forecast/shear.json": "45cbe176ea6ff2eaf9ff3dd986d2b10cd086795e8f97d0f33209290c198b59f5",
- "nmodels_focused_example2.npz": "ab6a5912a6b1ebe4081a759a659f35a5ca655c8e87b401211d6b05296b1fa615",
+ "fisher_reference/lcdm_forecast/shear_tatt.json": "dd1e325bc4b79c4a007d6d5a27082b4ced40bb773ce18db69c9c9664a6a3fe35",
+ "nmodels_focused_example2.npz": "68a8abfb70336a14bce408a5acb1875e21d9c3c2184b02f9c96307efb673f0b1",
  "nmodels_points_example2.npz": "9e1a87143d2702e2ecdcfc6c79ca270313dda466abb00b4b0524f9728d50e8ba"
 }

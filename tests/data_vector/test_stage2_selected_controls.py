@@ -136,13 +136,13 @@ def _select(path, old, new):
 
 
 def test_stage2_replays_selected_radial_and_grid_controls(tmp_path):
-    """A fresh run's 4-to-1 choice reaches both banks, reduced 2x2pt and its key."""
+    """A fresh run's 1-to-2 choice reaches both banks, reduced 2x2pt and its key."""
     ordinary = _probe(working=None)
     working = tmp_path / "yamls"
     shutil.copytree(TESTS / "baseline_yamls", working)
     for relative in ("EXAMPLE_EVALUATE2.yaml", "mcmc/EXAMPLE_MCMC2.yaml"):
         path = working / relative
-        _select(path, "nonlimber_accuracyboost: 4.0", "nonlimber_accuracyboost: 1.0")
+        _select(path, "nonlimber_accuracyboost: 1.0", "nonlimber_accuracyboost: 2.0")
         _select(path, "lmax_nonlimber: 225", "lmax_nonlimber: 300")
         _select(path, "nonlimber_tolerance_gg: 0.001", "nonlimber_tolerance_gg: 0.0")
         _select(path, "nonlimber_tolerance_gs: 0.0002", "nonlimber_tolerance_gs: 0.0")
@@ -151,15 +151,15 @@ def test_stage2_replays_selected_radial_and_grid_controls(tmp_path):
         _select(path, "internal_accuracyboost: 1.0", "internal_accuracyboost: 2.0")
     selected = _probe(working=working)
 
-    assert 4 == ordinary["radial"] and 1 == selected["radial"]
-    assert 4.0 == ordinary["reduced_radial"]
-    assert 1.0 == selected["reduced_radial"]
-    assert 4.0 == ordinary["custom_radial"] == selected["custom_radial"]
+    assert 1 == ordinary["radial"] and 2 == selected["radial"]
+    assert 1.0 == ordinary["reduced_radial"]
+    assert 2.0 == selected["reduced_radial"]
+    assert 1.0 == ordinary["custom_radial"] == selected["custom_radial"]
     for bank in ("focused", "broad"):
-        assert ordinary[bank]["nonlimber_accuracyboost"] == 4.0
+        assert ordinary[bank]["nonlimber_accuracyboost"] == 1.0
         assert ordinary[bank]["pk_z_refinement"] == 1
         assert selected[bank] == {
-            "nonlimber_accuracyboost": 1.0,
+            "nonlimber_accuracyboost": 2.0,
             "lmax_nonlimber": 300,
             "nonlimber_tolerance_gg": 0.0,
             "nonlimber_tolerance_gs": 0.0,

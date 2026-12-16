@@ -1,48 +1,48 @@
 {
-  "config_sha256": "18f1835ce78c61450c4a3bbce79e1f5e6d397e77d8c9e73494c2476acabf1b25",
+  "config_sha256": "6f447563098c982687468e889fbf33af3ff6771e0975affcd357a953bc807c2a",
   "roman_B2_1": {
     "center": -0.8100561439999997,
     "h": 0.020251403599999995,
-    "relative_derivative_difference": 4.949318644063654e-12
+    "relative_derivative_difference": 1.1796040521069737e-12
   },
   "roman_B2_2": {
     "center": -0.7454079999999998,
     "h": 0.018635199999999998,
-    "relative_derivative_difference": 8.811961454543682e-12
+    "relative_derivative_difference": 2.0094903882286625e-12
   },
   "roman_B2_3": {
     "center": -0.6479364999999996,
     "h": 0.01619841249999999,
-    "relative_derivative_difference": 5.11366679040661e-12
+    "relative_derivative_difference": 2.0584625294151197e-12
   },
   "roman_B2_4": {
     "center": -0.49603941199999985,
     "h": 0.012400985299999997,
-    "relative_derivative_difference": 4.339300347617406e-11
+    "relative_derivative_difference": 9.734194152886973e-12
   },
   "roman_B2_5": {
     "center": -0.25113799999999925,
     "h": 0.0062784499999999814,
-    "relative_derivative_difference": 1.4142443917812561e-10
+    "relative_derivative_difference": 3.1673090910933624e-11
   },
   "roman_B2_6": {
     "center": 0.17835950000000045,
     "h": 0.004458987500000011,
-    "relative_derivative_difference": 4.268005280939119e-10
+    "relative_derivative_difference": 1.7749034484468395e-10
   },
   "roman_B2_7": {
     "center": 1.0391856640000017,
     "h": 0.025979641600000044,
-    "relative_derivative_difference": 5.660890599059556e-11
+    "relative_derivative_difference": 1.4409638848797152e-11
   },
   "roman_B2_8": {
     "center": 0.8301886720000006,
     "h": 0.020754716800000017,
-    "relative_derivative_difference": 7.607982506174365e-11
+    "relative_derivative_difference": 2.3784515500967116e-11
   },
   "zero_switch": {
     "name": "roman_B2_1",
     "epsilon": 1e-05,
-    "even_jump_delta_chi2_at_zero": 1.1297844556330128
+    "even_jump_delta_chi2_at_zero": 9.844603611220444e-17
   }
 }

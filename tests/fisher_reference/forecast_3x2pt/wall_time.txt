@@ -1,1 +1,1 @@
-total: 1569.260526 seconds
+total: 471.311988 seconds

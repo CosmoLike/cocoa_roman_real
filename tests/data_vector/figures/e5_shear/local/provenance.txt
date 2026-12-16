@@ -2,13 +2,13 @@ models=25
 seed=137
 limit=1.0
 effective emulator test bounds={'w': (-1.35, -0.01), 'As_1e9': (1.0000000000000002, 3.5), 'H0': (55.0, 84.99999999999999), 'omegam': (0.20000000000000004, 0.47499999999999987), 'ns': (0.89, 1.04), 'w0pwa': (-3.0, -0.7)}; omegabh2 < 0.035
-EMUL2 example=projects/roman_real/EXAMPLE_EMUL2_EVALUATE1.yaml; support cuts={'emulator_omegabh2_cap': 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf', 'emulator_ns_cap': 'lambda ns: 0.0 if ns <= 1.0625 else -np.inf', 'emulator_w_cap': 'lambda w: 0.0 if w >= -1.35 else -np.inf', 'emulator_w0pwa_cap': 'lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf'}; outside support (model_index)=[]
+EMUL2 example=projects/roman_real/tests/baseline_yamls/EXAMPLE_EMUL2_EVALUATE1.yaml; support cuts={'emulator_omegabh2_cap': 'lambda omegab, H0: 0.0 if omegab*(H0/100)**2 < 0.035 else -np.inf', 'emulator_ns_cap': 'lambda ns: 0.0 if ns <= 1.0625 else -np.inf', 'emulator_w_cap': 'lambda w: 0.0 if w >= -1.35 else -np.inf', 'emulator_w0pwa_cap': 'lambda w0pwa: 0.0 if w0pwa <= -0.7 else -np.inf'}; outside support (model_index)=[]
 sigma8 window (CAMB sigma8)=(0.6, 1.0)
 explicit parameter table=projects/roman_real/tests/fisher_reference/focused_25_joint.txt; seed unused
 mnu=0.06 eV; plain mead2020; CAMB extra_args={'halofit_version': 'mead2020', 'AccuracyBoost': 1.05, 'lens_potential_accuracy': 1.0, 'dark_energy_model': 'ppf', 'accurate_massive_neutrino_transfers': False, 'k_per_logint': 10, 'kmax': 10, 'nnu': 3.046, 'standard_neutrino_neff': 3.046, 'num_massive_neutrinos': 1, 'neutrino_hierarchy': 'degenerate', 'MassiveNuMethod': 'Nu_best', 'meffsterile': 0.0, 'TCMB': 2.7255, 'bbn_predictor': 'PRIMAT_Yp_DH_ErrorMC_2021.dat', 'Alens': 1.0, 'omk': 0.0, 'recombination_model': 'Recfast', 'reionization_model': 'TanhReionization', 'non_linear_model': 'Halofit', 'initial_power_model': 'InitialPowerLaw', 'lSampleBoost': 1.0, 'lAccuracyBoost': 1.0, 'DoLateRadTruncation': True, 'lens_margin': 150, 'k_eta_fac': 2.5, 'lens_k_eta_reference': 18000.0}
 CAMB reference; EMUL2 candidate uses emulated distances and spectra
 candidate_extra_args=None; native_selection=False
-use_emulator_switch=True; OMP_NUM_THREADS=4
+use_emulator_switch=True; OMP_NUM_THREADS=5
 external_modules/code/CAMB/camb/__init__.py 1f659f0faa743498883ca67ef3eed34ab10093757ecd044f791a760d8713c062
 external_modules/code/CAMB/camb/_command_line.py 85a509edfc8cc49ac04b13ef5e9e36588e0d30540ef7936ec4e7d060c1beb2db
 external_modules/code/CAMB/camb/_compilers.py 512ad25f4ec392ef307f908868be573b41b8f724bd230402b6509c298797c2ec
@@ -18,7 +18,7 @@ external_modules/code/CAMB/camb/baseconfig.py 6af3e204c323812789ff0ac379668e2181
 external_modules/code/CAMB/camb/bbn.py 879304e01c5df30eb38707e29ffc7cf7c6595f452a36382abcfbfca5189b78ec
 external_modules/code/CAMB/camb/bispectrum.py 5f4c8eb80d94fccad9ab56a8ce9f71801256ce2cfac947d6398a65cc4daa0b3d
 external_modules/code/CAMB/camb/camb.py 51db464a9d582fc54b5d34c98f4b252b7b949c19408797ea18f94476959d238c
-external_modules/code/CAMB/camb/camblib.so 95870be73431b52665681394ca72594df5d812cf5e6f0485bbdfc940f18343ca
+external_modules/code/CAMB/camb/camblib.so 6fc7517c1d98b7f1ef449c630db7b47daf91dd0927bd4428d5c2ee19b28b3dc6
 external_modules/code/CAMB/camb/constants.py 43e40ba181fc88a033e851f0ee86a345777b9bb2437bb09e84261d8acd28090d
 external_modules/code/CAMB/camb/correlations.py ea4d56f2fa606d7d13ac9e8ce3fe7017547b171b47ba2fc7cb9b1723b0d57d64
 external_modules/code/CAMB/camb/dark_energy.py 1eee14318eb9de8f74c3194660dc64b286a9cafafbfbb43ab6c5660c51e686d4
@@ -59,29 +59,29 @@ projects/roman_real/data/example1.mask de63095b81c2cb01e94a5e6628c0c52b5925d4cc6
 projects/roman_real/data/example1.modelvector b9d140bd1069fe847782f7f3001e8adeff3956027630bbe9673a2ec71f8883ac
 projects/roman_real/data/example1.nz 142a7068e93e432cad126c8d21b0285988210fd6e7d44fe2a4868f6d8c3576b6
 projects/roman_real/data/example1_cov e279f38c1c415b4866b39d330191e33c319f508f2ac5798592833947aa237cd1
-projects/roman_real/interface/cosmolike_roman_real_interface.so 04b30e0e79e1d46e1de5dd5a41f0b7ba27236c02bdfcb1b02a967d7083502a3d
+projects/roman_real/interface/cosmolike_roman_real_interface.so 3dab43596aede4df2c67e35bbf9a289a175de652d75a2d3f2fe5518f341fd514
 projects/roman_real/likelihood/__init__.py e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-projects/roman_real/likelihood/_cosmolike_prototype_base.py fb0e78c00754b80de4ef90560abe03b51b6712a04d8ffd7938b79bd6286d3459
+projects/roman_real/likelihood/_cosmolike_prototype_base.py 70b1a411e1112ec6491c4ff74a02aef562a6b432a4a7877096636c85b7338322
 projects/roman_real/likelihood/combo_2x2pt.py f1f9196c32cf7c857db68ebcd2473de33f3da1412c9e6716bd0cb53eb6823cdd
-projects/roman_real/likelihood/combo_2x2pt.yaml 5e2294dfc94491e346dcaa3a820d443c423301f4783b8b6fe4c806e59f08f468
+projects/roman_real/likelihood/combo_2x2pt.yaml 31ee1378e9c40fa881215ef95071e7fb6b615e7ec49b534c4c424b4877d42c8b
 projects/roman_real/likelihood/combo_3x2pt.py 4aef262727d019dacfb639ba5f84d742c581fe2338a3d2737770455ce99e7c03
-projects/roman_real/likelihood/combo_3x2pt.yaml 5e2294dfc94491e346dcaa3a820d443c423301f4783b8b6fe4c806e59f08f468
+projects/roman_real/likelihood/combo_3x2pt.yaml 31ee1378e9c40fa881215ef95071e7fb6b615e7ec49b534c4c424b4877d42c8b
 projects/roman_real/likelihood/combo_xi_gg.py d8f569265981c27b20b85663c56931b42d3910877289ff6e8f99a018b8b38626
-projects/roman_real/likelihood/combo_xi_gg.yaml ca29548bcacfd3cf4b5c58c603262c1af575905386bba444e5a0868c931b99dc
+projects/roman_real/likelihood/combo_xi_gg.yaml 731d4bc316f58504446cb2003324f9a7e51baf0c09ece340851f3875223a687b
 projects/roman_real/likelihood/combo_xi_ggl.py 600b8a246f79b14f7b3fedfd1d710d1e75f25a9797bdcefef7c489abe96714dc
-projects/roman_real/likelihood/combo_xi_ggl.yaml 7ed6d5b44a4270a957e4f07adfd706a98eff2a5bc9b06bef03a91bee78885f00
+projects/roman_real/likelihood/combo_xi_ggl.yaml 65f274186aa3490996f05d453a4b1f03a33402155ff2e1e47174bb92bf6fa13f
 projects/roman_real/likelihood/cosmic_shear.py e5b1f35c096fe185667dc3b4fe0d7e9d460d0ee43063866a0818ff956a4cfde5
-projects/roman_real/likelihood/cosmic_shear.yaml 40f799708a4aff83bff591709bb7de82cdf0c63d8cd80b37c31ddb4f7b2ced3b
+projects/roman_real/likelihood/cosmic_shear.yaml 6e1a5a64434ec308854a44518db27edef3299bf99cbe4d388032acf2150f6d51
 projects/roman_real/likelihood/params_lens.yaml fdd734e772e1dafa6506552e6567661e13c951df50efe6955c645eb124058cc9
 projects/roman_real/likelihood/params_source.yaml bab16773f2532eb575a36b85de6bdf2b8d7e2f1eda20d076f2989b7531a3490c
 # record only, not compared on resume:
-projects/roman_real: 542b1848fd296913233ffe860c0304e953ed6961
-external_modules/code/cosmolike_core: 6e4fe95472931432cb2236c0901b6df462983527
-external_modules/code/emulators/emultrf: 38e859e056b966e43234db6e763ca1cb339298c5
-external_modules/data/emultrf: 456caf6147f57d027ee2deadd0900b2e53b5a66e
+projects/roman_real: 9d1d3bc2dfb78cb85a0c4c0a5a23daa397c3220a
+external_modules/code/cosmolike_core: 90346e428ef9cee3627db392d38fae3d252930d5
+external_modules/code/emulators/emultrf: f09020de1e4f1f4a63b2a8981a904fb0bef7f932
+external_modules/data/emultrf: be88a8b75f31e3bfe178819a8bbc10245c9d4f62
 external_modules/code/cosmolike_core/shared_test_units/__init__.py 225f5ec75b8f1756960deb9410b9998739c73cb13d938590769ba2473dcbc374
-external_modules/code/cosmolike_core/shared_test_units/harness.py eedc8157abe3266446fbd66f3c2b8811ae752cdb40be3577d122d4073b7d7ad3
-external_modules/code/cosmolike_core/shared_test_units/common.py 3e3bf1d2e753a603119396775c74a7eeec9721cda8c2999ec37ad5f9cf249752
-external_modules/code/cosmolike_core/shared_test_units/fisher.py eca81f9ee01bc0afb785b78f9efafc3518ccc5a64054478bc9bd25a08ea8461c
-external_modules/code/cosmolike_core/shared_test_units/emulator.py 2d1aa1454a3510c0b9a1dce7f4e0c237bf971890ad859e2ccd0391f9962216f4
-projects/roman_real/EXAMPLE_EMUL2_EVALUATE1.yaml ae9217a5bd3b0f503d3951f5c843325b2d5507ee2dc8950f75acd6a88440e701
+external_modules/code/cosmolike_core/shared_test_units/harness.py 36d4d3e4e1c177238d529347677b243e121757e733e9c67d4896adc09cf70664
+external_modules/code/cosmolike_core/shared_test_units/common.py 949a55ed0093fe49a9798a8419a806812f4aee51c8bd7d7b1a0bb874b2c80c55
+external_modules/code/cosmolike_core/shared_test_units/fisher.py a20f600dca6216b411469251ec215bc5f63f203c7a5ae4a563250daa58f8ea15
+external_modules/code/cosmolike_core/shared_test_units/emulator.py 4bc15ef49b9b1c841a58ad71710eb207dfe8f46bb6ef440b2a78bf500d116506
+projects/roman_real/tests/baseline_yamls/EXAMPLE_EMUL2_EVALUATE1.yaml 168fb52299f16d20bbdfbc5c2b79babf3cf597176eeb253a4a450ed068f1eb0b

@@ -1,1 +1,1 @@
-default_accuracy: 42.403575 seconds
+default_accuracy: 21.802894 seconds

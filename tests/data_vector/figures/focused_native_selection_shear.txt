@@ -1,11 +1,11 @@
 # focused native selection: shear; keys integration_accuracy, integration_accuracy_ss, integration_accuracy_gs, integration_accuracy_gg
 # rule: walk the candidates in the node-count order (_native_selection_order) and select the first with delta chi2 < 0.2 at every focused point of every family, against the reference and against the finer reference
 # reference (7,4,4,4); finer (7,8,8,8)
-# projects/roman_real/tests/fisher_reference/lcdm_forecast/focused_native_shear.npz pin 39821c3d08452909a9740055d9d4c723c178527765dc9af19c16c20fa3ab5d09
+# projects/roman_real/tests/fisher_reference/lcdm_forecast/focused_native_shear.npz pin 7fb4ff58e1fe99f43d029a48b8d4f3ffdd6d385199a704203cdc480e40ab3e7f
 # MCMC setting before the selection: (0,1,1,1)
 # node-count order: (0,1,1,1) (0,2,1,1) (0,4,1,1) (0,8,1,1) (0,1,2,2) (1,1,1,1) (0,4,2,2) (0,8,2,2) (0,16,2,2) (0,1,4,2) (0,2,4,2) (0,1,4,4) (1,1,2,2) (2,1,1,1) (3,1,1,1) (4,1,1,1) (5,1,1,1) (6,1,1,1) (7,1,1,1) (7,3,3,3)
 # reference to finer, largest delta chi2: shear_nla 5.02136e-13
-# reference to finer, largest delta chi2: shear_tatt 5.02345e-13
+# reference to finer, largest delta chi2: shear_tatt 8.7278e-12
 # shear_nla setting likelihood roman_real.cosmic_shear path = '$ROOTDIR/projects/roman_real/tests/frozen/data'
 # shear_nla setting likelihood roman_real.cosmic_shear data_file = 'example1.dataset'
 # shear_nla setting likelihood roman_real.cosmic_shear accuracyboost = 1.0
@@ -13,6 +13,9 @@
 # shear_nla setting likelihood roman_real.cosmic_shear nonlimber_accuracyboost = 4.0
 # shear_nla setting likelihood roman_real.cosmic_shear nonlimber_zmax = 4.5
 # shear_nla setting likelihood roman_real.cosmic_shear pk_z_refinement = 1
+# shear_nla setting likelihood roman_real.cosmic_shear pk_k_refinement = 1
+# shear_nla setting likelihood roman_real.cosmic_shear fastpt_refinement = 1
+# shear_nla setting likelihood roman_real.cosmic_shear lensing_efficiency_refinement = 1
 # shear_nla setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gg = 0.0
 # shear_nla setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gs = 0.0
 # shear_nla setting likelihood roman_real.cosmic_shear lmax_nonlimber = 225
@@ -103,6 +106,9 @@
 # shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_accuracyboost = 4.0
 # shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_zmax = 4.5
 # shear_tatt setting likelihood roman_real.cosmic_shear pk_z_refinement = 1
+# shear_tatt setting likelihood roman_real.cosmic_shear pk_k_refinement = 1
+# shear_tatt setting likelihood roman_real.cosmic_shear fastpt_refinement = 1
+# shear_tatt setting likelihood roman_real.cosmic_shear lensing_efficiency_refinement = 1
 # shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gg = 0.0
 # shear_tatt setting likelihood roman_real.cosmic_shear nonlimber_tolerance_gs = 0.0
 # shear_tatt setting likelihood roman_real.cosmic_shear lmax_nonlimber = 225
@@ -186,11 +192,11 @@
 # shear_tatt setting theory camb extra_args lens_margin = 150
 # shear_tatt setting theory camb extra_args k_eta_fac = 2.5
 # shear_tatt setting theory camb extra_args lens_k_eta_reference = 18000.0
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_4_4_4_-6e61f73ac7d82219.npz recomputed key 6e61f73ac7d82219100ee761aa5188644ef8a3f729a26b87714da6f92affd1a9 (setting d7639ffe16867c3d, points de39249002a96b21, identity 58613fd34d9d2957; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-894de41127ec207e.npz recomputed key 894de41127ec207e63429d38fdac3eca36ff6c1543ca075e0b8c859e23a378d9 (setting 6c4fa129045e5928, points de39249002a96b21, identity 58613fd34d9d2957; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_4_4_4_-b2208a8297677b55.npz recomputed key b2208a8297677b55542537b0422e56f55da9e293133fd5306dd444414c33ca78 (setting 0f6b9bd6e608736f, points de39249002a96b21, identity 6b5cc1062b614d98; no stored entry with this key)
-# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-809f7a24ec66376f.npz recomputed key 809f7a24ec66376f1a509dbea82329322707e0b49c80ec22fe32155e3b3a4196 (setting 0ca7ba120ad3fd27, points de39249002a96b21, identity 6b5cc1062b614d98; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_4_4_4_-5852b59545bc2398.npz recomputed key 5852b59545bc239817d076a0074276d75933e5b4889de078dc8809b83de767a2 (setting a5a6b38e2d34bc41, points 0f59aea040d8136c, identity 39422819ba9deaa8; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_nla__7_8_8_8_-36d95d30c3198629.npz recomputed key 36d95d30c319862908413ceb55a92aaa7799aa60eab3d081b7e992293b56a819 (setting 47615d99fc4c41c6, points 0f59aea040d8136c, identity 39422819ba9deaa8; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_4_4_4_-ac2c8b4480892550.npz recomputed key ac2c8b44808925500c842455d2ea11e037372352b45f0dd7e86951b3750e6f85 (setting 8e302f77fe1e597a, points 532bcb12ade0d03c, identity 333f315bcc517fd5; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/native_roman_real.cosmic_shear_shear_tatt__7_8_8_8_-1e02bba061d9508e.npz recomputed key 1e02bba061d9508e893cf17e850ddf7ea71ef999f1c64618f2e3d4673f9851b1 (setting 782fd2e17fdf18e5, points 532bcb12ade0d03c, identity 333f315bcc517fd5; no stored entry with this key)
 # level m_ss m_gs m_gg family max_to_reference max_to_finer worst_fisher_row passes
 0 1 1 1 shear_nla 0.000250958 0.000250958 61 yes
-0 1 1 1 shear_tatt 0.000250955 0.000250955 61 yes
+0 1 1 1 shear_tatt 0.000245093 0.00024511 400 yes
 # selected MCMC setting: (0,1,1,1)

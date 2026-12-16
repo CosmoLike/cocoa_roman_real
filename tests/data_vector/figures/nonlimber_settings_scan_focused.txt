@@ -1,40 +1,130 @@
 # Non-Limber settings scan: roman_real example2 (real space): errors at the focused points and the MCMC setting
 # this scan chooses the MCMC setting the class yamls ship (--apply-selection writes it); every row is eligible
 # script: tests/data_vector/nonlimber_settings_scan.py
-# configuration: EXAMPLE_EVALUATE2.yaml, the N-random-models example as that check evaluates it
+# configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml, the N-random-models example as that check evaluates it
 # points: tests/nmodels_focused_example2.npz (sha256 8f867ea544d793fd4310587414ad8a72787f765e4af08747d0b7e94457dbca1b), 25 points: 25 drawn, 0 held
 # CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
-# likelihood before the trial setters: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 4.0, adopt_limber_gg 0, adopt_limber_gs 0, nonlimber_lowrank_gg 0, lmax_nonlimber 225, nonlimber_tolerance_gs 0.0, nonlimber_tolerance_gg 0.0
-# threads: 5 OpenMP per process, 2 process(es)
+# likelihood before the trial setters: accuracyboost 1.0, integration_accuracy 0, nonlimber_accuracyboost 4.0, adopt_limber_gg 0, adopt_limber_gs 0, nonlimber_lowrank_gg 0, lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
+# threads: 5 OpenMP per process, 18 process(es)
 # reference: lmax_nonlimber 800, tolerances (gs, gg) = (0, 0), the exit off
 # delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
 # time: one cosmolike data-vector computation after a table refresh, mean +- standard error over the 25 points; reported only, the selection does not read it
 # eligible: every row (the MCMC setting itself is chosen)
 # selection order of the eligible rows, cheapest first, as (cap, tol gg, tol gs): (225, 0.001, 0.0002), (225, 0.0005, 0.0005), (225, 0.0005, 0.0001), (225, 0.0002, 0.0002), (225, 0.0001, 0.0001), (225, 0.001, 0), (225, 0.0005, 0), (225, 0.0001, 0), (225, 0, 0.001), (225, 0, 0.0005), (225, 0, 0.0001), (225, 0, 0), (300, 0, 0), (400, 0, 0), (600, 0, 0), (800, 0, 0)
+# setting likelihood roman_real.combo_3x2pt path = './external_modules/data/roman_real'
+# setting likelihood roman_real.combo_3x2pt data_file = 'example1.dataset'
+# setting likelihood roman_real.combo_3x2pt accuracyboost = 1.0
+# setting likelihood roman_real.combo_3x2pt internal_accuracyboost = 1.0
+# setting likelihood roman_real.combo_3x2pt nonlimber_accuracyboost = 4.0
+# setting likelihood roman_real.combo_3x2pt nonlimber_zmax = 4.5
+# setting likelihood roman_real.combo_3x2pt pk_z_refinement = 1
+# setting likelihood roman_real.combo_3x2pt pk_k_refinement = 1
+# setting likelihood roman_real.combo_3x2pt fastpt_refinement = 1
+# setting likelihood roman_real.combo_3x2pt lensing_efficiency_refinement = 1
+# setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gg = 0.001
+# setting likelihood roman_real.combo_3x2pt nonlimber_tolerance_gs = 0.0002
+# setting likelihood roman_real.combo_3x2pt lmax_nonlimber = 225
+# setting likelihood roman_real.combo_3x2pt integration_accuracy = 0
+# setting likelihood roman_real.combo_3x2pt integration_accuracy_ss = 1.0
+# setting likelihood roman_real.combo_3x2pt integration_accuracy_gs = 1.0
+# setting likelihood roman_real.combo_3x2pt integration_accuracy_gg = 1.0
+# setting likelihood roman_real.combo_3x2pt photoz_histogram_akima = 0
+# setting likelihood roman_real.combo_3x2pt photoz_histogram_akima_factor = 3
+# setting likelihood roman_real.combo_3x2pt photoz_interpolation_type = 0
+# setting likelihood roman_real.combo_3x2pt photoz_zmid_convention = 0
+# setting likelihood roman_real.combo_3x2pt adopt_limber_gs = 0
+# setting likelihood roman_real.combo_3x2pt adopt_limber_gg = 0
+# setting likelihood roman_real.combo_3x2pt include_HOD_GX = 0
+# setting likelihood roman_real.combo_3x2pt include_halo_IA = 0
+# setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_gg = 0
+# setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_rank = 5
+# setting likelihood roman_real.combo_3x2pt nonlimber_lowrank_lmax = 200
+# setting likelihood roman_real.combo_3x2pt lmax = 100000
+# setting likelihood roman_real.combo_3x2pt kmax_boltzmann = 7.5
+# setting likelihood roman_real.combo_3x2pt growth_k = 0.05
+# setting likelihood roman_real.combo_3x2pt speed = 1
+# setting likelihood roman_real.combo_3x2pt use_emulator = 0
+# setting likelihood roman_real.combo_3x2pt debug = False
+# setting likelihood roman_real.combo_3x2pt non_linear_emul = 2
+# setting likelihood roman_real.combo_3x2pt external_nz_modeling = 0
+# setting likelihood roman_real.combo_3x2pt IA_redshift_evolution = 3
+# setting likelihood roman_real.combo_3x2pt IA_model = 0
+# setting likelihood roman_real.combo_3x2pt IA_code = 0
+# setting likelihood roman_real.combo_3x2pt ggl_exclude = [[6, 0], [7, 0], [7, 1]]
+# setting likelihood roman_real.combo_3x2pt bias_model = [0, 0, 0, 1, 0, 0]
+# setting likelihood roman_real.combo_3x2pt use_baryon_pca = False
+# setting likelihood roman_real.combo_3x2pt add_baryons_on_dv = False
+# setting likelihood roman_real.combo_3x2pt which_bsims_add_on_dv = 'antilles-2'
+# setting likelihood roman_real.combo_3x2pt create_baryon_pca = False
+# setting likelihood roman_real.combo_3x2pt baryon_pca_select_sims = 'antilles-2-99/antilles-101-378/antilles-380-400'
+# setting likelihood roman_real.combo_3x2pt filename_baryon_pca = './projects/roman_real/chains/pca.txt'
+# setting likelihood roman_real.combo_3x2pt external_baryon_suppression = False
+# setting likelihood roman_real.combo_3x2pt print_datavector = False
+# setting likelihood roman_real.combo_3x2pt print_datavector_file = './projects/roman_real/chains/theory.modelvector'
+# setting likelihood roman_real.combo_3x2pt params = {'roman_DZ_S1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^1'}, 'roman_DZ_S2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^2'}, 'roman_DZ_S3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^3'}, 'roman_DZ_S4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^4'}, 'roman_DZ_S5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^5'}, 'roman_DZ_S6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^6'}, 'roman_DZ_S7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^7'}, 'roman_DZ_S8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.002}, 'proposal': 0.002, 'latex': '\\Delta z_\\mathrm{s,roman}^8'}, 'roman_A1_1': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': 0.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^1'}, 'roman_A1_2': {'prior': {'min': -5, 'max': 5}, 'ref': {'dist': 'norm', 'loc': -1.7, 'scale': 0.5}, 'proposal': 0.5, 'latex': 'A_\\mathrm{1-IA,roman}^2'}, 'roman_A1_3': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^3'}, 'roman_A1_4': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^4'}, 'roman_A1_5': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^5'}, 'roman_A1_6': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^6'}, 'roman_A1_7': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^7'}, 'roman_A1_8': {'value': 0, 'latex': 'A_\\mathrm{1-IA,roman}^8'}, 'roman_A2_1': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^1'}, 'roman_A2_2': {'value': 0.0, 'latex': 'A_\\mathrm{2-IA,Roman}^2'}, 'roman_A2_3': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^3'}, 'roman_A2_4': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^4'}, 'roman_A2_5': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^5'}, 'roman_A2_6': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^6'}, 'roman_A2_7': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^7'}, 'roman_A2_8': {'value': 0, 'latex': 'A_\\mathrm{2-IA,Roman}^8'}, 'roman_BTA_1': {'value': 0.0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^1'}, 'roman_BTA_2': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^2'}, 'roman_BTA_3': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^3'}, 'roman_BTA_4': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^4'}, 'roman_BTA_5': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^5'}, 'roman_BTA_6': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^6'}, 'roman_BTA_7': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^7'}, 'roman_BTA_8': {'value': 0, 'latex': 'A_\\mathrm{BTA-IA,Roman}^8'}, 'roman_M1': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^1'}, 'roman_M2': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^2'}, 'roman_M3': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^3'}, 'roman_M4': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^4'}, 'roman_M5': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^5'}, 'roman_M6': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^6'}, 'roman_M7': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^7'}, 'roman_M8': {'prior': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'ref': {'dist': 'norm', 'loc': 0.0, 'scale': 0.005}, 'proposal': 0.005, 'latex': 'm_\\mathrm{roman}^8'}, 'roman_BARYON_Q1': {'value': 0.0, 'latex': 'Q1_\\mathrm{roman}^1'}, 'roman_BARYON_Q2': {'value': 0.0, 'latex': 'Q2_\\mathrm{roman}^2'}, 'roman_BARYON_Q3': {'value': 0.0, 'latex': 'Q3_\\mathrm{roman}^3'}, 'roman_BARYON_Q4': {'value': 0.0, 'latex': 'Q4_\\mathrm{roman}^4'}, 'roman_DZ_L1': {'value': 'lambda roman_DZ_S1: roman_DZ_S1', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L2': {'value': 'lambda roman_DZ_S2: roman_DZ_S2', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L3': {'value': 'lambda roman_DZ_S3: roman_DZ_S3', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L4': {'value': 'lambda roman_DZ_S4: roman_DZ_S4', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L5': {'value': 'lambda roman_DZ_S5: roman_DZ_S5', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L6': {'value': 'lambda roman_DZ_S6: roman_DZ_S6', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L7': {'value': 'lambda roman_DZ_S7: roman_DZ_S7', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_DZ_L8': {'value': 'lambda roman_DZ_S8: roman_DZ_S8', 'latex': '\\Delta z_\\mathrm{l,Roman}^1'}, 'roman_B1_1': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.24, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^1'}, 'roman_B1_2': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.36, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^2'}, 'roman_B1_3': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.47, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^3'}, 'roman_B1_4': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.6, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^4'}, 'roman_B1_5': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.76, 'scale': 0.1}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^5'}, 'roman_B1_6': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.47, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^6'}, 'roman_B1_7': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.6, 'scale': 0.15}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^7'}, 'roman_B1_8': {'prior': {'min': 0.4, 'max': 4}, 'ref': {'dist': 'norm', 'loc': 1.76, 'scale': 0.1}, 'proposal': 0.1, 'latex': 'b_\\mathrm{1-Roman}^8'}, 'roman_B2_1': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^1'}, 'roman_B2_2': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^2'}, 'roman_B2_3': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^3'}, 'roman_B2_4': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^4'}, 'roman_B2_5': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^5'}, 'roman_B2_6': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^6'}, 'roman_B2_7': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^7'}, 'roman_B2_8': {'value': 0.0, 'latex': 'b_\\mathrm{2-Roman}^8'}, 'roman_BMAG_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_BMAG_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_BMAG_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_BMAG_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_BMAG_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_BMAG_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_BMAG_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_BMAG_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_B3NL_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_B3NL_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_B3NL_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_B3NL_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_B3NL_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_B3NL_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_B3NL_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_B3NL_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_BK_1': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^1'}, 'roman_BK_2': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^2'}, 'roman_BK_3': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^3'}, 'roman_BK_4': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^4'}, 'roman_BK_5': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^5'}, 'roman_BK_6': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^6'}, 'roman_BK_7': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^7'}, 'roman_BK_8': {'value': 0.0, 'latex': 'b_\\mathrm{BMAG-Roman}^8'}, 'roman_PM1': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^1'}, 'roman_PM2': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^2'}, 'roman_PM3': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^3'}, 'roman_PM4': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^4'}, 'roman_PM5': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^5'}, 'roman_PM6': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^6'}, 'roman_PM7': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^7'}, 'roman_PM8': {'value': 0.0, 'latex': 'PM_\\mathrm{Roman}^8'}}
+# setting likelihood roman_real.combo_3x2pt type = []
+# setting likelihood roman_real.combo_3x2pt stop_at_error = False
+# setting likelihood roman_real.combo_3x2pt version = None
+# setting theory camb version = None
+# setting theory camb path = './external_modules/code/CAMB'
+# setting theory camb speed = 0.3
+# setting theory camb stop_at_error = True
+# setting theory camb ignore_obsolete = False
+# setting theory camb use_renames = True
+# setting theory camb external_primordial_pk = False
+# setting theory camb use_non_linear_ratio = False
+# setting theory camb renames = {'omegabh2': 'ombh2', 'omegach2': 'omch2', 'omegal': 'omega_de', 'omegak': 'omk', 'yhe': 'YHe', 'yheused': 'YHe', 'YpBBN': 'Y_p', 'omegan2': 'omnuh2'}
+# setting theory camb extra_args halofit_version = 'mead2020'
+# setting theory camb extra_args AccuracyBoost = 1.05
+# setting theory camb extra_args lens_potential_accuracy = 1.0
+# setting theory camb extra_args kmax = 10.0
+# setting theory camb extra_args k_per_logint = 10
+# setting theory camb extra_args nnu = 3.046
+# setting theory camb extra_args standard_neutrino_neff = 3.046
+# setting theory camb extra_args num_massive_neutrinos = 1
+# setting theory camb extra_args dark_energy_model = 'ppf'
+# setting theory camb extra_args accurate_massive_neutrino_transfers = False
+# setting theory camb extra_args neutrino_hierarchy = 'degenerate'
+# setting theory camb extra_args MassiveNuMethod = 'Nu_best'
+# setting theory camb extra_args meffsterile = 0.0
+# setting theory camb extra_args TCMB = 2.7255
+# setting theory camb extra_args bbn_predictor = 'PRIMAT_Yp_DH_ErrorMC_2021.dat'
+# setting theory camb extra_args Alens = 1.0
+# setting theory camb extra_args omk = 0.0
+# setting theory camb extra_args recombination_model = 'Recfast'
+# setting theory camb extra_args reionization_model = 'TanhReionization'
+# setting theory camb extra_args non_linear_model = 'Halofit'
+# setting theory camb extra_args initial_power_model = 'InitialPowerLaw'
+# setting theory camb extra_args lSampleBoost = 1.0
+# setting theory camb extra_args lAccuracyBoost = 1.0
+# setting theory camb extra_args DoLateRadTruncation = True
+# setting theory camb extra_args lens_margin = 150
+# setting theory camb extra_args k_eta_fac = 2.5
+# setting theory camb extra_args lens_k_eta_reference = 18000.0
 
 | cap | tol gs | tol gg | tol in use gg/gs | held: max / median / >= 0.2 | drawn: max / median / >= 0.2 | all: max | time [ms] | passes | note |
 |---|---|---|---|---|---|---|---|---|---|
-| 225 | 0 | 0 | 0/0 | no held points | 0.00547 / 0.00504 / 0 of 25 | 0.00547 | 271.0 +- 2.3 | yes |  |
-| 300 | 0 | 0 | 0/0 | no held points | 0.00212 / 0.00195 / 0 of 25 | 0.00212 | 340.3 +- 5.3 | yes |  |
-| 400 | 0 | 0 | 0/0 | no held points | 0.00093 / 0.000871 / 0 of 25 | 0.00093 | 427.6 +- 3.8 | yes |  |
-| 600 | 0 | 0 | 0/0 | no held points | 0.000305 / 0.000283 / 0 of 25 | 0.000305 | 624.0 +- 8.4 | yes |  |
-| 800 | 0 | 0 | 0/0 | no held points | 0 / 0 / 0 of 25 | 0 | 807.2 +- 7.1 | yes | reference |
-| 225 | 0 | 0.001 | 0.001/0 | no held points | 0.00671 / 0.00628 / 0 of 25 | 0.00671 | 265.1 +- 3.5 | yes |  |
-| 225 | 0 | 0.0005 | 0.0005/0 | no held points | 0.00592 / 0.00559 / 0 of 25 | 0.00592 | 258.5 +- 2.3 | yes |  |
-| 225 | 0 | 0.0001 | 0.0001/0 | no held points | 0.00551 / 0.0051 / 0 of 25 | 0.00551 | 265.3 +- 2.4 | yes |  |
-| 225 | 0.001 | 0 | 0/0.001 | no held points | 0.0152 / 0.0141 / 0 of 25 | 0.0152 | 269.9 +- 2.6 | yes |  |
-| 225 | 0.0005 | 0 | 0/0.0005 | no held points | 0.0149 / 0.0138 / 0 of 25 | 0.0149 | 271.2 +- 2.7 | yes |  |
-| 225 | 0.0001 | 0 | 0/0.0001 | no held points | 0.0111 / 0.00883 / 0 of 25 | 0.0111 | 270.8 +- 2.4 | yes |  |
-| 225 | 0.0005 | 0.0005 | 0.0005/0.0005 | no held points | 0.0157 / 0.0146 / 0 of 25 | 0.0157 | 255.9 +- 2.4 | yes |  |
-| 225 | 0.0002 | 0.0002 | 0.0002/0.0002 | no held points | 0.0128 / 0.0118 / 0 of 25 | 0.0128 | 260.1 +- 2.4 | yes |  |
-| 225 | 0.0001 | 0.0001 | 0.0001/0.0001 | no held points | 0.0109 / 0.00871 / 0 of 25 | 0.0109 | 265.4 +- 2.6 | yes |  |
-| 225 | 0.0002 | 0.001 | 0.001/0.0002 | no held points | 0.0154 / 0.014 / 0 of 25 | 0.0154 | 252.0 +- 2.4 | yes | selected for MCMC |
-| 225 | 0.0001 | 0.0005 | 0.0005/0.0001 | no held points | 0.0118 / 0.00942 / 0 of 25 | 0.0118 | 256.9 +- 2.6 | yes |  |
+| 225 | 0 | 0 | 0/0 | no held points | 0.00547 / 0.00504 / 0 of 25 | 0.00547 | 416.6 +- 4.6 | yes |  |
+| 300 | 0 | 0 | 0/0 | no held points | 0.00212 / 0.00195 / 0 of 25 | 0.00212 | 518.5 +- 5.0 | yes |  |
+| 400 | 0 | 0 | 0/0 | no held points | 0.00093 / 0.000871 / 0 of 25 | 0.00093 | 656.6 +- 6.3 | yes |  |
+| 600 | 0 | 0 | 0/0 | no held points | 0.000305 / 0.000283 / 0 of 25 | 0.000305 | 932.6 +- 9.2 | yes |  |
+| 800 | 0 | 0 | 0/0 | no held points | 0 / 0 / 0 of 25 | 0 | 1197.2 +- 11.0 | yes | reference |
+| 225 | 0 | 0.001 | 0.001/0 | no held points | 0.00671 / 0.00628 / 0 of 25 | 0.00671 | 392.2 +- 4.5 | yes |  |
+| 225 | 0 | 0.0005 | 0.0005/0 | no held points | 0.00592 / 0.00559 / 0 of 25 | 0.00592 | 397.6 +- 4.1 | yes |  |
+| 225 | 0 | 0.0001 | 0.0001/0 | no held points | 0.00551 / 0.0051 / 0 of 25 | 0.00551 | 409.3 +- 4.7 | yes |  |
+| 225 | 0.001 | 0 | 0/0.001 | no held points | 0.0152 / 0.0141 / 0 of 25 | 0.0152 | 409.0 +- 4.5 | yes |  |
+| 225 | 0.0005 | 0 | 0/0.0005 | no held points | 0.0149 / 0.0138 / 0 of 25 | 0.0149 | 409.1 +- 4.5 | yes |  |
+| 225 | 0.0001 | 0 | 0/0.0001 | no held points | 0.0111 / 0.00883 / 0 of 25 | 0.0111 | 410.8 +- 4.5 | yes |  |
+| 225 | 0.0005 | 0.0005 | 0.0005/0.0005 | no held points | 0.0157 / 0.0146 / 0 of 25 | 0.0157 | 392.4 +- 4.1 | yes |  |
+| 225 | 0.0002 | 0.0002 | 0.0002/0.0002 | no held points | 0.0128 / 0.0118 / 0 of 25 | 0.0128 | 399.4 +- 4.6 | yes |  |
+| 225 | 0.0001 | 0.0001 | 0.0001/0.0001 | no held points | 0.0109 / 0.00871 / 0 of 25 | 0.0109 | 407.1 +- 4.6 | yes |  |
+| 225 | 0.0002 | 0.001 | 0.001/0.0002 | no held points | 0.0154 / 0.014 / 0 of 25 | 0.0154 | 387.9 +- 4.4 | yes | selected for MCMC |
+| 225 | 0.0001 | 0.0005 | 0.0005/0.0001 | no held points | 0.0118 / 0.00942 / 0 of 25 | 0.0118 | 396.4 +- 4.4 | yes |  |
 
 # rule: walk the selection order of the eligible rows and select the first with delta chi2 < 0.2 at every one of the 25 points; when none passes, select the eligible row with the smallest median delta chi2 over the points (a tie goes to the earlier row of the order) and warn
 # selected MCMC setting: lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
-# reference store: projects/roman_real/tests/data_vector/references/nonlimber_settings_scan_example2_roman_real.combo_3x2pt_refe-11508c824cf2b5cd.npz recomputed key 11508c824cf2b5cd99368941af17b6c1f84df07c39f2d15202e5665409e27962 (setting c45fbdc5b7854639, points 0b0229c488e1a4a5, identity 00c645742aee6469; no stored entry with this key)
-# Lambda-CDM example, the shipped MCMC setting (likelihood/combo_3x2pt.yaml + EXAMPLE_EVALUATE2.yaml): lmax_nonlimber 225, nonlimber_tolerance_gs 0.0, nonlimber_tolerance_gg 0.0
-# Lambda-CDM example setting: maximum delta chi2 0.005465 over the 25 focused points against cap 800 with both exits off
-# reference stability: cap 600 against the reference cap 800 (both exits off): maximum delta chi2 0.000305 over the 25 points, median 0.0002828
-# reference stability: delta chi2 per point (h = held): 0.0002811 0.0002829 0.0002747 0.0002856 0.0002893 0.0002915 0.0002996 0.000282 0.0002607 0.0002632 0.0002828 0.0002794 0.000279 0.000305 0.0002734 0.000289 0.0002791 0.0002955 0.0002924 0.0002721 0.0002918 0.0002837 0.0002586 0.0002768 0.0002866
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_settings_scan_example2_roman_real.combo_3x2pt_refe-d1e8ef4d7542b5fd.npz recomputed key d1e8ef4d7542b5fd55c503ba2586d0aab844cbcbf2ba422b36ef5d909d92de7f (setting 947661592a05574e, points cb394fcaea774a4f, identity af51bb98bba0b816; no stored entry with this key)
+# Lambda-CDM example, the shipped MCMC setting (likelihood/combo_3x2pt.yaml + tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml): lmax_nonlimber 225, nonlimber_tolerance_gs 0.0002, nonlimber_tolerance_gg 0.001
+# Lambda-CDM example setting: maximum delta chi2 0.01542 over the 25 focused points against cap 800 with both exits off
+# reference stability: cap 600 against the reference cap 800 (both exits off): maximum delta chi2 0.000305 over the 25 points, median 0.0002829
+# reference stability: delta chi2 per point (h = held): 0.0002811 0.0002829 0.0002747 0.0002856 0.0002893 0.0002915 0.0002996 0.000282 0.0002607 0.0002632 0.0002829 0.0002794 0.000279 0.000305 0.0002734 0.000289 0.0002791 0.0002955 0.0002925 0.0002721 0.0002918 0.0002837 0.0002586 0.0002769 0.0002866

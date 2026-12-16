@@ -1,0 +1,1106 @@
+{
+ "description": "Joint refinement of the non-Limber cap and the integration level of the roman_real 3x2pt MCMC setting. Rows 1-50 are the broad N-models points (drawn and held); rows 51-53 are boundary points near Omega_m = 0.475, excluded from the 50-row statistics.",
+ "units": "All distances are delta chi2 = d^T C^-1 d with the masked inverse covariance. Full = gs + gg + cross: the two diagonal terms use the blocks of the full precision and cross = 2 d_gs^T P d_gg. The shear block does not change between settings.",
+ "producer": "tests/data_vector/nonlimber_joint_refinement.py",
+ "settings": {
+  "camb": {
+   "halofit_version": "mead2020",
+   "nnu": 3.046,
+   "standard_neutrino_neff": 3.046,
+   "AccuracyBoost": 1.05,
+   "k_per_logint": 10,
+   "kmax": 10.0,
+   "N_eff applied": 3.046
+  },
+  "candidate": {
+   "level": 0,
+   "cap": 225,
+   "gg_tol": 0.001,
+   "gs_tol": 0.0002,
+   "boost": 4.0
+  },
+  "reference": {
+   "level": 7,
+   "cap": 400,
+   "gg_tol": 0.0,
+   "gs_tol": 0.0,
+   "boost": 4.0
+  },
+  "evaluated": {
+   "b1_c225": {
+    "level": 0,
+    "cap": 225,
+    "gg_tol": 0.001,
+    "gs_tol": 0.0002,
+    "boost": 4.0
+   },
+   "b1_c400": {
+    "level": 0,
+    "cap": 400,
+    "gg_tol": 0.0,
+    "gs_tol": 0.0,
+    "boost": 4.0
+   },
+   "b1_c500": {
+    "level": 0,
+    "cap": 500,
+    "gg_tol": 0.0,
+    "gs_tol": 0.0,
+    "boost": 4.0
+   },
+   "b1_c600": {
+    "level": 0,
+    "cap": 600,
+    "gg_tol": 0.0,
+    "gs_tol": 0.0,
+    "boost": 4.0
+   },
+   "b2_c400": {
+    "level": 0,
+    "cap": 400,
+    "gg_tol": 0.0,
+    "gs_tol": 0.0,
+    "boost": 8.0
+   },
+   "b2_c600": {
+    "level": 0,
+    "cap": 600,
+    "gg_tol": 0.0,
+    "gs_tol": 0.0,
+    "boost": 8.0
+   },
+   "l7_b1_c225": {
+    "level": 7,
+    "cap": 225,
+    "gg_tol": 0.001,
+    "gs_tol": 0.0002,
+    "boost": 4.0
+   },
+   "l7_b1_c400": {
+    "level": 7,
+    "cap": 400,
+    "gg_tol": 0.0,
+    "gs_tol": 0.0,
+    "boost": 4.0
+   }
+  },
+  "likelihood_read_back": {
+   "integration_accuracy": 0,
+   "accuracyboost": 1.0,
+   "lmax_nonlimber": 225,
+   "nonlimber_tolerance_gg": 0.001,
+   "nonlimber_tolerance_gs": 0.0002,
+   "nonlimber_accuracyboost": 4.0,
+   "nonlimber_lowrank_gg": 0,
+   "adopt_limber_gg": 0,
+   "adopt_limber_gs": 0
+  },
+  "openmp_threads_per_mpi_rank": 5,
+  "mpi_ranks": 18,
+  "keys": "b1_cL / b2_cL: nonlimber_accuracyboost 4 / 8 and cap L at the MCMC level (225 with the MCMC early exits, higher caps with both exits off); l7_: integration level 7."
+ },
+ "sources": {
+  "point_table": {
+   "path": "tests/nmodels_points_example2.npz",
+   "sha256": "9e1a87143d2702e2ecdcfc6c79ca270313dda466abb00b4b0524f9728d50e8ba"
+  },
+  "boundary_points": "boundary_points of the producer",
+  "configuration": "tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml",
+  "precision_float64_c_order_sha256": "8e7b550fccc156050677c5dc97dfd102b6b912fdf02a63e744583d2b64f266e3",
+  "precision_shape": [
+   2115,
+   2115
+  ],
+  "reference_store": [
+   "reference store: projects/roman_real/tests/data_vector/references/nonlimber_joint_refinement_example2_roman_real.combo_3x2pt_l-387b528b3a744489.npz recomputed key 387b528b3a7444893429e2481f4df5dbd463b2ae5ded36880ce7f7ff6b0a447d (setting 58e180f49cfae934, points 4132ddc47dd0cd16, identity af51bb98bba0b816; no stored entry with this key)",
+   "reference store: projects/roman_real/tests/data_vector/references/nonlimber_joint_refinement_example2_roman_real.combo_3x2pt_l-962059b929ad0798.npz recomputed key 962059b929ad079818562991a4408b2b7599938025a9195a4e9bcd155170b501 (setting 2361040822e1373d, points 4132ddc47dd0cd16, identity af51bb98bba0b816; no stored entry with this key)"
+  ]
+ },
+ "score_vectors": {
+  "path": "nonlimber_cap_reference.npz",
+  "sha256": "1bd9d2fc564acfc9a7207875352d16d6d26eec633ccb6e60b1d57cfc5318f169",
+  "stored_coordinates": 1950,
+  "usage": "Use row<N>_<setting> vectors and precision. For two keys a, b, d = vectors[a] - vectors[b]; delta chi2 = d @ precision @ d. full_vector_indices maps the stored coordinates to the masked vector; every omitted coordinate is identical in every setting at each detail row."
+ },
+ "points": [
+  {
+   "one_based_row": 47,
+   "kind": "sample",
+   "group": "drawn",
+   "point": {
+    "As_1e9": 2.1167771375964684,
+    "H0": 66.3285937188713,
+    "ns": 0.9214568519393309,
+    "omegab": 0.05571532602126366,
+    "omegam": 0.28923927038468733,
+    "roman_A1_1": 4.952068953773553,
+    "roman_A1_2": 4.295734960554347,
+    "roman_B1_1": 2.4315979097952614,
+    "roman_B1_2": 0.7808697463287871,
+    "roman_B1_3": 2.6810435391590635,
+    "roman_B1_4": 2.8412765759128433,
+    "roman_B1_5": 0.9646560908455328,
+    "roman_B1_6": 2.2929070610279685,
+    "roman_B1_7": 2.811493872700067,
+    "roman_B1_8": 1.9729528489153232,
+    "roman_DZ_S1": -0.0037314194700293953,
+    "roman_DZ_S2": -0.0006704818950404155,
+    "roman_DZ_S3": -0.003440378821551145,
+    "roman_DZ_S4": 0.00045871411735600565,
+    "roman_DZ_S5": 0.0026458177401475096,
+    "roman_DZ_S6": 0.002911370456722864,
+    "roman_DZ_S7": -0.0011803143060224127,
+    "roman_DZ_S8": 0.0015990253501479241,
+    "roman_M1": -0.010450248415500019,
+    "roman_M2": 0.0032674894763006124,
+    "roman_M3": 0.005687278368903139,
+    "roman_M4": 0.004730998023753357,
+    "roman_M5": 0.011720649817327306,
+    "roman_M6": 0.006526792699568391,
+    "roman_M7": -0.005137500825215059,
+    "roman_M8": 0.0054333686197963185
+   },
+   "scores": {
+    "b1_c225__b1_c400": {
+     "full": 2.7183846172695496,
+     "gs": 2.7118897315897894,
+     "gg": 0.03187534595720151,
+     "cross": -0.02538046027744172
+    },
+    "b1_c225__b1_c500": {
+     "full": 3.025591997678728,
+     "gs": 3.0198340600811884,
+     "gg": 0.03265316566266205,
+     "cross": -0.026895228065122453
+    },
+    "b1_c225__b1_c600": {
+     "full": 3.1546169840841416,
+     "gs": 3.150069309343165,
+     "gg": 0.03345878526541316,
+     "cross": -0.028911110524437292
+    },
+    "b1_c400__b1_c500": {
+     "full": 0.11934604234144859,
+     "gs": 0.11918809254244576,
+     "gg": 0.0005947212260222038,
+     "cross": -0.00043677142701938797
+    },
+    "b1_c500__b1_c600": {
+     "full": 0.07292169089430421,
+     "gs": 0.07415247806506643,
+     "gg": 0.0007686317383201631,
+     "cross": -0.0019994189090823816
+    },
+    "b1_c400__b1_c600": {
+     "full": 0.30691696344858016,
+     "gs": 0.30888930315395047,
+     "gg": 0.001955978162337463,
+     "cross": -0.003928317867707782
+    },
+    "b1_c225__b2_c600": {
+     "full": 3.1611994991254067,
+     "gs": 3.156534150269975,
+     "gg": 0.03345037392850088,
+     "cross": -0.02878502507306895
+    },
+    "b1_c400__b2_c400": {
+     "full": 4.641429981951408e-05,
+     "gs": 4.644265307728381e-05,
+     "gg": 1.5196190078344555e-07,
+     "cross": -1.8031515855317168e-07
+    },
+    "b1_c600__b2_c600": {
+     "full": 0.0001204675098220375,
+     "gs": 0.00011918759322154874,
+     "gg": 3.010842649905982e-07,
+     "cross": 9.788323354981663e-07
+    },
+    "b2_c400__b2_c600": {
+     "full": 0.3117455925141442,
+     "gs": 0.31368933356074674,
+     "gg": 0.0019540185811182686,
+     "cross": -0.003897759627720827
+    }
+   }
+  },
+  {
+   "one_based_row": 51,
+   "kind": "boundary",
+   "group": "targeted",
+   "point": {
+    "As_1e9": 1.6859831101384106,
+    "H0": 55.40654940867391,
+    "ns": 0.9024334862017264,
+    "omegab": 0.041262277143287306,
+    "omegam": 0.473,
+    "roman_A1_1": -3.957504213755414,
+    "roman_A1_2": -4.181027216442457,
+    "roman_B1_1": 0.6421626271068698,
+    "roman_B1_2": 3.927992833104735,
+    "roman_B1_3": 3.470559526311948,
+    "roman_B1_4": 1.5456528843502189,
+    "roman_B1_5": 1.725441078613779,
+    "roman_B1_6": 3.2892828199213073,
+    "roman_B1_7": 1.6496872488060106,
+    "roman_B1_8": 2.0352726543127035,
+    "roman_DZ_S1": -0.0044093619680078185,
+    "roman_DZ_S2": 0.001729147332517092,
+    "roman_DZ_S3": -0.0005796352650574467,
+    "roman_DZ_S4": 0.0012052463652616227,
+    "roman_DZ_S5": 0.0011154976816149067,
+    "roman_DZ_S6": -0.0003737680906981312,
+    "roman_DZ_S7": -0.0001622270962560907,
+    "roman_DZ_S8": -0.00337868324851121,
+    "roman_M1": 0.0016897730365712635,
+    "roman_M2": -0.003398687463415661,
+    "roman_M3": -0.0008590412468483095,
+    "roman_M4": -0.0016920588898087822,
+    "roman_M5": 0.00019907025101521635,
+    "roman_M6": -0.0013320833062075914,
+    "roman_M7": 4.8519755193149444e-05,
+    "roman_M8": 0.001806326273909942
+   },
+   "scores": {
+    "b1_c225__b1_c400": {
+     "full": 0.09461210851559694,
+     "gs": 0.05415148033943727,
+     "gg": 0.04580181095643281,
+     "cross": -0.005341182780273027
+    },
+    "b1_c225__b1_c500": {
+     "full": 0.10385109484895734,
+     "gs": 0.05877016490036647,
+     "gg": 0.05211848130898657,
+     "cross": -0.0070375513603956495
+    },
+    "b1_c225__b1_c600": {
+     "full": 0.10924445583410046,
+     "gs": 0.06075007941795471,
+     "gg": 0.057089224736735555,
+     "cross": -0.00859484832058976
+    },
+    "b1_c400__b1_c500": {
+     "full": 0.004520357130251217,
+     "gs": 0.00188271670583512,
+     "gg": 0.0033910007780390567,
+     "cross": -0.0007533603536229572
+    },
+    "b1_c500__b1_c600": {
+     "full": 0.0027413383581206875,
+     "gs": 0.0008763833535757544,
+     "gg": 0.002453568252405405,
+     "cross": -0.0005886132478604724
+    },
+    "b1_c400__b1_c600": {
+     "full": 0.01159366142607105,
+     "gs": 0.004357312703029054,
+     "gg": 0.009500907320460081,
+     "cross": -0.0022645585974180853
+    },
+    "b1_c225__b2_c600": {
+     "full": 0.10913292623688321,
+     "gs": 0.060742497830235526,
+     "gg": 0.056965103857323986,
+     "cross": -0.008574675450676396
+    },
+    "b1_c400__b2_c400": {
+     "full": 5.9656747988609105e-06,
+     "gs": 1.421166307040515e-07,
+     "gg": 6.041125914092628e-06,
+     "cross": -2.1756774593576919e-07
+    },
+    "b1_c600__b2_c600": {
+     "full": 1.4620081090007727e-05,
+     "gs": 1.804709126895105e-07,
+     "gg": 1.4818456255172136e-05,
+     "cross": -3.788460778539202e-07
+    },
+    "b2_c400__b2_c600": {
+     "full": 0.01155245099862559,
+     "gs": 0.0043517155618224635,
+     "gg": 0.009459654847234102,
+     "cross": -0.002258919410430975
+    }
+   }
+  },
+  {
+   "one_based_row": 52,
+   "kind": "boundary",
+   "group": "targeted",
+   "point": {
+    "As_1e9": 1.71014770267186,
+    "H0": 59.871249672218546,
+    "ns": 0.930451165605838,
+    "omegab": 0.03117022429290256,
+    "omegam": 0.474,
+    "roman_A1_1": -2.33947302570603,
+    "roman_A1_2": -4.433581625255297,
+    "roman_B1_1": 2.8154004996753015,
+    "roman_B1_2": 3.783383439181352,
+    "roman_B1_3": 0.4628130463507611,
+    "roman_B1_4": 3.028842897483574,
+    "roman_B1_5": 1.2446193704587114,
+    "roman_B1_6": 3.9801204815720705,
+    "roman_B1_7": 3.999305326596197,
+    "roman_B1_8": 1.9478620367606947,
+    "roman_DZ_S1": -0.0024397211527209172,
+    "roman_DZ_S2": -0.003537448735772811,
+    "roman_DZ_S3": -0.0009797875918705458,
+    "roman_DZ_S4": -0.0003073832927373638,
+    "roman_DZ_S5": -0.0020436658275175233,
+    "roman_DZ_S6": -7.433423229526689e-06,
+    "roman_DZ_S7": -0.0014775023742597216,
+    "roman_DZ_S8": 0.00037909009729615085,
+    "roman_M1": 0.0005383010895762285,
+    "roman_M2": -0.006152776254435797,
+    "roman_M3": 0.0076846579954915695,
+    "roman_M4": 0.002701329957943296,
+    "roman_M5": -0.00646925461687438,
+    "roman_M6": 0.00018665517971507242,
+    "roman_M7": 0.0009302834413953214,
+    "roman_M8": -0.004976763264668969
+   },
+   "scores": {
+    "b1_c225__b1_c400": {
+     "full": 0.08097038936487254,
+     "gs": 0.03875313667494173,
+     "gg": 0.0550765394158242,
+     "cross": -0.012859286725893444
+    },
+    "b1_c225__b1_c500": {
+     "full": 0.09080684699684198,
+     "gs": 0.04147853075274122,
+     "gg": 0.06593857965298518,
+     "cross": -0.016610263408884444
+    },
+    "b1_c225__b1_c600": {
+     "full": 0.09930798137063693,
+     "gs": 0.04300535620742947,
+     "gg": 0.0762029492311241,
+     "cross": -0.01990032406791656
+    },
+    "b1_c400__b1_c500": {
+     "full": 0.005470830523177382,
+     "gs": 0.001398397553496217,
+     "gg": 0.006063989026535027,
+     "cross": -0.0019915560568538613
+    },
+    "b1_c500__b1_c600": {
+     "full": 0.004242600837575758,
+     "gs": 0.0009010411006501051,
+     "gg": 0.004911429560181724,
+     "cross": -0.0015698698232560712
+    },
+    "b1_c400__b1_c600": {
+     "full": 0.015737279413582776,
+     "gs": 0.0037149439635235613,
+     "gg": 0.017879094608413405,
+     "cross": -0.005856759158354187
+    },
+    "b1_c225__b2_c600": {
+     "full": 0.09920238628052876,
+     "gs": 0.04302850825874847,
+     "gg": 0.07601112725173255,
+     "cross": -0.019837249229952243
+    },
+    "b1_c400__b2_c400": {
+     "full": 7.297696038938565e-06,
+     "gs": 8.619428907702e-08,
+     "gg": 7.430882899697556e-06,
+     "cross": -2.193811498360114e-07
+    },
+    "b1_c600__b2_c600": {
+     "full": 1.981719728578884e-05,
+     "gs": 1.239806235848684e-07,
+     "gg": 2.011783194676381e-05,
+     "cross": -4.246152845598336e-07
+    },
+    "b2_c400__b2_c600": {
+     "full": 0.015671447011725823,
+     "gs": 0.0037131854020602158,
+     "gg": 0.017802904479872844,
+     "cross": -0.005844642870207241
+    }
+   }
+  },
+  {
+   "one_based_row": 53,
+   "kind": "boundary",
+   "group": "targeted",
+   "point": {
+    "As_1e9": 1.6355149139263405,
+    "H0": 65.50304831649147,
+    "ns": 1.0399,
+    "omegab": 0.04215042868989964,
+    "omegam": 0.47499999999999987,
+    "roman_A1_1": 0.7692297343029217,
+    "roman_A1_2": 1.8358926724106874,
+    "roman_B1_1": 0.9454542395266552,
+    "roman_B1_2": 2.180574354246558,
+    "roman_B1_3": 0.5617708621794805,
+    "roman_B1_4": 2.8538769496866383,
+    "roman_B1_5": 2.1656023168594474,
+    "roman_B1_6": 3.7655550089609835,
+    "roman_B1_7": 3.5497669774487215,
+    "roman_B1_8": 1.028882576720834,
+    "roman_DZ_S1": 0.0017130941637289602,
+    "roman_DZ_S2": -0.0011688666272760694,
+    "roman_DZ_S3": -0.0005125819154500745,
+    "roman_DZ_S4": -0.0038986388308210195,
+    "roman_DZ_S5": 0.00048689806841598337,
+    "roman_DZ_S6": -0.0021296644614750546,
+    "roman_DZ_S7": 0.0010957248525195712,
+    "roman_DZ_S8": -0.001820808460862468,
+    "roman_M1": -0.0012580103106388458,
+    "roman_M2": 0.0007650757348041157,
+    "roman_M3": -0.00040831767508879086,
+    "roman_M4": -0.000759075378422276,
+    "roman_M5": -0.005335409275958472,
+    "roman_M6": -3.708632229014385e-06,
+    "roman_M7": 0.004736158638523036,
+    "roman_M8": 0.008522774068870226
+   },
+   "scores": {
+    "b1_c225__b1_c400": {
+     "full": 0.13031105420482259,
+     "gs": 0.1152539570927253,
+     "gg": 0.01210467085826209,
+     "cross": 0.002952426253835181
+    },
+    "b1_c225__b1_c500": {
+     "full": 0.149588750000443,
+     "gs": 0.13427030132031822,
+     "gg": 0.014575452667935581,
+     "cross": 0.0007429960121892048
+    },
+    "b1_c225__b1_c600": {
+     "full": 0.15988418667893012,
+     "gs": 0.14341763069749702,
+     "gg": 0.017630554513787505,
+     "cross": -0.0011639985323544369
+    },
+    "b1_c400__b1_c500": {
+     "full": 0.008947081770071707,
+     "gs": 0.008139930285999152,
+     "gg": 0.0020747752111369305,
+     "cross": -0.001267623727064373
+    },
+    "b1_c500__b1_c600": {
+     "full": 0.00476470034961604,
+     "gs": 0.004245818641928381,
+     "gg": 0.001477601110204918,
+     "cross": -0.000958719402517259
+    },
+    "b1_c400__b1_c600": {
+     "full": 0.021824602007384054,
+     "gs": 0.01983535950670699,
+     "gg": 0.005606561603941604,
+     "cross": -0.003617319103264538
+    },
+    "b1_c225__b2_c600": {
+     "full": 0.1600328120100768,
+     "gs": 0.14359928960314589,
+     "gg": 0.017606696455417258,
+     "cross": -0.0011731740484863412
+    },
+    "b1_c400__b2_c400": {
+     "full": 4.8554518544001676e-06,
+     "gs": 3.6786194050906264e-06,
+     "gg": 5.31183126701869e-07,
+     "cross": 6.456493226076702e-07
+    },
+    "b1_c600__b2_c600": {
+     "full": 1.0942268376240371e-05,
+     "gs": 7.884408433808107e-06,
+     "gg": 1.631726720593631e-06,
+     "cross": 1.426133221838634e-06
+    },
+    "b2_c400__b2_c600": {
+     "full": 0.021875941584749245,
+     "gs": 0.019898749403288618,
+     "gg": 0.005599193839914673,
+     "cross": -0.003622001658454045
+    }
+   }
+  }
+ ],
+ "joint_quadrature_and_cap": {
+  "method": "initialization at the first point: the likelihood's own vector and the setter path at the MCMC setting are identical bit for bit A/B/A at the first point: candidate, reference, candidate; the two candidate vectors are identical bit for bit",
+  "sample": {
+   "joint": {
+    "max": 29.769743102277808,
+    "row": 47,
+    "median": 0.05195998662643229
+   },
+   "cap_only_at_level7": {
+    "max": 2.6709553361227916,
+    "row": 47,
+    "median": 0.05138070801299385
+   },
+   "level_only_at_mcmc_cap": {
+    "max": 25.631815960446424,
+    "row": 47,
+    "median": 0.00042460855434757873
+   },
+   "level_only_at_reference_cap": {
+    "max": 25.671166867412055,
+    "row": 47,
+    "median": 0.000319729621792328
+   }
+  },
+  "boundary": {
+   "joint": {
+    "max": 0.130716386304243,
+    "row": 53,
+    "median": 0.0953479405704197
+   },
+   "cap_only_at_level7": {
+    "max": 0.1312625240032704,
+    "row": 53,
+    "median": 0.09451427220809563
+   },
+   "level_only_at_mcmc_cap": {
+    "max": 0.0023353725480944874,
+    "row": 52,
+    "median": 0.0004373493195116334
+   },
+   "level_only_at_reference_cap": {
+    "max": 0.002323430766305118,
+    "row": 52,
+    "median": 0.0004222285003791686
+   }
+  },
+  "scores": [
+   {
+    "row": 1,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.0916962341895298,
+     "cap_only_at_level7": 0.091363653330871,
+     "level_only_at_mcmc_cap": 0.0007218688182803566,
+     "level_only_at_reference_cap": 0.0007047966912157022
+    }
+   },
+   {
+    "row": 2,
+    "group": "held",
+    "scores": {
+     "joint": 0.32786344924895233,
+     "cap_only_at_level7": 0.12854607513287525,
+     "level_only_at_mcmc_cap": 0.20685908227794952,
+     "level_only_at_reference_cap": 0.20553787053699948
+    }
+   },
+   {
+    "row": 3,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.08894474392060663,
+     "cap_only_at_level7": 0.08925600262884119,
+     "level_only_at_mcmc_cap": 0.00019872824095904963,
+     "level_only_at_reference_cap": 0.0001849063754466192
+    }
+   },
+   {
+    "row": 4,
+    "group": "held",
+    "scores": {
+     "joint": 0.02685976230582974,
+     "cap_only_at_level7": 0.026777756510671238,
+     "level_only_at_mcmc_cap": 5.399039718340585e-05,
+     "level_only_at_reference_cap": 4.483744859796433e-05
+    }
+   },
+   {
+    "row": 5,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.024395765746888457,
+     "cap_only_at_level7": 0.023167702738138483,
+     "level_only_at_mcmc_cap": 0.0013860944692920313,
+     "level_only_at_reference_cap": 0.001371605408555041
+    }
+   },
+   {
+    "row": 6,
+    "group": "held",
+    "scores": {
+     "joint": 0.00879119644643731,
+     "cap_only_at_level7": 0.008852320702373488,
+     "level_only_at_mcmc_cap": 2.9678715495154416e-05,
+     "level_only_at_reference_cap": 2.341048274309396e-05
+    }
+   },
+   {
+    "row": 7,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.3782781530061302,
+     "cap_only_at_level7": 0.3757203447741746,
+     "level_only_at_mcmc_cap": 0.001781689104403888,
+     "level_only_at_reference_cap": 0.001764507884423412
+    }
+   },
+   {
+    "row": 8,
+    "group": "held",
+    "scores": {
+     "joint": 0.016049729980662595,
+     "cap_only_at_level7": 0.015936851969317156,
+     "level_only_at_mcmc_cap": 8.842461928230101e-05,
+     "level_only_at_reference_cap": 8.25867856219926e-05
+    }
+   },
+   {
+    "row": 9,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.23778364054930778,
+     "cap_only_at_level7": 0.2356094545930092,
+     "level_only_at_mcmc_cap": 0.001867367477001919,
+     "level_only_at_reference_cap": 0.000953657371796388
+    }
+   },
+   {
+    "row": 10,
+    "group": "held",
+    "scores": {
+     "joint": 0.011195837845047076,
+     "cap_only_at_level7": 0.010467178690999411,
+     "level_only_at_mcmc_cap": 0.0007107186442600937,
+     "level_only_at_reference_cap": 0.0006914167546962863
+    }
+   },
+   {
+    "row": 11,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.07440313130476932,
+     "cap_only_at_level7": 0.07235630198040235,
+     "level_only_at_mcmc_cap": 0.0016992023966176275,
+     "level_only_at_reference_cap": 0.0016893313351811735
+    }
+   },
+   {
+    "row": 12,
+    "group": "held",
+    "scores": {
+     "joint": 1.935966206526532,
+     "cap_only_at_level7": 1.3748141549870294,
+     "level_only_at_mcmc_cap": 0.4132521787535113,
+     "level_only_at_reference_cap": 0.4162182115788627
+    }
+   },
+   {
+    "row": 13,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.04836026965588542,
+     "cap_only_at_level7": 0.048823746544746346,
+     "level_only_at_mcmc_cap": 0.00021198672038498558,
+     "level_only_at_reference_cap": 0.00020872501857967368
+    }
+   },
+   {
+    "row": 14,
+    "group": "held",
+    "scores": {
+     "joint": 0.8050837841891988,
+     "cap_only_at_level7": 0.6855494463291205,
+     "level_only_at_mcmc_cap": 0.1395244991821305,
+     "level_only_at_reference_cap": 0.13776941254309727
+    }
+   },
+   {
+    "row": 15,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.03332738248849625,
+     "cap_only_at_level7": 0.03328880273837639,
+     "level_only_at_mcmc_cap": 0.00020827240292842,
+     "level_only_at_reference_cap": 0.000191884958998346
+    }
+   },
+   {
+    "row": 16,
+    "group": "held",
+    "scores": {
+     "joint": 0.8040700346788273,
+     "cap_only_at_level7": 0.7554646211062472,
+     "level_only_at_mcmc_cap": 0.01391673353587628,
+     "level_only_at_reference_cap": 0.012080750683476593
+    }
+   },
+   {
+    "row": 17,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.013553894728367311,
+     "cap_only_at_level7": 0.013536711256437375,
+     "level_only_at_mcmc_cap": 7.794508676261184e-05,
+     "level_only_at_reference_cap": 7.722452197680381e-05
+    }
+   },
+   {
+    "row": 18,
+    "group": "held",
+    "scores": {
+     "joint": 0.500528388445951,
+     "cap_only_at_level7": 0.4595014680195856,
+     "level_only_at_mcmc_cap": 0.01919672614943167,
+     "level_only_at_reference_cap": 0.01932866982284191
+    }
+   },
+   {
+    "row": 19,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.01989903903305961,
+     "cap_only_at_level7": 0.019455099630809405,
+     "level_only_at_mcmc_cap": 0.0002153490540100887,
+     "level_only_at_reference_cap": 0.0002143398369619145
+    }
+   },
+   {
+    "row": 20,
+    "group": "held",
+    "scores": {
+     "joint": 0.773488594917295,
+     "cap_only_at_level7": 0.65507273551515,
+     "level_only_at_mcmc_cap": 0.07021925651513654,
+     "level_only_at_reference_cap": 0.07079949802228394
+    }
+   },
+   {
+    "row": 21,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.085106187368634,
+     "cap_only_at_level7": 0.08469997281493431,
+     "level_only_at_mcmc_cap": 0.0004051816397868431,
+     "level_only_at_reference_cap": 0.00030299720388946174
+    }
+   },
+   {
+    "row": 22,
+    "group": "held",
+    "scores": {
+     "joint": 0.01585402296753542,
+     "cap_only_at_level7": 0.015801238574234166,
+     "level_only_at_mcmc_cap": 0.0001230351531253999,
+     "level_only_at_reference_cap": 0.0001157431676392482
+    }
+   },
+   {
+    "row": 23,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.34292251800940543,
+     "cap_only_at_level7": 0.32997049170055454,
+     "level_only_at_mcmc_cap": 0.012058996956335747,
+     "level_only_at_reference_cap": 0.012102737742385109
+    }
+   },
+   {
+    "row": 24,
+    "group": "held",
+    "scores": {
+     "joint": 0.007977628035343987,
+     "cap_only_at_level7": 0.007949555889101597,
+     "level_only_at_mcmc_cap": 0.00014404245394002605,
+     "level_only_at_reference_cap": 0.00012447446372977841
+    }
+   },
+   {
+    "row": 25,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.06155515636524513,
+     "cap_only_at_level7": 0.06169278283017516,
+     "level_only_at_mcmc_cap": 0.00034739431549163304,
+     "level_only_at_reference_cap": 0.0003364620396951943
+    }
+   },
+   {
+    "row": 26,
+    "group": "held",
+    "scores": {
+     "joint": 0.009145839126755931,
+     "cap_only_at_level7": 0.008936292276209571,
+     "level_only_at_mcmc_cap": 0.00032048929955585264,
+     "level_only_at_reference_cap": 0.00014383570367304538
+    }
+   },
+   {
+    "row": 27,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.13524522527934715,
+     "cap_only_at_level7": 0.13354400539635114,
+     "level_only_at_mcmc_cap": 0.0003547489292216491,
+     "level_only_at_reference_cap": 0.0002959907262610366
+    }
+   },
+   {
+    "row": 28,
+    "group": "held",
+    "scores": {
+     "joint": 0.08798037144408159,
+     "cap_only_at_level7": 0.08758992929711054,
+     "level_only_at_mcmc_cap": 0.00046295273849479595,
+     "level_only_at_reference_cap": 0.0004434928785191265
+    }
+   },
+   {
+    "row": 29,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.015903876459361987,
+     "cap_only_at_level7": 0.015914497814560044,
+     "level_only_at_mcmc_cap": 0.00012465316706638488,
+     "level_only_at_reference_cap": 0.0001187394662970108
+    }
+   },
+   {
+    "row": 30,
+    "group": "held",
+    "scores": {
+     "joint": 0.012341655530116263,
+     "cap_only_at_level7": 0.011756415190346795,
+     "level_only_at_mcmc_cap": 0.0011045455777523754,
+     "level_only_at_reference_cap": 4.981695971778406e-05
+    }
+   },
+   {
+    "row": 31,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.05435923639093667,
+     "cap_only_at_level7": 0.053298640875922475,
+     "level_only_at_mcmc_cap": 0.0009206179128265348,
+     "level_only_at_reference_cap": 0.0009104361218784342
+    }
+   },
+   {
+    "row": 32,
+    "group": "held",
+    "scores": {
+     "joint": 0.09869640122337017,
+     "cap_only_at_level7": 0.09812358995879378,
+     "level_only_at_mcmc_cap": 0.0002874496211263405,
+     "level_only_at_reference_cap": 0.00026592711942554113
+    }
+   },
+   {
+    "row": 33,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.043583916353091265,
+     "cap_only_at_level7": 0.04385772188844656,
+     "level_only_at_mcmc_cap": 0.00012993001295215142,
+     "level_only_at_reference_cap": 0.00012739428547476906
+    }
+   },
+   {
+    "row": 34,
+    "group": "held",
+    "scores": {
+     "joint": 0.08164678905688906,
+     "cap_only_at_level7": 0.08099342884082697,
+     "level_only_at_mcmc_cap": 0.00027505876491868076,
+     "level_only_at_reference_cap": 0.0002393068579560086
+    }
+   },
+   {
+    "row": 35,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.03583946521716445,
+     "cap_only_at_level7": 0.03631764507758494,
+     "level_only_at_mcmc_cap": 0.0003020933227434731,
+     "level_only_at_reference_cap": 0.00027450139683559197
+    }
+   },
+   {
+    "row": 36,
+    "group": "held",
+    "scores": {
+     "joint": 0.038690857072240036,
+     "cap_only_at_level7": 0.03741996807083443,
+     "level_only_at_mcmc_cap": 0.0010096090869513843,
+     "level_only_at_reference_cap": 0.0009720601272456494
+    }
+   },
+   {
+    "row": 37,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.0538913951834797,
+     "cap_only_at_level7": 0.05290693771495558,
+     "level_only_at_mcmc_cap": 0.000953651657179214,
+     "level_only_at_reference_cap": 0.0008999478418829507
+    }
+   },
+   {
+    "row": 38,
+    "group": "held",
+    "scores": {
+     "joint": 0.018229164540932735,
+     "cap_only_at_level7": 0.018329031337797765,
+     "level_only_at_mcmc_cap": 0.0002584628707902138,
+     "level_only_at_reference_cap": 0.00014643486087331298
+    }
+   },
+   {
+    "row": 39,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.18957233170790472,
+     "cap_only_at_level7": 0.18648135879833794,
+     "level_only_at_mcmc_cap": 0.0019544009063470575,
+     "level_only_at_reference_cap": 0.0011660120225421395
+    }
+   },
+   {
+    "row": 40,
+    "group": "held",
+    "scores": {
+     "joint": 0.037011209964156404,
+     "cap_only_at_level7": 0.03423310476552704,
+     "level_only_at_mcmc_cap": 0.0022296582108640253,
+     "level_only_at_reference_cap": 0.002176734908034374
+    }
+   },
+   {
+    "row": 41,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.08346132051969109,
+     "cap_only_at_level7": 0.0830825113789084,
+     "level_only_at_mcmc_cap": 0.00041198479794529204,
+     "level_only_at_reference_cap": 0.00038814140669774573
+    }
+   },
+   {
+    "row": 42,
+    "group": "held",
+    "scores": {
+     "joint": 0.016107777917136877,
+     "cap_only_at_level7": 0.013608459750005283,
+     "level_only_at_mcmc_cap": 0.0018243853466208436,
+     "level_only_at_reference_cap": 0.0010300908314765564
+    }
+   },
+   {
+    "row": 43,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.10678381451742487,
+     "cap_only_at_level7": 0.1036828951211021,
+     "level_only_at_mcmc_cap": 0.001261776267439014,
+     "level_only_at_reference_cap": 0.0011631492807761736
+    }
+   },
+   {
+    "row": 44,
+    "group": "held",
+    "scores": {
+     "joint": 0.014895742583907369,
+     "cap_only_at_level7": 0.014429698625234386,
+     "level_only_at_mcmc_cap": 0.0002592943194967699,
+     "level_only_at_reference_cap": 0.00024277242659847365
+    }
+   },
+   {
+    "row": 45,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.13446540464547918,
+     "cap_only_at_level7": 0.13415727549014386,
+     "level_only_at_mcmc_cap": 0.0002849486828369852,
+     "level_only_at_reference_cap": 6.657873329918484e-05
+    }
+   },
+   {
+    "row": 46,
+    "group": "held",
+    "scores": {
+     "joint": 0.015140647206308972,
+     "cap_only_at_level7": 0.015199548468228293,
+     "level_only_at_mcmc_cap": 0.00031771104178007894,
+     "level_only_at_reference_cap": 5.045966135790966e-05
+    }
+   },
+   {
+    "row": 47,
+    "group": "drawn",
+    "scores": {
+     "joint": 29.769743102277808,
+     "cap_only_at_level7": 2.6709553361227916,
+     "level_only_at_mcmc_cap": 25.631815960446424,
+     "level_only_at_reference_cap": 25.671166867412055
+    }
+   },
+   {
+    "row": 48,
+    "group": "held",
+    "scores": {
+     "joint": 0.010647988383437335,
+     "cap_only_at_level7": 0.010234718559966303,
+     "level_only_at_mcmc_cap": 0.00040355416910521635,
+     "level_only_at_reference_cap": 0.00023012344149658567
+    }
+   },
+   {
+    "row": 49,
+    "group": "drawn",
+    "scores": {
+     "joint": 0.0164760982366832,
+     "cap_only_at_level7": 0.016352028928158957,
+     "level_only_at_mcmc_cap": 0.00043723231074986536,
+     "level_only_at_reference_cap": 0.00029570236833974245
+    }
+   },
+   {
+    "row": 50,
+    "group": "held",
+    "scores": {
+     "joint": 0.05002857806938488,
+     "cap_only_at_level7": 0.04985447831103213,
+     "level_only_at_mcmc_cap": 0.0005225012979144778,
+     "level_only_at_reference_cap": 0.0003395727132938882
+    }
+   },
+   {
+    "row": 51,
+    "group": "targeted",
+    "scores": {
+     "joint": 0.0953479405704197,
+     "cap_only_at_level7": 0.09451427220809563,
+     "level_only_at_mcmc_cap": 0.0004373493195116334,
+     "level_only_at_reference_cap": 0.0004222285003791686
+    }
+   },
+   {
+    "row": 52,
+    "group": "targeted",
+    "scores": {
+     "joint": 0.0840382014391387,
+     "cap_only_at_level7": 0.08131008068774563,
+     "level_only_at_mcmc_cap": 0.0023353725480944874,
+     "level_only_at_reference_cap": 0.002323430766305118
+    }
+   },
+   {
+    "row": 53,
+    "group": "targeted",
+    "scores": {
+     "joint": 0.130716386304243,
+     "cap_only_at_level7": 0.1312625240032704,
+     "level_only_at_mcmc_cap": 0.0003452649514788237,
+     "level_only_at_reference_cap": 0.00032675553182075315
+    }
+   }
+  ]
+ }
+}

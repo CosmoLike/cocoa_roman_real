@@ -1,0 +1,26 @@
+# accuracy grid scan: roman_real shear_tatt, effect fastpt: the postprocessing setting from the broad points
+# script: tests/data_vector/accuracy_grid_scan.py
+# grid: the C FAST-PT output k grid, N = 1100 r nodes over [0.05, 1e6) in H0/c, and the internal convolution grid, internal_accuracyboost x N nodes (cosmolike init_fastpt_refinement, init_fpt_internal_boost)
+# points: chains/data_vector_tests/25057175/tests/fisher_reference/3x2pt/prior_25_joint.txt (sha256 d38e00baf4767786ebcc2df76b0d3b0c0dd9e4a8bfda822e3c45165e717703ed), 25 points
+# CAMB: halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10, N_eff applied 3.046
+# likelihood roman_real.cosmic_shear, shared by every row but for fastpt_refinement, internal_accuracyboost: accuracyboost 1.0, integration_accuracy 0, integration_accuracy_ss 1.0, integration_accuracy_gs 1.0, integration_accuracy_gg 1.0, internal_accuracyboost 1.0, nonlimber_accuracyboost 4.0, lmax_nonlimber 225, nonlimber_tolerance_gg 0.0, nonlimber_tolerance_gs 0.0, nonlimber_zmax 4.5, pk_z_refinement 1, pk_k_refinement 1, fastpt_refinement 1, lensing_efficiency_refinement 1, kmax_boltzmann 7.5, lmax 75000, IA_model 1
+# threads: 5 OpenMP per process, 18 process(es)
+# reference: fastpt_refinement 8, internal_accuracyboost 1; finer reference fastpt_refinement 16, internal_accuracyboost 1
+# delta chi2 = (d - d_ref)^T C^-1 (d - d_ref), C^-1 the masked inverse covariance; '>= 0.2' counts the points at or above 0.2
+# time: one table refresh and one cosmolike data vector, mean +- standard error over the points, at 5 threads only; reported only
+# A/B/A at the first point: (1, 1), (8, 1), (1, 1): the two (1, 1) vectors are identical bit for bit; (8, 1) differs from them
+# NLA null check (shear_nla, point 1001): (1, 1) and (8, 1) give identical vectors bit for bit (NLA never calls FAST-PT)
+
+| setting | role | max / median / >= 0.2 | time [ms] |
+|---|---|---|---|
+| (1, 1) | candidate | 0.729 / 1.97e-05 / 1 of 25 | 85.8 +- 3.3 |
+| (1, 2) | candidate | 0.733 / 2.1e-05 / 1 of 25 | 126.9 +- 3.7 |
+| (2, 1) | candidate | 0.0411 / 2.05e-06 / 0 of 25 | 97.4 +- 2.6 |
+| (2, 2) | candidate | 0.04 / 1.7e-06 / 0 of 25 | 159.1 +- 4.5 |
+| (4, 1) | candidate | 0.00182 / 3.55e-07 / 0 of 25 | 116.4 +- 3.6 |
+| (8, 1) | reference | 0 / 0 / 0 of 25 | 164.0 +- 4.5 |
+| (16, 1) | finer reference: the reference's own error, no limit | 0.00034 / 1.31e-07 / 0 of 25 | 239.5 +- 9.1 |
+
+# rule: the first of (1, 1); (1, 2); (2, 1); (2, 2); (4, 1), from (1, 1) (the MCMC setting of fastpt_shear_focused.txt), with delta chi2 < 0.2 at every one of the 25 points; none passing selects nothing
+# reference to finer: (8, 1) against (16, 1): maximum delta chi2 0.0003402, median 1.311e-07; reported, no limit
+# selected postprocessing setting: fastpt_refinement 2, internal_accuracyboost 1

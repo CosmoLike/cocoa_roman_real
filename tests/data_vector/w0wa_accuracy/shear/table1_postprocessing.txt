@@ -1,0 +1,69 @@
+# roman_real w0wa shear: the Table 1 postprocessing setting scored as one setting against the finer reference of the w0wa scan
+# producer: projects/roman_real/tests/data_vector/score_w0wa_table1_post.py
+# CosmoLike keys: the selected row of cosmolike_postprocessing.json (all three + (6,1,1,1)); kmax_boltzmann and CAMB: the high candidate of the w0wa scan
+# setting, likelihood keys that differ from the MCMC setting: {"accuracyboost": 3, "integration_accuracy": 6, "internal_accuracyboost": 2, "kmax_boltzmann": 40, "lmax": 200000}
+# setting, CAMB: AccuracyBoost 2, k_per_logint 50, kmax 50
+# setting sha256 (canonical JSON): 1ea61008092d40864d9e8506198a4abf3ca94418c7eb5322d2c6f4bf317e969f
+# finer reference setting sha256 (canonical JSON): 6eeebfd354b352deefc22cd225266b9a2f1b842f46503619ef6fe67891ab1ac1
+# broad points: prior_25.txt sha256 0f66f613b4651b63943db29c6824e0146ee5b150b85f47eea5734fa5baad12d1, rows sha256 f2fb5569ee2df35044a54ed55b08350f4bf60c49f4fc1959eea960ac263fd68a
+# focused points: focused_25_joint.txt sha256 9200644452bfa379bea8b8f436369a6a0283ada25ec594f2555ea5091ac267a5, rows sha256 921007262ae0997b1e76b9254dac524ea785562d8ca1ff226acfb3f06b24650e
+# reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_high-ced6a24acf25f293.npz reused key ced6a24acf25f29383f5d3ce83ea1c3382239ade1123992fc06e3773bae8f30d (setting 096e1f2b022051f7, points 5b4012bc68d7cce0, identity 9a1261f4d3cbb4f4; the key, the file and the manifest digest match)
+# reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_finer-32c7c48893a97e92.npz reused key 32c7c48893a97e92676c10db2886f165341df0bedcdb79212b695229d965d091 (setting 6eeebfd354b352de, points 5b4012bc68d7cce0, identity 9a1261f4d3cbb4f4; the key, the file and the manifest digest match)
+# reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_broad_finer-2e05dce69c38dc8c.npz reused key 2e05dce69c38dc8cbead70bfcafab22dd28dd6713dde551be9b8a82a80f72376 (setting 6eeebfd354b352de, points d91cadf2615e3f3c, identity 9a1261f4d3cbb4f4; the key, the file and the manifest digest match)
+# reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_broad_finer-2e05dce69c38dc8c.npz reused key 2e05dce69c38dc8cbead70bfcafab22dd28dd6713dde551be9b8a82a80f72376 (setting 6eeebfd354b352de, points d91cadf2615e3f3c, identity 9a1261f4d3cbb4f4; the key, the file and the manifest digest match)
+# reference store: projects/roman_real/tests/data_vector/references/test_w0wa_accuracy_shear_roman_real.cosmic_shear_finer-32c7c48893a97e92.npz reused key 32c7c48893a97e92676c10db2886f165341df0bedcdb79212b695229d965d091 (setting 6eeebfd354b352de, points 5b4012bc68d7cce0, identity 9a1261f4d3cbb4f4; the key, the file and the manifest digest match)
+# limit: delta chi2 < 0.2 at every point
+# broad: largest delta chi2 0.164094, median 4.64275e-06, points >= 0.2: 0 of 25
+# focused: largest delta chi2 1.60011e-06, median 9.4945e-07, points >= 0.2: 0 of 25
+# time over the MCMC setting at the broad points (report only, 5 OpenMP threads): CosmoLike 22 (ratio of the means), CAMB 13.1 (median of the per-point ratios), CosmoLike + CAMB 13.3 (median of the per-point ratios)
+# bank row delta_chi2 cosmolike_s camb_s
+broad 0 9.3670866210882593e-06 1.29035 35.1094
+broad 1 7.1691452194445097e-08 1.02578 37.2668
+broad 2 0.017068285953216761 1.28599 35.0264
+broad 3 5.597761431814471e-05 1.38445 33.172
+broad 4 0.00010451060778442571 1.26631 29.1167
+broad 5 0.056134219515926127 1.0457 29.0036
+broad 6 1.7132812590169863e-05 1.23361 29.5203
+broad 7 6.7815984170529303e-07 1.74327 33.9213
+broad 8 1.6126949436347489e-06 1.2625 38.9426
+broad 9 6.8990573769129576e-06 1.34186 33.1762
+broad 10 4.4672654563571485e-06 1.05673 29.9601
+broad 11 2.16546116230697e-06 1.01407 38.6774
+broad 12 0.16409367219322465 1.03759 26.4986
+broad 13 5.3159514366695389e-06 1.01934 36.8552
+broad 14 5.6102540981065475e-07 1.02186 33.7943
+broad 15 6.9615455593226384e-07 1.02042 30.7286
+broad 16 2.4425602618036215e-06 1.20293 35.3323
+broad 17 0.012208001484210192 1.23953 30.3375
+broad 18 1.9503124519322772e-06 1.65168 28.396
+broad 19 1.1319730027620036e-06 1.14399 37.6258
+broad 20 6.6833758476971111e-07 0.974832 36.1472
+broad 21 0.00038328873516410995 1.01089 30.7867
+broad 22 4.6427506419846282e-06 1.18657 26.2224
+broad 23 3.1146251586770883e-05 0.965245 35.2826
+broad 24 1.1041898418229538e-06 1.18726 30.7081
+focused 0 9.7271516248531109e-07 1.0362 34.3933
+focused 1 8.6347974939583776e-07 1.41766 28.7124
+focused 2 7.9478316380469825e-07 1.0658 30.0159
+focused 3 1.0890685569882788e-06 1.34757 31.4397
+focused 4 9.3125752345265902e-07 1.07558 30.5233
+focused 5 1.6001122474407614e-06 1.26061 43.6118
+focused 6 8.3902596339511608e-07 1.0713 30.1083
+focused 7 1.3330405178132851e-06 1.72883 32.2203
+focused 8 8.7415594645264138e-07 1.08788 35.4759
+focused 9 1.1596408807136373e-06 1.02568 36.8024
+focused 10 1.3091581229191904e-06 1.24296 30.3454
+focused 11 8.9280726459273961e-07 1.00062 37.6013
+focused 12 9.4944952642885707e-07 1.0785 35.8349
+focused 13 1.353556888943658e-06 1.03543 35.9253
+focused 14 1.153660966387509e-06 1.22775 32.0968
+focused 15 8.7876858413531396e-07 1.14615 32.8655
+focused 16 1.0090164351971556e-06 1.03114 36.2512
+focused 17 8.6969117799068824e-07 1.02606 35.256
+focused 18 1.2774672429712427e-06 0.94252 30.2336
+focused 19 7.2181516870028087e-07 0.979814 34.1248
+focused 20 9.5511559540424256e-07 0.914721 37.5892
+focused 21 8.1166123830402807e-07 1.24891 30.6447
+focused 22 9.2230814881414865e-07 1.20753 30.5032
+focused 23 9.4620396607504556e-07 0.931462 28.2972
+focused 24 9.8889913937361429e-07 0.984062 33.8406

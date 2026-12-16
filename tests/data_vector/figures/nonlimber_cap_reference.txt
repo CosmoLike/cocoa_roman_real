@@ -1,0 +1,61 @@
+# joint refinement of the non-Limber cap and the integration level, roman_real 3x2pt (real space)
+# producer: tests/data_vector/nonlimber_joint_refinement.py
+# candidate (MCMC setting): {'level': 0, 'cap': 225, 'gg_tol': 0.001, 'gs_tol': 0.0002, 'boost': 4.0}
+# reference: {'level': 7, 'cap': 400, 'gg_tol': 0.0, 'gs_tol': 0.0, 'boost': 4.0}
+# points: tests/nmodels_points_example2.npz (sha256 9e1a87143d2702e2ecdcfc6c79ca270313dda466abb00b4b0524f9728d50e8ba), 50 broad points (25 drawn, 25 held) + 3 boundary points (boundary_points)
+# configuration: tests/baseline_yamls/EXAMPLE_EVALUATE2.yaml; CAMB halofit_version mead2020, nnu 3.046, standard_neutrino_neff 3.046, AccuracyBoost 1.05, k_per_logint 10, kmax 10.0, N_eff applied 3.046
+# threads: 5 OpenMP per process, 18 process(es)
+# initialization at the first point: the likelihood's own vector and the setter path at the MCMC setting are identical bit for bit
+# A/B/A at the first point: candidate, reference, candidate; the two candidate vectors are identical bit for bit
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_joint_refinement_example2_roman_real.combo_3x2pt_l-387b528b3a744489.npz recomputed key 387b528b3a7444893429e2481f4df5dbd463b2ae5ded36880ce7f7ff6b0a447d (setting 58e180f49cfae934, points 4132ddc47dd0cd16, identity af51bb98bba0b816; no stored entry with this key)
+# reference store: projects/roman_real/tests/data_vector/references/nonlimber_joint_refinement_example2_roman_real.combo_3x2pt_l-962059b929ad0798.npz recomputed key 962059b929ad079818562991a4408b2b7599938025a9195a4e9bcd155170b501 (setting 2361040822e1373d, points 4132ddc47dd0cd16, identity af51bb98bba0b816; no stored entry with this key)
+
+| row | 50 broad and held: max (row) / median | 3 boundary: max (row) |
+|---|---|---|
+| joint | 29.8 (47) / 0.052 | 0.131 (53) |
+| cap_only_at_level7 | 2.67 (47) / 0.0514 | 0.131 (53) |
+| level_only_at_mcmc_cap | 25.6 (47) / 0.000425 | 0.00234 (52) |
+| level_only_at_reference_cap | 25.7 (47) / 0.00032 | 0.00232 (52) |
+
+| detail row | pair | full | gs | gg | cross |
+|---|---|---|---|---|---|
+| 47 | b1_c225__b1_c400 | 2.72 | 2.71 | 0.0319 | -0.0254 |
+| 47 | b1_c225__b1_c500 | 3.03 | 3.02 | 0.0327 | -0.0269 |
+| 47 | b1_c225__b1_c600 | 3.15 | 3.15 | 0.0335 | -0.0289 |
+| 47 | b1_c400__b1_c500 | 0.119 | 0.119 | 0.000595 | -0.000437 |
+| 47 | b1_c500__b1_c600 | 0.0729 | 0.0742 | 0.000769 | -0.002 |
+| 47 | b1_c400__b1_c600 | 0.307 | 0.309 | 0.00196 | -0.00393 |
+| 47 | b1_c225__b2_c600 | 3.16 | 3.16 | 0.0335 | -0.0288 |
+| 47 | b1_c400__b2_c400 | 4.64e-05 | 4.64e-05 | 1.52e-07 | -1.8e-07 |
+| 47 | b1_c600__b2_c600 | 0.00012 | 0.000119 | 3.01e-07 | 9.79e-07 |
+| 47 | b2_c400__b2_c600 | 0.312 | 0.314 | 0.00195 | -0.0039 |
+| 51 | b1_c225__b1_c400 | 0.0946 | 0.0542 | 0.0458 | -0.00534 |
+| 51 | b1_c225__b1_c500 | 0.104 | 0.0588 | 0.0521 | -0.00704 |
+| 51 | b1_c225__b1_c600 | 0.109 | 0.0608 | 0.0571 | -0.00859 |
+| 51 | b1_c400__b1_c500 | 0.00452 | 0.00188 | 0.00339 | -0.000753 |
+| 51 | b1_c500__b1_c600 | 0.00274 | 0.000876 | 0.00245 | -0.000589 |
+| 51 | b1_c400__b1_c600 | 0.0116 | 0.00436 | 0.0095 | -0.00226 |
+| 51 | b1_c225__b2_c600 | 0.109 | 0.0607 | 0.057 | -0.00857 |
+| 51 | b1_c400__b2_c400 | 5.97e-06 | 1.42e-07 | 6.04e-06 | -2.18e-07 |
+| 51 | b1_c600__b2_c600 | 1.46e-05 | 1.8e-07 | 1.48e-05 | -3.79e-07 |
+| 51 | b2_c400__b2_c600 | 0.0116 | 0.00435 | 0.00946 | -0.00226 |
+| 52 | b1_c225__b1_c400 | 0.081 | 0.0388 | 0.0551 | -0.0129 |
+| 52 | b1_c225__b1_c500 | 0.0908 | 0.0415 | 0.0659 | -0.0166 |
+| 52 | b1_c225__b1_c600 | 0.0993 | 0.043 | 0.0762 | -0.0199 |
+| 52 | b1_c400__b1_c500 | 0.00547 | 0.0014 | 0.00606 | -0.00199 |
+| 52 | b1_c500__b1_c600 | 0.00424 | 0.000901 | 0.00491 | -0.00157 |
+| 52 | b1_c400__b1_c600 | 0.0157 | 0.00371 | 0.0179 | -0.00586 |
+| 52 | b1_c225__b2_c600 | 0.0992 | 0.043 | 0.076 | -0.0198 |
+| 52 | b1_c400__b2_c400 | 7.3e-06 | 8.62e-08 | 7.43e-06 | -2.19e-07 |
+| 52 | b1_c600__b2_c600 | 1.98e-05 | 1.24e-07 | 2.01e-05 | -4.25e-07 |
+| 52 | b2_c400__b2_c600 | 0.0157 | 0.00371 | 0.0178 | -0.00584 |
+| 53 | b1_c225__b1_c400 | 0.13 | 0.115 | 0.0121 | 0.00295 |
+| 53 | b1_c225__b1_c500 | 0.15 | 0.134 | 0.0146 | 0.000743 |
+| 53 | b1_c225__b1_c600 | 0.16 | 0.143 | 0.0176 | -0.00116 |
+| 53 | b1_c400__b1_c500 | 0.00895 | 0.00814 | 0.00207 | -0.00127 |
+| 53 | b1_c500__b1_c600 | 0.00476 | 0.00425 | 0.00148 | -0.000959 |
+| 53 | b1_c400__b1_c600 | 0.0218 | 0.0198 | 0.00561 | -0.00362 |
+| 53 | b1_c225__b2_c600 | 0.16 | 0.144 | 0.0176 | -0.00117 |
+| 53 | b1_c400__b2_c400 | 4.86e-06 | 3.68e-06 | 5.31e-07 | 6.46e-07 |
+| 53 | b1_c600__b2_c600 | 1.09e-05 | 7.88e-06 | 1.63e-06 | 1.43e-06 |
+| 53 | b2_c400__b2_c600 | 0.0219 | 0.0199 | 0.0056 | -0.00362 |

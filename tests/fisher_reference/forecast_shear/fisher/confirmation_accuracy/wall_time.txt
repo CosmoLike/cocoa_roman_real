@@ -1,1 +1,1 @@
-confirmation_accuracy: 300.505819 seconds
+confirmation_accuracy: 93.702644 seconds
