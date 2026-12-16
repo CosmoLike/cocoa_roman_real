@@ -1013,9 +1013,9 @@ truncation.
 
 #### At the fiducial <a name="nonlimber_lowrank_fiducial"></a>
 
-The test computes the 3×2pt NLA fiducial with FKEM and with rank-5
-SVD, both at $`\ell_{\max}=225`$, and measures the distance between the two
-engines. The distance is far below 0.2 (the test output in
+The test computes the 3×2pt NLA fiducial with FKEM at
+$`\ell_{\max}=225`$ and with rank-5 SVD at its own cap of 200, and
+measures the distance between the two engines. The distance is far below 0.2 (the test output in
 [Running the non-Limber checks](#nonlimber_running)). Only the
 clustering entries may differ, and switching back to FKEM must recover
 the FKEM vector bit for bit. The distance must also agree within 10% with the value stored for
@@ -1249,8 +1249,6 @@ PASSED
 The `delta^T C^-1 delta` line gives the distance between the engines;
 the section [At the fiducial](#nonlimber_lowrank_fiducial) states what
 the test requires.
-[Settings and measurements](figures/nonlimber_lowrank_reference.json) ·
-[Prediction vectors](figures/nonlimber_lowrank_vectors.npz)
 
 <details><summary>Reproduce the quadratic-bias study</summary>
 
