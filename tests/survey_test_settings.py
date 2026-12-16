@@ -7,7 +7,7 @@ SETTINGS = {
         "joint": False,
         "matched_derivatives": True,
         "cluster_precision": False,
-        "highest": None,
+        "highest": (3, 2, 4, 3, 75),
     },
     "redshift_physical_covariance": True,
 }

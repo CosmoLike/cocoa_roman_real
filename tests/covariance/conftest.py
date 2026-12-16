@@ -16,6 +16,9 @@ import sys
 # documented commands working from Cocoa/ and from tests/.
 project = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(project/"interface"))
+# Match the CAMB source requested by the Cobaya examples. The test helpers
+# must not import an unrelated installed CAMB before the project copy.
+sys.path.insert(0, str(project.parents[1]/"external_modules/code/CAMB"))
 
 import pytest
 import cosmolike_roman_real_interface as ci
