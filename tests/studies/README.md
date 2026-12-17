@@ -65,18 +65,14 @@ python projects/roman_real/tests/studies/study_nz_reconstruction.py \
   --output projects/roman_real/chains/nz_reconstruction
 ```
 
-To redraw the committed figure without a cosmology calculation, copy its
-two saved records into `chains/` and redraw them there. The figure is
+To redraw the committed figure from its two saved records, without a
+cosmology calculation, run the command below. The figure is
 `reconstructions.png` in `chains/nz_reconstruction_redraw/`.
 
 ```bash
-mkdir -p projects/roman_real/chains/nz_reconstruction_redraw
-cp projects/roman_real/tests/studies/results/probability.json \
-  projects/roman_real/tests/studies/results/probability.npz \
-  projects/roman_real/chains/nz_reconstruction_redraw/
 python \
   external_modules/code/cosmolike_core/cosmolike_notebook_utils/plot_nz_reconstruction.py \
-  projects/roman_real/chains/nz_reconstruction_redraw
+  projects/roman_real/tests/studies/results
 ```
 
 [Comparison record](results/comparison.json), [default settings](results/defaults.json),
