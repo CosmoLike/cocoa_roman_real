@@ -10,21 +10,12 @@
 
 ## Overview of the tests <a name="the_tests"></a>
 
-The shared test units README of Cosmolike Core, section "Covariance
-tests", explains what these tests share with the other projects: the
-covariance terms G, SSC and cNG, the commands, the fixed-derivative
-forecast, the matrix checks, the goodness-of-fit comparison and the
-records of a run. This guide calls it the shared section, names its parts
-by their titles, and gives the Roman real-space survey facts and results.
-
-The [data-vector tests](../data_vector/README.md) measure errors in the
-mean prediction. These tests measure how numerical errors in the 3×2pt
-covariance change the constraints on cosmological parameters. The run
-compares three numerical profiles of the covariance (MCMC, Midpoint and
-Postprocessing) and two finer halo integrals added to Postprocessing,
-with one set of derivatives and the same simulated noise. The results are
-advisory: no threshold selects a setting, and the covariance used for
-inference stays unchanged.
+These tests measure how numerical errors in the 3×2pt covariance change
+the constraints on cosmological parameters; the results are advisory, and
+no threshold selects a setting. The shared test units README of
+Cosmolike Core, section "Covariance tests", explains the method; this
+guide calls it the shared section and gives the Roman real-space survey
+facts and results.
 
 ## Running the tests <a name="running"></a>
 
@@ -34,8 +25,9 @@ commands of the shared test units README of Cosmolike Core, section
 "Running the covariance tests", with `COCOA_PROJECT=roman_real`.
 
 The runs write into the project's `projects/roman_real/chains/` folder; the
-paths below start at `chains/`. On a cluster, follow the shared section's
-FAQ "How do I run the covariance tests on a cluster?" with the same key.
+paths below start at `chains/`. On a cluster, follow the shared test
+units README of Cosmolike Core, FAQ "How do I run the covariance tests
+on a cluster?", with the same key.
 This project's [UofA example](run_uofa.sbatch) asks for one node for
 five hours: 18 MPI ranks with five threads each compute the derivatives,
 and two ranks with 45 threads each build the matrices.
@@ -46,15 +38,12 @@ and two ranks with 45 threads each build the matrices.
 
 The [accuracy driver](check_accuracy.py) computes the full 3×2pt
 derivative matrix once, in 33 columns, at the **Highest** setting of the
-[data-vector Fisher ladder](../check_fom_convergence.py), with both
-non-Limber early exits off:
-
-    accuracyboost: 3
-    integration_accuracy: 2
-    nonlimber_accuracyboost: 4
-    non-Limber cap: 225
-    CAMB AccuracyBoost: 3
-    CAMB k_per_logint: 75
+[data-vector Fisher ladder](../check_fom_convergence.py): the row whose
+CosmoLike `accuracyboost` is 3 in Table 26 of the
+[data-vector guide](../data_vector/README.md#fom_ladder_results). The radial grid keeps the
+`nonlimber_accuracyboost` of the Fisher column of Table 25 there.
+Both non-Limber early exits are off, and every other setting keeps its
+MCMC value.
 
 The [3×2pt benchmark](../fisher_reference/mcmc_w0wa/3x2pt/benchmark.yaml)
 has a neutrino mass of 0.06 eV and varies both dark-energy coordinates
@@ -106,16 +95,17 @@ one; the shared section, "The three profiles and the halo refinements",
 says what each control does. One Gaussian radial rule serves every galaxy
 and shear pair; its 128-, 256- and 512-node rules form a covariance-only
 refinement sequence, separate from the likelihood's probe integration
-settings. At Midpoint, CAMB computes the power spectrum to
+settings.
+
+At Midpoint, CAMB computes the power spectrum to
 `max(30, 23.75 × 2) = 47.5` inverse Mpc: the larger of the input `kmax`
 and `kmax_boltzmann` times the table boost.
 
 ### How much does the halo quadrature matter?
 
-The three profiles of Table 1 all use 96 halo nodes. Two more covariances
-repeat Postprocessing with only `integration_accuracy_halo` raised. The
-shared section, "The three profiles and the halo refinements", lists what
-this control refines and how to read each row of Table 4.
+Two more covariances repeat Postprocessing with only
+`integration_accuracy_halo` raised (Table 2); the shared section, "The
+three profiles and the halo refinements", says what this control refines.
 
 <!-- results: halo_settings -->
 **Table 2.** The halo check reuses the Postprocessing matrix from Table 1
@@ -171,7 +161,9 @@ the same derivatives, fiducials and survey, so a change comes from the
 numerical settings alone. The MCMC to Postprocessing row is the error of
 the MCMC covariance against the most refined profile; the Midpoint to
 Postprocessing row shows whether refining further still moves the
-forecast. In Table 4, the Postprocessing to `halo_256` row is the error
+forecast.
+
+In Table 4, the Postprocessing to `halo_256` row is the error
 of the production halo rule and the `halo_128` to `halo_256` row shows
 whether a further refinement still moves the forecast. A positive FoM
 change means a smaller forecast ellipse with the second covariance; a

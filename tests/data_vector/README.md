@@ -292,12 +292,14 @@ the run as one Slurm job.
 Core, FAQ "What does the end-to-end run do?", describes the stages. In
 Roman real space they run these scripts:
 
-- **Stage 0, checks**: `generate_frozen_reference.py`, the shared unit
-  tests and the w0wa replays of `test_w0wa_accuracy.py`.
-- **Stage 1, samples**: `fisher_region.py`,
-  `generate_frozen_reference.py` and the check of the reference store
-  in `test_accuracy.py` (the section
-  [Cosmologies and nuisance parameters](#native_integration_points)).
+- **Stage 0, checks**: the check of the baseline yamls
+  (`generate_frozen_reference.py`), the shared unit tests and the w0wa
+  replays of `test_w0wa_accuracy.py`.
+- **Stage 1, samples** (the section
+  [Cosmologies and nuisance parameters](#native_integration_points)):
+  `fisher_region.py`, the replay check of the focused draws
+  (`generate_frozen_reference.py`) and the check of the reference store
+  in `test_accuracy.py`.
 - **Stage 2, selections**, in this order:
   1. the non-Limber MCMC setting (`nonlimber_settings_scan.py`);
   2. the native integration (`test_accuracy.py`);
@@ -312,7 +314,7 @@ Roman real space they run these scripts:
   `generate_photoz_convention_figure.py`,
   `test_scale_cut_diagnostics.py` and `test_matter_power.py`.
 - **Stage 4**: the [N-random-models check](#nmodels_check)
-  (`generate_frozen_reference.py`, `test_accuracy.py`).
+  (`test_accuracy.py`).
 - **Stage 5**: the [postprocessing cost diagnostic](#accuracy_cost)
   (`test_accuracy.py`, `cost_diagnostic_table.py`).
 - **Stage 6**: [ΛCDM against w0waCDM](#numerical_accuracy_w0wa), the
@@ -359,12 +361,15 @@ free.
 Every angular power spectrum $`C_\ell`$ is an integral along the line
 of sight that CosmoLike computes as a weighted sum at a finite number
 of fixed Gauss–Legendre nodes in comoving distance. This section tests
-only these integrations. The key `integration_accuracy` sets the global
-integration level, and one key per observable multiplies its node
-count: `integration_accuracy_ss` (cosmic shear), `integration_accuracy_gs`
-(galaxy–galaxy lensing) and `integration_accuracy_gg` (galaxy
-clustering). The shared test units README of Cosmolike Core, section
-"Native integration accuracy", explains the node counts.
+only these integrations.
+
+The key `integration_accuracy` sets the global integration level, and
+one key per observable multiplies its node count: `integration_accuracy_ss`
+(cosmic shear), `integration_accuracy_gs` (galaxy–galaxy lensing) and
+`integration_accuracy_gg` (galaxy clustering). Larger values add
+Gauss–Legendre nodes: the integrals become more accurate and slower.
+The shared test units README of Cosmolike Core, section "Native
+integration accuracy", explains the node counts.
 
 The check runs on six likelihoods: cosmic shear ($`\xi_\pm`$), 2×2pt
 ($`\gamma_t`$ and $`w(\theta)`$) and 3×2pt, each with NLA and with TATT
@@ -455,9 +460,14 @@ shape the focused points?").
 ### Finding the MCMC and Post integration settings <a name="native_setting_scan"></a>
 
 The scan walks the candidates in the order of the shared section
-"Native integration accuracy" and selects with its rule. The Roman
-real-space examples set the magnification coefficients to zero, so
-every lens bin integrates over one panel. At level 0 with unit
+"Native integration accuracy" and selects with its rule. The MCMC
+setting is the first candidate with $`\Delta\chi^2 < 0.2`$ at every
+focused point; the post setting is the first candidate, at least as
+strict as the MCMC one key by key, with $`\Delta\chi^2 < 0.2`$ at every
+broad point of every likelihood.
+
+The Roman real-space examples set the magnification coefficients to
+zero, so every lens bin integrates over one panel. At level 0 with unit
 multipliers, one multipole then reads the power spectrum at 96
 cosmic-shear nodes once, at 64 galaxy–galaxy lensing nodes in each of
 the eight lens bins (512 reads) and at 128 clustering nodes in each lens
@@ -533,6 +543,7 @@ settings it does not vary at their MCMC values, except the
 quadratic-bias study and the endpoint test, which run with their own
 non-Limber settings; the study also computes the Fisher matrix of its
 point draw at a raised `accuracyboost` and `integration_accuracy`.
+
 The shared test units README of Cosmolike Core lists the settings of
 both checks in the sections "Low-rank clustering" and "The radial
 endpoint", and names a few values by role, such as "study cap";
@@ -541,7 +552,9 @@ The tables write `lmax_nonlimber` as $`\ell_{\max}`$.
 
 <!-- results: nonlimber_recommended -->
 **Table 3.** Recommended non-Limber settings for MCMC and for
-postprocessing, and the subsection that tests each.
+postprocessing, and the subsection that tests each. A larger
+`lmax_nonlimber` or `nonlimber_accuracyboost` and a smaller early-exit
+tolerance are more accurate; a tolerance of `0` turns the early exit off.
 
 | Setting | What it controls | MCMC | Post | Tested in |
 | --- | --- | ---: | ---: | --- |
@@ -615,10 +628,11 @@ section "Running the Limber check", with `COCOA_PROJECT=roman_real`.
 The settings scan chooses `lmax_nonlimber` and the early-exit
 tolerances `nonlimber_tolerance_gg` (clustering) and
 `nonlimber_tolerance_gs` (galaxy–galaxy lensing) for MCMC and for
-postprocessing. It scores each combination against the reference
-$`\ell_{\max,\rm NL}=800`$ with both early exits off, and compares
-$`\ell_{\max,\rm NL}=600`$ with the reference to check convergence. The
-joint refinement attributes the error of the MCMC setting to
+postprocessing. It scores each combination against the reference cap
+of Table 4 with both early exits off, and compares the stability cap of
+Table 4 with the reference to check convergence.
+
+The joint refinement attributes the error of the MCMC setting to
 `lmax_nonlimber` and to the integration level. The shared test units
 README of Cosmolike Core, section "The non-Limber to Limber
 transition", explains both criteria and both checks.
@@ -748,8 +762,8 @@ Core, section "Low-rank clustering", explains both engines.
 #### At the fiducial <a name="nonlimber_lowrank_fiducial"></a>
 
 The test computes the 3×2pt NLA fiducial with FKEM at the MCMC
-`lmax_nonlimber` of Table 3 and with rank-5 SVD at its own cap,
-`nonlimber_lowrank_lmax: 200` of the likelihood yaml. The distance
+`lmax_nonlimber` of Table 3 and with rank-5 SVD at its own cap, the
+`nonlimber_lowrank_lmax` of the likelihood yaml. The distance
 between the two engines must stay below 0.2, and it must agree within
 10% with the value stored for this project.
 
@@ -833,12 +847,13 @@ Both non-Limber engines integrate over comoving distance on a grid that
 ends at a maximum redshift, `nonlimber_zmax`. The project sets the
 endpoint of Table 3; the library default, restored by a reset of the
 native state, is 4.0, and the $`n(z)`$ of the highest source bin ends at
-$`z=3.99`$, close to that default. The endpoint test checks that the
-endpoint behaves as a setting of its own; it does not measure how
-accurate the project's endpoint is. The shared test units README of
-Cosmolike Core, section "The radial endpoint", gives the settings of
-its sequence tests, which run FKEM and rank-5 SVD with NLA and with
-TATT.
+$`z=3.99`$, close to that default.
+
+The endpoint test checks that the endpoint behaves as a setting of its
+own; it does not measure how accurate the project's endpoint is. The
+shared test units README of Cosmolike Core, section "The radial
+endpoint", gives the settings of its sequence tests, which run FKEM and
+rank-5 SVD with NLA and with TATT.
 
 **Table 10.** The checks of the endpoint test
 (`test_nonlimber_endpoint.py`). "Bit for bit" means exact equality of
@@ -903,12 +918,13 @@ CosmoLike fills several lookup tables before it integrates along the
 line of sight, and the global `accuracyboost` refines all of them at
 once. The grid checks refine one table at a time: if each table passes
 on its own, the MCMC and postprocessing settings can keep
-`accuracyboost` at its MCMC value. Each check changes one key, which
-multiplies the number of intervals of one grid (Table 12). The checks
-use the likelihoods, points and selection rule of the native
-integration check, with every other setting at its MCMC value. The
-shared test units README of Cosmolike Core, section "Grid checks",
-describes each grid.
+`accuracyboost` at its MCMC value.
+
+Each check changes one key, which multiplies the number of intervals of
+one grid (Table 12). The checks use the likelihoods, points and
+selection rule of the native integration check, with every other setting
+at its MCMC value. The shared test units README of Cosmolike Core,
+section "Grid checks", describes each grid.
 
 **Table 12.** The grid keys. Candidates are listed in the order the
 selection walks them. The FAST-PT settings are pairs
@@ -1159,11 +1175,12 @@ The native integration check already chose the post integration
 setting. This search finds which of the other CosmoLike and CAMB
 settings must also be raised for postprocessing, and at what cost, at
 one point: the broad point with the largest MCMC distance in the
-N-random-models record. It starts from the MCMC settings with the post
-integration setting of the native integration check (the gray band of
-Figure 2, read from its
-[selection record](figures/native_integration_selection.txt)) and
-raises each other setting to its value in Table 17, one at a time
+N-random-models record.
+
+The search starts from the MCMC settings with the post integration
+setting of the native integration check (the gray band of Figure 2, read
+from its [selection record](figures/native_integration_selection.txt))
+and raises each other setting to its value in Table 17, one at a time
 (`accuracyboost` also at 1.5 and 2), then all together. The shared test
 units README of Cosmolike Core, section "The N-random-models check",
 explains the search and its timings.
@@ -1312,12 +1329,13 @@ $`\Delta\chi^2 = 0.2`$ for the reference to count as converged.
 **Table 20.** The largest Δχ² at the broad w0wa points, with the number
 of points at or above 0.2 in parentheses; in the finer-reference row,
 the distance of the reference from the finer reference. An empty cell:
-the row is the reference, so the distance is not defined. An integration
-setting is written as the four values (`integration_accuracy`,
-`integration_accuracy_ss`, `integration_accuracy_gs`,
-`integration_accuracy_gg`). Settings a row does not name
-stay at their MCMC values, with two exceptions: a row raising
-`lmax_nonlimber` turns both early exits off, and a row raising
+the row is the reference, so the distance is not defined.
+
+An integration setting is written as the four values
+(`integration_accuracy`, `integration_accuracy_ss`,
+`integration_accuracy_gs`, `integration_accuracy_gg`). Settings a row
+does not name stay at their MCMC values, with two exceptions: a row
+raising `lmax_nonlimber` turns both early exits off, and a row raising
 `accuracyboost` lowers `kmax_boltzmann` so that `accuracyboost` ×
 `kmax_boltzmann`, the k range asked of CAMB, keeps its MCMC value.
 [Shear record](w0wa_accuracy/shear/cosmolike_postprocessing.txt) ·
@@ -1401,8 +1419,9 @@ that raises several numerical settings simultaneously (Table 21),
 the ΛCDM numerical setting, the settings of the baseline copy of the
 ΛCDM example with $`w_0`$ and $`w_a`$ free, and adds one family of
 settings per candidate: non-Limber early exits off, a higher
-`lmax_nonlimber`, the CAMB accuracy, and all settings raised. The
-shared test units README of Cosmolike Core, section "The limited
+`lmax_nonlimber`, the CAMB accuracy, and all settings raised.
+
+The shared test units README of Cosmolike Core, section "The limited
 N-random-models check in w0waCDM", explains the ladder. The check is
 limited in two ways:
 
@@ -1699,6 +1718,7 @@ non-Limber early exits off for every derivative (Table 25; the section
 first row of the ladder, the full Fisher baseline, uses the MCMC
 settings for CosmoLike and CAMB with both early exits off, and every
 row keeps the settings that Table 25 lists after the early-exit row.
+
 Table 26 gives the largest wavenumber of the matter power of each row;
 the appendix section
 [FAQ: Which CAMB settings do the checks use?](#camb_baseline) lists the
@@ -1917,6 +1937,7 @@ Each observable has its own multiplier, `integration_accuracy_ss`,
 its number of integration nodes on top of the global level. This test
 checks that each key reaches the integral of its own observable and no
 other, at the frozen 3×2pt point, and that the code notices a change.
+
 In Roman real space, galaxy–galaxy lensing and galaxy clustering use the
 non-Limber FKEM method, so the test also checks that their multipliers
 reach the Limber integrals FKEM uses as inputs. The shared test units
@@ -2320,18 +2341,18 @@ does not hold.
 
 ## :interrobang: FAQ: How do I run the tests on a cluster? <a name="hpc_mpi_accuracy"></a><a name="memory_estimate"></a>
 
-[run_uofa.sbatch](run_uofa.sbatch) is this project's SLURM example for
-the University of Arizona (UofA) cluster: one node, 18 MPI ranks × 5
-OpenMP threads, nine ranks per socket. It requests the `high_priority`
-partition, `user_qos_timeifler` QoS and `timeifler` account; `sbatch`
-options override them. Follow the shared test units README of
+[run_uofa.sbatch](run_uofa.sbatch) is this project's Slurm example for
+one node of the University of Arizona (UofA) cluster: 18 MPI ranks × 5
+OpenMP threads, nine ranks per socket. It pins the example UofA
+partition, QoS and account. Follow the shared test units README of
 Cosmolike Core, FAQ "How do I run the data-vector tests on a cluster?",
-with `COCOA_PROJECT=roman_real`, and check the memory with its estimate
-step first. On a laptop, even one rank may not fit the finest settings
-of the tests: run those steps on a cluster.
+with `COCOA_PROJECT=roman_real`: it checks the memory first and
+overrides those three settings for another site.
 
-The shared FAQs "How do I move a run to a laptop?" and "How do I resume
-a run or repeat a step?" cover the rest of a cluster run. The run
+On a laptop, even one rank may not fit the finest settings of the
+tests: run those steps on a cluster. The shared FAQs "How do I move a
+run to a laptop?" and "How do I resume a run or repeat a step?" cover
+the rest of a cluster run. The run
 changes no yaml: its `recommended_settings.tsv` lists the settings the
 run selected, and users copy them into their own yamls, or ask an AI
 assistant to do the transfer.

@@ -31,10 +31,11 @@
 6. [Unit tests](#unit_tests)
 7. [Computing covariances](#computing_covariances)
 8. [Exploring notebooks](#notebooks)
-9. [Appendix: Which accuracy settings are available?](#accuracy)
-10. [Appendix: Which accuracy settings should I choose?](#accuracy_choice)
-11. [Appendix: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
-12. [Appendix: Which priors does EuclidEmulator2 need?](#ee2_priors)
+9. [Appendices about accuracy settings and priors](#appendix_accuracy)
+    1. [FAQ: Which accuracy settings are available?](#accuracy)
+    2. [FAQ: Which accuracy settings should I choose?](#accuracy_choice)
+    3. [FAQ: Which prior cuts do the examples apply?](#accuracy_prior_cuts)
+    4. [FAQ: Which priors does EuclidEmulator2 need?](#ee2_priors)
 
 ## Running Cosmolike projects (Basic instructions) <a name="roman_running_cosmolike_projects"></a> 
 
@@ -454,7 +455,7 @@ With these numbers, users may ask when `Emcee` is preferable to `Metropolis-Hast
 `Emcee` can require more evaluations in total, but its many walkers share them: with one MPI worker per walker, each worker runs fewer evaluations than one `MH` chain.
 Therefore, `Emcee` seems well-suited for chains where the evaluation of a single cosmology is time-consuming (and there is no slow/fast decomposition).
 
-What if the user runs an `Emcee` chain with `--maxfeval` insufficient for convergence? `Emcee` saves the chain checkpoint at `chains/outroot.h5`.
+What if the user runs an `Emcee` chain with `--maxfeval` insufficient for convergence? `Emcee` saves the chain checkpoint at `projects/roman_real/chains/outroot.h5`.
 
 ## Sampler Comparison <a name="emul_sampler_comparison"></a>
 
@@ -931,6 +932,7 @@ against CAMB on the cosmologies and nuisance settings used for its analysis.
 >    On the tested UofA nodes this leaves `enp1s0f1np1` available.
 >    Before launching, run `unset OMPI_MCA_btl_tcp_if_include` so an
 >    inherited inclusion list cannot conflict with the explicit exclusion.
+>
 >    Keep `ib0` if routable IP-over-InfiniBand is the intended network. These
 >    examples exchange parameter vectors and scalar scores, so communication
 >    volume is small; actual scaling still depends on the machine.
@@ -1027,7 +1029,7 @@ The repository `emulators_code` provides the script `dataset_generator_lensing.p
 
 - For visualization purposes, setting `--chain 1` sets the script to generate the training parameters without computing the data vectors.
 
-- The output files, in `projects/roman_real/chains/`, are
+- The output files, in `chains/`, are
 
       # Distribution of training points ready to be plotted by GetDist
       w0wa_hmcode2020_params_train_cs_64.1.txt
@@ -1055,7 +1057,7 @@ The `tests/` folder compares likelihood predictions against stored reference
 values, checks for race conditions from OpenMP threading, and measures the
 numerical error of the default accuracy settings.
 [tests/README.md](tests/README.md) describes the checks, how to run them,
-the input data snapshots, and how to refresh them.
+and the stored input snapshots.
 
 # Exploring notebooks <a name="notebooks"></a>
 
@@ -1141,7 +1143,7 @@ non-Gaussian (cNG) and total matrices before scale cuts.
 [covariance/README.md](covariance/README.md) explains compilation, the production
 CLI, exploratory notebooks, accuracy settings and output files.
 
-# Appendix <a name="appendix"></a>
+# Appendices about accuracy settings and priors <a name="appendix_accuracy"></a><a name="appendix"></a>
 
 ## FAQ: Which accuracy settings are available? <a name="accuracy"></a>
 
@@ -1176,8 +1178,8 @@ them, and each use takes its values from one place:
   with both non-Limber early exits off.
 - **Covariance:** [Tables 3, 4 and 6 of the covariance test guide](tests/covariance/README.md#convergence)
   show how much the forecast changes when the covariance uses more
-  accurate settings, and Table 5 whether the same data would pass a
-  goodness-of-fit check.
+  accurate settings, and Table 5 of that guide whether the same data would
+  pass a goodness-of-fit check.
 
 [How accurate is accurate enough](tests/data_vector/README.md#accuracy_rule)
 defines the $`\Delta\chi^2`$ criterion behind these choices. A larger setting is not a general claim of convergence:

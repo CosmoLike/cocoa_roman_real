@@ -60,25 +60,40 @@ another project's same-named test helpers.
 source start_cocoa.sh
 ```
 
-**Step :two:**: run the data-vector sector.
+**Step :two:**: choose four OpenMP threads and one BLAS thread. The
+race-condition checks need at least two threads.
+
+- Linux
+
+      export OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE OMP_PROC_BIND=close \
+        OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 OPENBLAS_DEFAULT_NUM_THREADS=1 \
+        MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+
+- macOS (arm)
+
+      export OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE OMP_PROC_BIND=disabled \
+        OMP_PLACES=cores OPENBLAS_NUM_THREADS=1 OPENBLAS_DEFAULT_NUM_THREADS=1 \
+        MKL_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+
+**Step :three:**: run the data-vector sector.
 
 ```bash
 python -m pytest ./projects/roman_real/tests/data_vector
 ```
 
-**Step :three:**: enable covariance generation.
+**Step :four:**: enable covariance generation.
 
 ```bash
 unset IGNORE_COSMOLIKE_ROMAN_REAL_COVARIANCE
 ```
 
-**Step :four:**: compile the project.
+**Step :five:**: compile the project.
 
 ```bash
 source ./projects/roman_real/scripts/compile_roman_real.sh
 ```
 
-**Step :five:**: run the covariance sector.
+**Step :six:**: run the covariance sector.
 
 ```bash
 python -m pytest ./projects/roman_real/tests/covariance
