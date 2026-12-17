@@ -1719,7 +1719,7 @@ previous row, over the three targets.
 
 | CosmoLike `accuracyboost` | Integration level | CAMB | Matter power up to (Mpc⁻¹) | Shear, largest FoM change | 3×2pt, largest FoM change |
 | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0 | 1.05/10 | 10 | — | — |
+| 1 | 0 | 1.05/10 | 10 | – | – |
 | **2** | **1** | **2/50** | **15** | **0.015%** | **0.044%** |
 | 3 | 2 | 3/75 | 22.5 | 0.015% | 7.7×10⁻³% |
 | 4 | 3 | 4/100 | 30 | 2.9×10⁻³% | 4.2×10⁻⁴% |
