@@ -163,7 +163,7 @@ TABLES = (
     Table("native_w0wa", w0wa_fom.table_native_w0wa),
     Table("w0wa_scan_settings", w0wa_fom.table_w0wa_scan_settings),
     Table("w0wa_selected", w0wa_fom.table_w0wa_selected,
-          {"candidate_table": 20}),
+          {"candidate_table": 21}),
     Table("emul2_distances", w0wa_fom.table_emul2_distances),
     Table("fisher_controls", w0wa_fom.table_fisher_controls,
           {"likelihoods": LIKELIHOODS, "radial_from_ladder": True}),
