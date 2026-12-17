@@ -293,12 +293,12 @@ Core, FAQ "What does the end-to-end run do?", describes the stages. In
 Roman real space they run these scripts:
 
 - **Stage 0, checks**: the check of the baseline yamls
-  (`generate_frozen_reference.py`), the shared unit tests and the w0wa
+  (`check_frozen_inputs.py`), the shared unit tests and the w0wa
   replays of `test_w0wa_accuracy.py`.
 - **Stage 1, samples** (the section
   [Cosmologies and nuisance parameters](#native_integration_points)):
   `fisher_region.py`, the replay check of the focused draws
-  (`generate_frozen_reference.py`) and the check of the reference store
+  (`check_frozen_inputs.py`) and the check of the reference store
   in `test_accuracy.py`.
 - **Stage 2, selections**, in this order:
   1. the non-Limber MCMC setting (`nonlimber_settings_scan.py`);
@@ -1282,7 +1282,7 @@ mkdir -p projects/roman_real/chains/plot_nmodels
 **Step :three:**: Redraw Figure 8 without running CAMB or CosmoLike.
 
 ```bash
-python projects/roman_real/tests/generate_frozen_reference.py \
+python projects/roman_real/tests/data_vector/plot_nmodels_accuracy.py \
   --plot-nmodels example2 \
   --output projects/roman_real/chains/plot_nmodels/accuracy_nmodels75_example2.png
 ```
