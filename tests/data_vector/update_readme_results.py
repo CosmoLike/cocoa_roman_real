@@ -56,7 +56,7 @@ LIKELIHOODS = {
 RECOMMENDATIONS = {
     "likelihoods": LIKELIHOODS,
     "rows": native.EXTENDED_TABLE1_ROWS,
-    "cost_time_mode": "per_probe",
+    "fisher_radial_from_ladder": True,
     "allow_raised": True,
     "allow_empty_grid": True,
     "allow_w0wa_scan_fallback": True,

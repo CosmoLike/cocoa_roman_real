@@ -262,11 +262,15 @@ than near the fiducial, for a few reasons.
 
 Table 1 lists the settings that change between the MCMC and the
 post runs, with one post column for ΛCDM chains and
-one for w0waCDM chains. The baseline copies (`tests/baseline_yamls/`)
-state the full settings of each run.
+one for w0waCDM chains, and the setting of the Fisher derivatives, which
+the [FoM convergence check](#fom-convergence) selects (Table 24). The
+baseline copies (`tests/baseline_yamls/`) state the full settings of each
+run.
 
 <!-- results: recommended_settings -->
-**Table 1.** Recommended MCMC and post settings.
+**Table 1.** Recommended MCMC, post and Fisher settings. The
+Fisher columns keep the MCMC value of every control the FoM ladder does
+not select, and no record times them.
 The last three rows give the recorded time of one evaluation relative
 to the MCMC settings (the record names the machine and the rank
 layout). For the shear
@@ -284,29 +288,30 @@ so the non-Limber keys and the galaxy multipliers do not apply (n/a).
 A dash: not in a record. `none`: the broad scan of that grid key
 selects no postprocessing value.
 
-| Key | Shear, MCMC | Shear, ΛCDM post. | Shear, w0waCDM post. | 3×2pt, MCMC | 3×2pt, ΛCDM post. | 3×2pt, w0waCDM post. |
-| --- | --- | --- | --- | --- | --- | --- |
-| `accuracyboost` | 1 | 3 | 3 | 1 | 3 | 3 |
-| `internal_accuracyboost` | 1 | 2 | 2 | 1 | 2 | 2 |
-| `integration_accuracy` | 0 | 6 | 6 | 0 | 6 | 6 |
-| `integration_accuracy_ss` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `integration_accuracy_gs` | n/a | n/a | n/a | 1 | 1 | 1 |
-| `integration_accuracy_gg` | n/a | n/a | n/a | 1 | 1 | 1 |
-| `lmax` | 75000 | 200000 | 200000 | 100000 | 200000 | 200000 |
-| `lmax_nonlimber` | n/a | n/a | n/a | 225 | 600 | 800 |
-| `nonlimber_tolerance_gg` | n/a | n/a | n/a | 0.001 | 0 | 0 |
-| `nonlimber_tolerance_gs` | n/a | n/a | n/a | 0.0002 | 0 | 0 |
-| `pk_z_refinement` | 1 | none | 1 | 1 | none | 1 |
-| `pk_k_refinement` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `lensing_efficiency_refinement` | 1 | 1 | 1 | 1 | 1 | 1 |
-| `fastpt_refinement` | 1 | 2 | 1 | 1 | 2 | 1 |
-| `kmax_boltzmann` | 7.5 | 40 | 40 | 7.5 | 40 | 40 |
-| CAMB `AccuracyBoost` | 1.05 | 2 | 2 | 1.05 | 2 | 2 |
-| CAMB `k_per_logint` | 10 | 50 | 50 | 10 | 50 | 50 |
-| CAMB `kmax` | 10 | 50 | 50 | 10 | 50 | 50 |
-| CosmoLike time (× MCMC) | 1 | – | 22 | 1 | 33 | 54 |
-| CAMB time (× MCMC) | 1 | – | 13 | 1 | – | – |
-| CosmoLike + CAMB time (× MCMC) | 1 | – | 13 | 1 | 13 | – |
+| Key | Shear, MCMC | Shear, ΛCDM post. | Shear, w0waCDM post. | Shear, Fisher | 3×2pt, MCMC | 3×2pt, ΛCDM post. | 3×2pt, w0waCDM post. | 3×2pt, Fisher |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `accuracyboost` | 1 | 3 | 3 | 2 | 1 | 3 | 3 | 2 |
+| `internal_accuracyboost` | 1 | 2 | 2 | 1 | 1 | 2 | 2 | 1 |
+| `integration_accuracy` | 0 | 6 | 6 | 1 | 0 | 6 | 6 | 1 |
+| `integration_accuracy_ss` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `integration_accuracy_gs` | n/a | n/a | n/a | n/a | 1 | 1 | 1 | 1 |
+| `integration_accuracy_gg` | n/a | n/a | n/a | n/a | 1 | 1 | 1 | 1 |
+| `lmax` | 75000 | 200000 | 200000 | 75000 | 100000 | 200000 | 200000 | 100000 |
+| `lmax_nonlimber` | n/a | n/a | n/a | n/a | 225 | 600 | 800 | 225 |
+| `nonlimber_accuracyboost` | n/a | n/a | n/a | n/a | 1 | 1 | 1 | 4 |
+| `nonlimber_tolerance_gg` | n/a | n/a | n/a | n/a | 0.001 | 0 | 0 | 0 |
+| `nonlimber_tolerance_gs` | n/a | n/a | n/a | n/a | 0.0002 | 0 | 0 | 0 |
+| `pk_z_refinement` | 1 | none | 1 | 1 | 1 | none | 1 | 1 |
+| `pk_k_refinement` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `lensing_efficiency_refinement` | 1 | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| `fastpt_refinement` | 1 | 2 | 1 | 1 | 1 | 2 | 1 | 1 |
+| `kmax_boltzmann` | 7.5 | 40 | 40 | 7.5 | 7.5 | 40 | 40 | 7.5 |
+| CAMB `AccuracyBoost` | 1.05 | 2 | 2 | 2 | 1.05 | 2 | 2 | 2 |
+| CAMB `k_per_logint` | 10 | 50 | 50 | 50 | 10 | 50 | 50 | 50 |
+| CAMB `kmax` | 10 | 50 | 50 | 10 | 10 | 50 | 50 | 10 |
+| CosmoLike time (× MCMC) | 1 | – | 22 | – | 1 | 33 | 54 | – |
+| CAMB time (× MCMC) | 1 | – | 13 | – | 1 | – | – | – |
+| CosmoLike + CAMB time (× MCMC) | 1 | – | 13 | – | 1 | 13 | – | – |
 
 The repository's yamls ship the four grid keys at 1; the section
 [Grid checks in ΛCDM](#grid_checks) measures them. A grid key whose
