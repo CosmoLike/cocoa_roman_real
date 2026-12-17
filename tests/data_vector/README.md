@@ -564,6 +564,7 @@ tables of the quadratic-bias study name by role, one row per value.
 | example's cap | `225` |
 | stability cap of the settings scan | `600` |
 | reference cap of the settings scan | `800` |
+| example's value of `nonlimber_accuracyboost` | `1` |
 | `integration_accuracy` of the Fisher stage | `1` |
 | CAMB `AccuracyBoost` of the Fisher stage | `2` |
 | CAMB `k_per_logint` of the Fisher stage | `50` |
