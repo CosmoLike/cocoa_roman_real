@@ -93,7 +93,7 @@ FIGURES = (
            (f"{DATA_VECTOR}/plot_nmodels_points.py", "--output", "{folder}")),
     Figure("figures/accuracy_nmodels75_example2_seed137.png",
            (f"{DATA_VECTOR}/plot_nmodels_accuracy.py",
-            "--plot-nmodels", "example2", "--output", "{figure}")),
+            "--example", "example2", "--output", "{figure}")),
     Figure("figures/accuracy_diagnostic/accuracy_cost.png",
            (f"{DATA_VECTOR}/test_accuracy.py", "diagnose", "--replot", "{folder}"),
            inputs=("figures/accuracy_diagnostic",)),
