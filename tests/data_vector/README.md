@@ -2375,7 +2375,7 @@ configurations first, use `--dry-run` without `--output`.
 python projects/roman_real/tests/data_vector/test_accuracy.py diagnose \
   --cost-point largest \
   --native-selection projects/roman_real/tests/data_vector/figures/native_integration_selection.txt \
-  --output /tmp/roman_accuracy_cost_base
+  --output projects/roman_real/chains/accuracy_cost_base
 ```
 
 **Step :three:**: Rescore them against the search's reference
@@ -2384,9 +2384,9 @@ python projects/roman_real/tests/data_vector/test_accuracy.py diagnose \
 
 ```bash
 python projects/roman_real/tests/data_vector/test_accuracy.py diagnose \
-  --cost-point largest --refine-from /tmp/roman_accuracy_cost_base \
+  --cost-point largest --refine-from projects/roman_real/chains/accuracy_cost_base \
   --native-selection projects/roman_real/tests/data_vector/figures/native_integration_selection.txt \
-  --output /tmp/roman_accuracy_cost_refined
+  --output projects/roman_real/chains/accuracy_cost_refined
 ```
 
 For another model, run Steps :two: and :three: with `--config` (its CAMB
