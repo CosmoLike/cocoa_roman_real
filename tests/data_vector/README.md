@@ -1172,19 +1172,20 @@ are set to 200, so the two engines compute
 non-Limber over the same multipoles; with the early exits off, the
 switch to Limber cannot move between two evaluations.
 
-**Table 9.** The checks of the endpoint test and their results
+**Table 9.** The checks of the endpoint test
 (`test_nonlimber_endpoint.py`). "Bit for bit" means exact equality of
-every data-vector entry, with no numerical tolerance.
+every data-vector entry, with no numerical tolerance. The test's pytest run
+reports the result of each check.
 
-| Check | Engines | What it verifies | Result |
-| --- | --- | --- | --- |
-| Endpoint sequence, NLA | FKEM; SVD rank 5 | In one running process the endpoint moves from 4 to 5, then to 4.5, then back to 4. After each move the prediction must equal, entry by entry, the prediction of a new process started directly at that endpoint. So no table computed for an earlier endpoint is reused by mistake. | pass: 3 of 3 moves, each engine |
-| Endpoint sequence, TATT | FKEM; SVD rank 5 | The same sequence and comparison, with TATT intrinsic alignments. | pass: 3 of 3 moves, each engine |
-| The endpoint changes the prediction | FKEM | The predictions at endpoints 4 and 5 must both be finite and must differ, so the setting reaches the calculation. Moving back to 4 must give the first prediction again, entry by entry. | pass |
-| Default and accuracy boosts | – | After a reset of the native state the endpoint is the library default, 4.0. An endpoint set to 5.0 must stay 5.0 when `accuracyboost`, `integration_accuracy` and `nonlimber_accuracyboost` are raised: those settings refine the grid but never move its end. | pass |
-| Project yaml | – | When the 3×2pt example does not set the endpoint itself, the value must come from the likelihood yaml: 4.5, this project's choice. | pass |
-| Invalid values, compiled code | – | Invalid values (below 4.0, NaN and infinities) are sent to the compiled code, each in a new process. Each process must stop with an error containing `must be finite and >= 4.0`. | pass |
-| Invalid values, notebook wrapper | – | The notebook wrapper must refuse the same values with an error before they reach the compiled code, and keep the endpoint it had before. | pass |
+| Check | Engines | What it verifies |
+| --- | --- | --- |
+| Endpoint sequence, NLA | FKEM; SVD rank 5 | In one running process the endpoint moves from 4 to 5, then to 4.5, then back to 4. After each move the prediction must equal, entry by entry, the prediction of a new process started directly at that endpoint. So no table computed for an earlier endpoint is reused by mistake. |
+| Endpoint sequence, TATT | FKEM; SVD rank 5 | The same sequence and comparison, with TATT intrinsic alignments. |
+| The endpoint changes the prediction | FKEM | The predictions at endpoints 4 and 5 must both be finite and must differ, so the setting reaches the calculation. Moving back to 4 must give the first prediction again, entry by entry. |
+| Default and accuracy boosts | – | After a reset of the native state the endpoint is the library default, 4.0. An endpoint set to 5.0 must stay 5.0 when `accuracyboost`, `integration_accuracy` and `nonlimber_accuracyboost` are raised: those settings refine the grid but never move its end. |
+| Project yaml | – | When the 3×2pt example does not set the endpoint itself, the value must come from the likelihood yaml: 4.5, this project's choice. |
+| Invalid values, compiled code | – | Invalid values (below 4.0, NaN and infinities) are sent to the compiled code, each in a new process. Each process must stop with an error containing `must be finite and >= 4.0`. |
+| Invalid values, notebook wrapper | – | The notebook wrapper must refuse the same values with an error before they reach the compiled code, and keep the endpoint it had before. |
 
 ### Radial grid density <a name="nonlimber_density"></a>
 
@@ -4254,7 +4255,6 @@ python projects/roman_real/tests/data_vector/test_matter_power.py --redraw-ee2 /
 | [test_native_likelihood.py](test_native_likelihood.py) | Rebuild the masked data and covariance from the data files with numpy and compare the $`\chi^2`$ of a known residual with the compiled likelihood; score the returned data vector again and compare with the Cobaya log-likelihood. |
 | [plot_test_points.py](plot_test_points.py) | Draw Figures 1 and 10 from the saved point tables. |
 | [plot_nmodels_points.py](plot_nmodels_points.py) | Draw Figure 7 from the saved N-random-models point tables. |
-| [sigma8_eisenstein_hu.py](sigma8_eisenstein_hu.py) | The $`\sigma_8`$ window of the point figures, and an approximate $`\sigma_8`$ with the Eisenstein & Hu transfer function. |
 | [update_readme_results.py](update_readme_results.py) | Redraw every figure and write every result table of this README from a run (section [Updating every figure and table of this README](#readme_update)). |
 | [test_projection_quadrature.py](test_projection_quadrature.py) | Raise one probe's radial integration multiplier at a time; check that only that probe's prediction changes and that resetting the multiplier restores the vector. |
 | [test_accuracy.py](test_accuracy.py) | Compare the default numerical settings with refined settings at focused and broad points; score each difference with $`\Delta\chi^2`$ and check the accepted range of `integration_accuracy`. |
