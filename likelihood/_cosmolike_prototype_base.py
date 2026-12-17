@@ -624,49 +624,25 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       refinement[key] = int(value)
 
 
-    # z_interp_2D: the z nodes of the P(k, z) tables handed to cosmolike.
-    # cosmolike interpolates linearly in z between exactly these nodes (it
-    # indexes the uniform blocks of the handed grid directly; there is no
-    # internal regridding). Linear interpolation leaves a sawtooth-shaped
-    # O(dz^2) residual that vanishes at the nodes, so two grids that share
-    # no nodes disagree by the full residual amplitude, and a node count
-    # that varies freely with the boost moves chi2 without converging
-    # (measured with such grids: order-unity chi2 jitter in roman_kl's
-    # clustering vector, smaller shifts in this project). The grid therefore
-    # refines each uniform block by the integer factor m = 2^ceil(log2(boost)),
-    # capped at 16 (m = 1 for boost <= 1), keeping the block endpoints:
-    #   (a) every block stays uniform (cosmolike keeps its two-segment
-    #       direct indexing, no search);
-    #   (b) the nodes of a coarser grid are a subset of those of every finer
-    #       grid, so a larger boost is a true refinement: the residual falls
-    #       like 1/m^2 and the sawtooth never shifts;
-    #   (c) m = 1 gives 105 + 35 = 140 nodes, the redshifts of
-    #       z_interp_2D_camb below.
-    # The low block multiplies its node count (endpoint=False, spacing
-    # 3/(105 m)); the high block multiplies its interval count (endpoint
-    # included: 35 nodes = 34 intervals -> 34 m + 1 nodes). The grid stops
-    # at z = 49.99, inside the z <= 50 range of the hybrid emulators; above
-    # the galaxy redshifts it serves CMB-lensing kernels and the growth
-    # normalization at z_interp_2D[-1] (set_cosmo_related).
+    # CosmoLike interpolates ln P linearly in z. Keep dz = 1/(35 m)
+    # through the galaxy kernels up to z = 5. The second block covers
+    # the high-redshift tail up to 49.99, inside the emulator range.
     #
-    # pk_z_refinement (a positive integer) multiplies m on top of the
-    # accuracy boost. A Fourier-space data vector reads P(k, z) at fixed
-    # multipoles, where the residual of the linear z interpolation does not
-    # average out as it does in real space: roman_fourier's 3x2pt chi2 moves
-    # by 0.25, 0.030 and 0.002 from m = 1 to 2, 4 and 8; roman_real's and
-    # lsst_y1's move by at most 0.004 from m = 1 to 2.
+    # Each doubling of m retains every old node. The dyadic boost
+    # (capped at 16) and pk_z_refinement multiply the interval counts
+    # in both blocks, giving 175 m + 34 m + 1 nodes in total.
     m = int(min(2**np.ceil(np.log2(max(1.0, self.accuracyboost))), 16))
     m = m*refinement["pk_z_refinement"]
     self.z_interp_2D = np.concatenate(
         (
             np.linspace(
                 0,
-                3.0,
-                105*m,
+                5.0,
+                175*m,
                 endpoint=False,
             ),
             np.linspace(
-                3.0,
+                5.0,
                 49.99,
                 34*m + 1,
             ),
@@ -674,13 +650,9 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         axis=0,
     )
     self.len_z_interp_2D = len(self.z_interp_2D)
-    # CAMB's transfer module caps the number of requested redshifts at
-    # 256, so the list handed to CAMB through the Pk_interpolator
-    # requirement is this boost-independent 140-node grid (the m = 1 grid
-    # above). The denser nested nodes only re-evaluate the smooth z-spline
-    # CAMB builds through these transfer redshifts when the cosmolike
-    # tables are filled: raising the boost refines exactly cosmolike's
-    # linear z interpolation, and the CAMB side never exceeds its cap.
+
+    # CAMB supplies 140 transfer redshifts with a break at z = 3.
+    # Sample its interpolator on the denser internal grid above.
     self.z_interp_2D_camb = np.concatenate(
         (
             np.linspace(
