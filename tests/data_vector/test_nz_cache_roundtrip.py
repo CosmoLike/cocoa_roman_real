@@ -6,7 +6,7 @@ or the histogram prepared as constant cells per input cell (the
 preparation factor) and interpolated with Akima splines. The compiled
 library caches these curves and the mean redshift of every bin.
 
-The checks live in cosmolike_core/shared_test_units/redshift_cache.py
+The checks live in cosmolike_core/shared_test_units/redshift_checks.py
 and run on a synthetic two-bin histogram, with no cosmology: live flips
 of the z-column reading (Z_LOW left edges, Z_MID sample points), of the
 reconstruction (midpoint curve, histogram plus Akima), of the
@@ -41,7 +41,7 @@ _CORE_DIR = str(_HERE.parents[4] / "external_modules" / "code"
 if _CORE_DIR not in sys.path:
     sys.path.insert(0, _CORE_DIR)
 
-from shared_test_units.redshift_cache import build_nz_cache_tests
+from shared_test_units.redshift_checks import build_nz_cache_tests
 import cosmolike_roman_real_interface as ci
 
 # pytest collects these module-level names (a name starting with test_

@@ -735,12 +735,12 @@ def _per_bin(
     function,  # compiled observable evaluated on the probe inputs
     x,  # lens bins and the scale factors for each bin
 ):
-    """Return [function(ni, a)] bin by bin, each bin over its own a values.
-
-    The comprehension's first for clause (the bins) is the outer loop.
-    """
-    return [function(ni=ni, a=a)
-            for ni, a_list in zip(x["ni"], x["a"]) for a in a_list]
+    """Evaluate each lens bin over its own scale factors, in bin order."""
+    values = []
+    for ni, scale_factors in zip(x["ni"], x["a"]):
+        for a in scale_factors:
+            values.append(function(ni=ni, a=a))
+    return values
 
 
 def _spectrum(
@@ -751,7 +751,10 @@ def _spectrum(
     as one flat list (a outer, k inner)."""
     k = np.asarray(x["k"], dtype=float)
     # np.ravel flattens the (nk, 1) column carma returns
-    return [v for a in x["a"] for v in np.ravel(function(k=k, a=a))]
+    values = []
+    for a in x["a"]:
+        values.extend(np.ravel(function(k=k, a=a)))
+    return values
 
 
 def _spectrum_per_bin(
@@ -764,51 +767,106 @@ def _spectrum_per_bin(
     k = np.asarray(x["k"], dtype=float)
     out = []
     for ni, a_list in zip(x["ni"], x["a"]):
-        # ** unpacks the dictionary into keyword arguments: nj = ni for
-        # the auto spectrum, nothing for p_gm
-        extra = {"nj": ni} if auto else {}
         for a in a_list:
-            out.extend(np.ravel(function(
-                k=k,
-                a=a,
-                ni=ni,
-                **extra,
-            )))
+            if auto:
+                spectrum = function(k=k, a=a, ni=ni, nj=ni)
+            else:
+                spectrum = function(k=k, a=a, ni=ni)
+            out.extend(np.ravel(spectrum))
     return out
 
 
-# One evaluator per probe: (compiled interface, inputs) -> values. The
-# comprehensions run their "for" clauses left to right, outer loop
-# first, which fixes the order of the flat value list.
+# The order of these loops is the order of the saved flat probe values.
+def _hb1nu(ci, x):
+    """Evaluate halo bias at each scale factor, then each peak height."""
+    values = []
+    for a in x["a"]:
+        for nu in x["nu"]:
+            values.append(ci.hb1nu(nu=nu, a=a))
+    return values
+
+
+def _fnu(ci, x):
+    """Evaluate the multiplicity at each scale factor and peak height."""
+    values = []
+    for a in x["a"]:
+        for nu in x["nu"]:
+            values.append(ci.fnu(nu=nu, a=a))
+    return values
+
+
+def _conc(ci, x):
+    """Evaluate concentration with scale factor outside the mass loop."""
+    values = []
+    for a in x["a"]:
+        for mass in x["m"]:
+            values.append(ci.conc(m=mass, a=a))
+    return values
+
+
+def _dlognudlogm(ci, x):
+    """Evaluate the peak-height slope at each halo mass."""
+    values = []
+    for mass in x["M"]:
+        values.append(ci.dlognudlogm(M=mass))
+    return values
+
+
+def _bias_norm(ci, x):
+    """Evaluate bias normalization at each scale factor."""
+    values = []
+    for a in x["a"]:
+        values.append(ci.bias_norm(a=a))
+    return values
+
+
+def _u_nfw_c(ci, x):
+    """Evaluate the NFW transform in a, concentration, mass, k order."""
+    values = []
+    for a in x["a"]:
+        for concentration in x["c"]:
+            for mass in x["m"]:
+                for k in x["k"]:
+                    values.append(ci.u_nfw_c(
+                        c=concentration,
+                        k=k,
+                        m=mass,
+                        a=a,
+                    ))
+    return values
+
+
+def _ngal(ci, x):
+    """Evaluate galaxy counts for each bin and its scale factors."""
+    return _per_bin(ci.ngal, x)
+
+
+def _bgal(ci, x):
+    """Evaluate galaxy bias for each bin and its scale factors."""
+    return _per_bin(ci.bgal, x)
+
+
+def _p_gm(ci, x):
+    """Evaluate galaxy-matter spectra with the array k overload."""
+    return _spectrum_per_bin(ci.p_gm, x, auto=False)
+
+
+def _p_gg(ci, x):
+    """Evaluate galaxy auto spectra with the array k overload."""
+    return _spectrum_per_bin(ci.p_gg, x, auto=True)
+
+
 EVALUATORS = {
-    "hb1nu": lambda ci, x: [ci.hb1nu(nu=nu, a=a)
-                            for a in x["a"] for nu in x["nu"]],
-    "fnu": lambda ci, x: [ci.fnu(nu=nu, a=a)
-                          for a in x["a"] for nu in x["nu"]],
-    "conc": lambda ci, x: [ci.conc(m=m, a=d)
-                           for d in x["a"] for m in x["m"]],
-    "dlognudlogm": lambda ci, x: [ci.dlognudlogm(M=m) for m in x["M"]],
-    "bias_norm": lambda ci, x: [ci.bias_norm(a=a) for a in x["a"]],
-    "u_nfw_c": lambda ci, x: [ci.u_nfw_c(
-        c=c,
-        k=k,
-        m=m,
-        a=a,
-    )
-                              for a in x["a"] for c in x["c"]
-                              for m in x["m"] for k in x["k"]],
-    "ngal": lambda ci, x: _per_bin(ci.ngal, x),
-    "bgal": lambda ci, x: _per_bin(ci.bgal, x),
-    "p_gm": lambda ci, x: _spectrum_per_bin(
-        ci.p_gm,
-        x,
-        auto=False,
-    ),
-    "p_gg": lambda ci, x: _spectrum_per_bin(
-        ci.p_gg,
-        x,
-        auto=True,
-    ),
+    "hb1nu": _hb1nu,
+    "fnu": _fnu,
+    "conc": _conc,
+    "dlognudlogm": _dlognudlogm,
+    "bias_norm": _bias_norm,
+    "u_nfw_c": _u_nfw_c,
+    "ngal": _ngal,
+    "bgal": _bgal,
+    "p_gm": _p_gm,
+    "p_gg": _p_gg,
 }
 PROBE_NAMES = tuple(EVALUATORS)
 

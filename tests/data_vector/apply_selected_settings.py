@@ -34,8 +34,10 @@ SCRIPT = Path(__file__).resolve()
 PROJECT = SCRIPT.parents[2]
 sys.path.insert(0, str(SCRIPT.parents[4] / "external_modules/code/cosmolike_core"))
 
-from shared_test_units import survey_settings
-from shared_test_units.survey_settings import (
+from shared_test_units import survey_reporting as survey_settings
+# Other survey scripts import these helpers from this file. Keeping the
+# names here lets those scripts use the same settings as this command.
+from shared_test_units.survey_reporting import (
     WORKING_EXCLUDED, WORKING_BENCHMARKS, WORKING_REPORT_COLUMNS, DELETED,
     apply_settings, apply_working, compare_yamls, format_value,
 )

@@ -1,4 +1,21 @@
-"""Exercise the Roman numerical settings selected before a grid scan."""
+"""Check that saved Roman accuracy controls reach every Stage 2 loader.
+
+Stage 2 of the data-vector run applies the selected non-Limber radial and
+grid controls to the Roman 3x2pt likelihood. The focused and broad banks
+are separate saved point sets. The reduced 2x2pt case contains galaxy
+clustering and galaxy-shear blocks, but omits cosmic shear. A selected
+radial boost of 2 in place of 1 must reach both banks and that reduced
+case. A custom model with explicit inputs keeps its own value.
+
+The test edits disposable copies of the example YAMLs and reads each set
+in a fresh worker process. It also checks that the saved reference key
+changes when the settings change.
+
+Run from Cocoa/ after activating the project environment:
+
+    python -m pytest \\
+        projects/roman_real/tests/data_vector/test_stage2_selected_controls.py
+"""
 
 import json
 import os
@@ -15,7 +32,11 @@ from shared_test_units.worker_process import run_worker
 
 
 def _settings():
-    """Read the full Stage 2 inputs in a fresh interpreter, without a CAMB call."""
+    """Read the Stage 2 controls in a fresh interpreter without a CAMB call.
+
+    Returns:
+      the radial settings, both point-bank settings, and reference keys.
+    """
     sys.path.insert(0, str(TESTS))
     sys.path.insert(0, str(PROJECT / "interface"))
     sys.path.insert(0, str(COCOA / "cobaya"))
@@ -109,7 +130,14 @@ def _settings():
 
 
 def _probe(working):
-    """Read Stage 2 loaders with the YAML source set before import."""
+    """Read Stage 2 loaders with the YAML source set before import.
+
+    Arguments:
+      working = the disposable YAML directory, or None for ordinary files.
+
+    Returns:
+      settings and reference keys printed by the worker process.
+    """
     environment = os.environ.copy()
     environment["ROOTDIR"] = str(COCOA)
     environment.pop("COCOA_TEST_RUN", None)
@@ -128,18 +156,33 @@ def _probe(working):
     return json.loads(result.stdout.splitlines()[-1])
 
 
-def _select(path, old, new):
-    """Change one pinned setting in a disposable evaluation copy."""
+def _select(
+    path,  # YAML file in the disposable directory
+    old,  # exact existing setting line
+    new,  # replacement setting line
+):
+    """Change one pinned setting in a disposable evaluation copy.
+
+    Arguments:
+      path = YAML file to edit.
+      old  = exact line that must occur once.
+      new  = replacement line.
+    """
     text = path.read_text()
     assert 1 == text.count(old)
     path.write_text(text.replace(old, new))
 
 
 def test_stage2_replays_selected_radial_and_grid_controls(tmp_path):
-    """A fresh run's 1-to-2 choice reaches both banks, reduced 2x2pt and its key."""
+    """Check the selected controls in each bank and the reduced model.
+
+    Arguments:
+      tmp_path = pytest's disposable directory for edited YAML files.
+    """
     ordinary = _probe(working=None)
     working = tmp_path / "yamls"
     shutil.copytree(TESTS / "baseline_yamls", working)
+    # The evaluation and sampler copies must agree for each selected control.
     for relative in ("EXAMPLE_EVALUATE2.yaml", "mcmc/EXAMPLE_MCMC2.yaml"):
         path = working / relative
         _select(path, "nonlimber_accuracyboost: 1.0", "nonlimber_accuracyboost: 2.0")
@@ -155,6 +198,7 @@ def test_stage2_replays_selected_radial_and_grid_controls(tmp_path):
     assert 1.0 == ordinary["reduced_radial"]
     assert 2.0 == selected["reduced_radial"]
     assert 1.0 == ordinary["custom_radial"] == selected["custom_radial"]
+    # The two bank loaders independently read the selected settings.
     for bank in ("focused", "broad"):
         assert ordinary[bank]["nonlimber_accuracyboost"] == 1.0
         assert ordinary[bank]["pk_z_refinement"] == 1

@@ -4,6 +4,10 @@ The likelihood's 15-bin mask is ordered by shear plus, shear minus,
 galaxy–shear and galaxy clustering. The three excluded galaxy–shear pairs
 are absent before angular bins are assigned. This check initializes the
 actual MCMC4 likelihood and maps its active rows onto covariance rows.
+
+Run from Cocoa/:
+
+  python -m pytest projects/roman_real/tests/covariance/test_fom_mask.py
 """
 
 from pathlib import Path
@@ -19,7 +23,7 @@ sys.path.insert(0, str(PROJECT / "interface"))
 sys.path.insert(0, str(CORE))
 
 from shared_test_units.common import make_model
-from shared_test_units.covariance_fom import _derivative_inputs, _layout, _resolve
+from shared_test_units.covariance_fom_and_checks import _derivative_inputs, _layout, _resolve
 
 
 def test_roman_retained_mask_keeps_observable_identity():
@@ -43,6 +47,7 @@ def test_roman_retained_mask_keeps_observable_identity():
     assert "example1.nz" == entries["nz_lens_file"] == entries["nz_source_file"]
     assert "15" == entries["n_theta"]
     assert "8" == entries["lens_ntomo"] == entries["source_ntomo"]
+    # The real-space layout has 141 rows of 15 angular bins each.
     mask_table = np.loadtxt(PROJECT / "data" / entries["mask_file"])
     np.testing.assert_array_equal(mask_table[:, 0], np.arange(2115))
     assert np.isin(mask_table[:, 1], (0, 1)).all()
