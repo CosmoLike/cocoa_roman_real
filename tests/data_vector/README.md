@@ -1283,7 +1283,7 @@ mkdir -p projects/roman_real/chains/plot_nmodels
 
 ```bash
 python projects/roman_real/tests/data_vector/plot_nmodels_accuracy.py \
-  --plot-nmodels example2 \
+  --example example2 \
   --output projects/roman_real/chains/plot_nmodels/accuracy_nmodels75_example2.png
 ```
 
