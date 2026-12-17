@@ -92,7 +92,7 @@ FIGURES = (
     Figure("figures/nmodels_points.png",
            (f"{DATA_VECTOR}/plot_nmodels_points.py", "--output", "{folder}")),
     Figure("figures/accuracy_nmodels75_example2_seed137.png",
-           ("projects/roman_real/tests/generate_frozen_reference.py",
+           (f"{DATA_VECTOR}/plot_nmodels_accuracy.py",
             "--plot-nmodels", "example2", "--output", "{figure}")),
     Figure("figures/accuracy_diagnostic/accuracy_cost.png",
            (f"{DATA_VECTOR}/test_accuracy.py", "diagnose", "--replot", "{folder}"),

@@ -1,29 +1,26 @@
-"""Maintainer tool: (re)create the frozen state the unit tests run on.
+"""Maintainer tool for replacing the frozen test reference.
 
-It redefines what the tests protect, so it refuses to run without
---overwrite; review the printed chi2 values before committing. The
-machinery is cosmolike_core/shared_test_units/freeze.py (freeze_main).
+These modes replace the inputs or predictions used by the tests.
+Review the generated values before committing them.
+The implementation lives in cosmolike_core/shared_test_units/freeze.py.
 
-Usage (from Cocoa/, start_cocoa.sh sourced):
-    python ./projects/roman_real/tests/generate_frozen_reference.py --overwrite
+From Cocoa/ with the Cocoa environment active:
+    python projects/roman_real/tests/generate_frozen_reference.py --overwrite
 
-Modes on an existing frozen state (each verifies, then re-pins it):
-  --tatt-masks                    rewrite the per-mask descriptors
-  --baryons                       regenerate the feedback vectors
-  --halo                          rewrite the halo.c reference
-  --draw-nmodels-points example2  draw and pin the 50 broad points (no model)
-  --nmodels [EXAMPLE ...] [--mpi] compute the pushed N-models vectors
+Maintainer modes:
+  --overwrite                     rebuild and pin the frozen reference
+  --tatt-masks                    rewrite and pin per-mask descriptors
+  --baryons                       regenerate and pin feedback vectors
+  --refreeze EXAMPLE              refreeze one example from its declared source YAML
+  --nmodels [EXAMPLE ...] [--mpi] compute stored N-models vectors
                                   (--changed-rows: changed points only)
-  --nmodels-focused example2      add the 25 focused pushed vectors (--mpi)
-  --write-focused-draws example2  draw and pin the 25 focused rows (no model)
-  --replay-focused-draws example2 reproduce those rows (no model)
-  --replace-nmodels-rows example2 redraw broad rows outside SIGMA8_WINDOW
-  --draw-nmodels-gaussians example2  draw the Gaussian-prior columns
-  --plot-nmodels example2 --output PNG  redraw the accuracy figure
-Baseline-yaml modes (never touch frozen/):
-  --write-baseline-yamls          create the first copies, once
-  --check-baseline-yamls          fail on a missing copy or option, report
-  --report-baseline-yamls         the report only ([--report-output FILE])
+  --nmodels-focused example2 [--mpi]  add the 25 focused reference vectors
+  --write-focused-draws example2  draw and pin the focused point table
+  --replace-nmodels-rows example2 replace broad rows outside SIGMA8_WINDOW
+  --draw-nmodels-gaussians example2 draw Gaussian-prior columns
+  --draw-nmodels-points example2  draw and pin the broad point table
+  --halo                          rebuild and pin the halo reference
+  --write-baseline-yamls          create the baseline copies once
 """
 
 import os
@@ -220,22 +217,7 @@ def draw_nmodels_points(example):
     return 0
 
 
-# the modes of the baseline yamls run before freeze_main, so they
-# never reach its --overwrite path
-BASELINE_MODES = (
-    "--write-baseline-yamls",
-    "--check-baseline-yamls",
-    "--report-baseline-yamls",
-)
-
-
 if "__main__" == __name__:
-    for mode in BASELINE_MODES:
-        if mode in sys.argv:
-            sys.exit(u.baseline_main(u=u, argv=sys.argv[1:]))
-    if "--draw-nmodels-points" in sys.argv:
-        position = sys.argv.index("--draw-nmodels-points")
-        sys.exit(draw_nmodels_points(sys.argv[position + 1]))
     sys.exit(
         u.freeze_main(
             u,
@@ -243,6 +225,7 @@ if "__main__" == __name__:
             usage=__doc__,
             vectors=VECTORS,
             mask_variants=TATT_MASK_VARIANTS,
+            draw_nmodels_points=draw_nmodels_points,
             extra_steps=((
                 "--halo",
                 "--halo-one",
