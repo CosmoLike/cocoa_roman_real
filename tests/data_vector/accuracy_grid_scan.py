@@ -163,7 +163,16 @@ def setting_text(
     effect,  # a key of EFFECTS
     setting,  # one value per key of the effect
 ):
-    """Return a setting as "key value, key value"."""
+    """Return a setting as "key value, key value".
+
+    Arguments:
+      effect  = a key of EFFECTS; it names the likelihood keys.
+      setting = tuple of one value per key of the effect, in the order of
+                EFFECTS[effect]["keys"].
+
+    Returns:
+      str, e.g. "fastpt_refinement 2, internal_accuracyboost 1".
+    """
     parts = []
     for key, value in zip(EFFECTS[effect]["keys"], setting, strict=True):
         parts.append(f"{key} {value:g}")
@@ -171,7 +180,11 @@ def setting_text(
 
 
 def row_name(setting):
-    """Return the short table label of a setting, e.g. "2" or "(2, 1)"."""
+    """Return the short table label of a setting, e.g. "2" or "(2, 1)".
+
+    Arguments:
+      setting = tuple of one value per key of the effect.
+    """
     if 1 == len(setting):
         return f"{setting[0]:g}"
     return "(" + ", ".join(f"{value:g}" for value in setting) + ")"
@@ -192,6 +205,19 @@ def set_setting(
     P(k, z) nodes (set_pk_grids); the tables are filled at the next
     refresh. The C setters redraw cosmolike's table nonce (Ntable.random),
     so every cached table rebuilds at the next data vector.
+
+    Arguments:
+      effect  = a key of EFFECTS; its "route" picks the setter.
+      like    = the likelihood object of the Cobaya model.
+      ci      = the project's compiled interface.
+      setting = tuple of one value per key of the effect.
+
+    Returns:
+      nothing; a likelihood attribute (Python keys) or a global setting of
+      cosmolike (C keys) changes.
+
+    Raises:
+      ValueError when the route of the effect is unknown.
     """
     route = EFFECTS[effect]["route"]
     if "python" == route:
@@ -215,6 +241,10 @@ def refresh(
     set_cosmo_related reads the provider of the last Cobaya evaluation, so
     the tables hold the same cosmology on the new nodes. The C keys need
     no refresh: their setters already forced the rebuild.
+
+    Arguments:
+      effect = a key of EFFECTS.
+      like   = the likelihood object of the Cobaya model.
     """
     if "python" == EFFECTS[effect]["route"]:
         like.set_cosmo_related()
@@ -228,6 +258,14 @@ def vector_at(
     setting,  # one value per key of the effect
 ):
     """Install a setting and return the data vector of the loaded point.
+
+    Arguments:
+      effect      = a key of EFFECTS.
+      like        = the likelihood object of the Cobaya model.
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
+      setting     = tuple of one value per key of the effect.
 
     Returns:
       float64 array (n_data,), masked entries 0.
@@ -245,6 +283,14 @@ def check_leftover_state(
     production,  # the likelihood's own setting
 ):
     """Evaluate the MCMC setting, the reference, then the MCMC setting (A/B/A).
+
+    Arguments:
+      effect      = a key of EFFECTS.
+      like        = the likelihood object of the Cobaya model.
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
+      production  = tuple, the likelihood's own setting (the MCMC setting).
 
     Returns:
       the record line of the check.
@@ -296,6 +342,25 @@ def scan_point(
     order effect spreads over all of them; the first point runs one
     untimed pass first, so first-time allocations stay out of the times.
 
+    Arguments:
+      model       = the Cobaya model of the family.
+      like        = its likelihood object.
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
+
+      effect      = a key of EFFECTS.
+      point       = dict {sampled parameter name: value}.
+      settings    = list of the evaluated settings (tuples) in table order:
+                    the candidates, the reference, the finer reference.
+      production  = tuple, the likelihood's own setting.
+
+      rotation    = index into settings of the first timed setting.
+      threads     = OpenMP threads of the timed calls; None skips the
+                    timing.
+      first       = True at the first point of this process: run the A/B/A
+                    check and one untimed warm-up pass.
+
     Returns:
       (vectors, seconds, abba): {setting: float64 (n_data,)}; {setting:
       time of one refresh and data vector [s], NaN when not timed}; the
@@ -322,6 +387,8 @@ def scan_point(
     vectors = {}
     seconds = {}
     for step in range(len(settings)):
+        # the modulo wraps the index: rotation 2 of 5 settings times the
+        # settings in the order 2, 3, 4, 0, 1
         setting = settings[(rotation + step) % len(settings)]
         if threads is not None:
             # some libraries reset the OpenMP team; every timed call
@@ -374,6 +441,7 @@ def broad_points():
         raise ValueError(f"{table} must hold 25 rows of {len(names)} columns")
     points = []
     for row, values in enumerate(rows, start=1):
+        # zip pairs each column name with the value of that column
         points.append((1000 + row, dict(zip(names, map(float, values), strict=True))))
     return points, table
 
@@ -385,17 +453,34 @@ def load_inputs(
 ):
     """Return the Cobaya input of a family at the MCMC settings and the points.
 
-    Both banks use the MCMC integration settings. During a run the working
-    example also supplies the selected non-Limber controls and earlier grid
-    choices. Only the effect being scanned starts at its first candidate. The other
-    numerical controls must equal the MCMC example's
-    (_native_mcmc_controls); the CAMB block must hold HMCode2020 and N_eff
-    3.046 (_check_fixed_physics).
+    Both banks use the MCMC integration settings: the native integration
+    keys take the MCMC native setting of the example
+    (_native_mcmc_controls); on the focused bank that setting must equal
+    the one of the focused native table. During a run the working example
+    also supplies the selected non-Limber controls and earlier grid
+    choices. Only the effect being scanned starts at its first candidate.
+
+    Two checks guard the input:
+      - the other numerical controls must equal the MCMC example's
+        (_native_mcmc_controls);
+      - the CAMB block must hold HMCode2020 and N_eff 3.046
+        (_check_fixed_physics).
+
+    Arguments:
+      family = a key of FAMILIES (probe and intrinsic-alignment model).
+      bank   = "focused" (the MCMC sample) or "broad" (the postprocessing
+               sample).
+      effect = a key of EFFECTS.
 
     Returns:
       dict with "info", "likelihood" (name), "points" ([(id, point)]),
       "archive" (the points file, relative to the project) and
       "archive_sha256".
+
+    Raises:
+      ValueError from broad_points; AssertionError from the two checks
+      above, naming the control or the CAMB setting that differs, or when
+      the focused native setting differs from the MCMC example.
     """
     from shared_test_units.freeze import _read_freeze_source
 
@@ -467,7 +552,18 @@ def production_setting(
     effect,  # a key of EFFECTS
     like,  # the initialized likelihood
 ):
-    """Return the likelihood's own setting of the effect's keys."""
+    """Return the likelihood's own setting of the effect's keys.
+
+    A key the likelihood does not declare takes its default from EFFECTS;
+    each value is cast to the type of its default (int or float).
+
+    Arguments:
+      effect = a key of EFFECTS.
+      like   = the initialized likelihood.
+
+    Returns:
+      tuple of one value per key of the effect.
+    """
     values = []
     for key, default in zip(EFFECTS[effect]["keys"], EFFECTS[effect]["defaults"],
                             strict=True):
@@ -484,6 +580,11 @@ def nla_null_check(
     NLA without one-loop terms never calls C FAST-PT, so the two vectors
     must be identical bit for bit. A difference is recorded, not raised:
     it means this likelihood reads FAST-PT tables (one-loop galaxy bias).
+
+    Arguments:
+      probe = "shear" or "3x2pt"; the NLA family of this probe runs.
+      bank  = "focused" or "broad"; the first point of this sample is
+              evaluated.
 
     Returns:
       the record line.
@@ -526,7 +627,16 @@ def select_setting(
     candidates,  # the candidates in selection order
     lower_bound,  # the first candidate allowed
 ):
-    """Return the first candidate at or after lower_bound passing at every point, or None."""
+    """Return the first candidate at or after lower_bound passing at every point, or None.
+
+    Arguments:
+      deltas      = (n_points, n_settings) delta chi2 against the reference.
+      settings    = list of the evaluated settings, the column order of
+                    deltas.
+      candidates  = tuple of the candidates in selection order.
+      lower_bound = the first candidate allowed, an entry of candidates.
+    """
+    # the slice keeps the candidates from lower_bound to the end
     for candidate in candidates[candidates.index(lower_bound):]:
         column = deltas[:, settings.index(candidate)]
         if np.all(column < DELTA_CHI2_LIMIT):
@@ -543,6 +653,10 @@ def mcmc_lower_bound(
     The bound is the MCMC setting of the focused record of the same
     effect and probe. Without that record, or when it selected nothing,
     the bound is the first candidate, and the returned text says so.
+
+    Arguments:
+      effect = a key of EFFECTS.
+      record = path of the broad record <effect>_<probe>_broad.txt.
     """
     candidates = EFFECTS[effect]["candidates"]
     path = record.replace("_broad.txt", "_focused.txt")
@@ -569,7 +683,18 @@ def statistics(
 
 
 def delta_text(value):
-    """Show a compact delta chi2 without rounding it across the selection limit."""
+    """Show a compact delta chi2 without rounding it across the selection limit.
+
+    The text is the shortest one with 4 to 17 significant digits whose
+    value sits on the same side of DELTA_CHI2_LIMIT as the true value:
+    0.19996 prints as "0.19996", not as "0.2".
+
+    Arguments:
+      value = float delta chi2.
+
+    Returns:
+      str.
+    """
     for digits in range(4, 18):
         formatted = f"{value:.{digits}g}"
         shown = float(formatted)
@@ -586,11 +711,24 @@ def summarize(
 ):
     """Score, select and write the record and the vectors (rank 0).
 
+    Arguments:
+      gathered = list with one (results, failure, A/B/A line, CAMB N_eff)
+                 per process; results = {point index: (vectors, seconds)}
+                 of scan_point; failure = None or the error text of the
+                 process.
+      context  = dict of the run facts: effect, family, bank, settings,
+                 inputs, precision, recorded, camb, null_line, threads,
+                 size and record.
+
     Returns:
       the exit status: 1 when the focused sample selects nothing, else 0.
 
     Raises:
       RuntimeError when a process failed or a point has no result.
+
+    Side effects:
+      writes the record and, beside it, the vectors (.npz); prints the
+      record.
     """
     effect = context["effect"]
     bank = context["bank"]
@@ -620,6 +758,7 @@ def summarize(
         vectors, times = results[index]
         for position, setting in enumerate(settings):
             difference = vectors[setting] - vectors[reference]
+            # @ is the matrix product: d^T C^-1 d, one number
             deltas[index, position] = float(difference @ precision @ difference)
             seconds[index, position] = times[setting]
     # Step 2: the selection (it reads only delta chi2)
@@ -679,6 +818,8 @@ def summarize(
         milliseconds = 1000.0 * seconds[:, position]
         time_text = "not timed"
         if np.isfinite(milliseconds).all():
+            # standard error of the mean: the sample standard deviation
+            # (ddof=1 divides by n - 1) over sqrt(n)
             error = float(np.std(milliseconds, ddof=1)) / np.sqrt(len(milliseconds))
             time_text = f"{np.mean(milliseconds):.1f} +- {error:.1f}"
         lines.append(f"| {row_name(setting)} | {role} | "
@@ -707,6 +848,8 @@ def summarize(
               f"{len(column) - failed} passed, {failed} failed · maximum "
               f"Δχ² {maximum_text} (limit {DELTA_CHI2_LIMIT:g})", flush=True)
     else:
+        # nothing passes: report the allowed candidate with the smallest
+        # largest delta chi2, and the point where that largest value sits
         allowed = candidates[candidates.index(lower_bound):]
         best_candidate = None
         best_maximum = float("inf")
@@ -730,7 +873,9 @@ def summarize(
     os.makedirs(os.path.dirname(record), exist_ok=True)
     with open(record, "w") as f:
         f.write(text)
-    # the vectors of every row, for later checks (not published)
+    # the vectors of every row, for later checks (not published): "ids",
+    # "deltas" (n_points, n_settings) and one "vectors_<row name>"
+    # (n_points, n_data) per setting
     arrays = {"ids": np.array([seed for seed, _ in points]), "deltas": deltas}
     for setting in settings:
         arrays["vectors_" + row_name(setting)] = np.vstack(
@@ -755,6 +900,25 @@ def dry_run(
 
     Every setting is timed after one untimed pass; the distances to the
     reference are printed. Nothing is written.
+
+    Arguments:
+      model       = the Cobaya model of the family.
+      like        = its likelihood object.
+      ci          = the project's compiled interface.
+      read_vector = zero-argument function returning the masked theory
+                    vector.
+
+      effect      = a key of EFFECTS.
+      point       = dict {sampled parameter name: value}, the first point
+                    of the sample.
+      settings    = list of every setting: the candidates, the reference,
+                    the finer reference.
+      production  = tuple, the likelihood's own setting.
+      precision   = (n_data, n_data) masked inverse covariance C^-1.
+
+    Raises:
+      AssertionError when the A/B/A check fails, or when the restored MCMC
+      setting does not give back the Cobaya vector bit for bit.
     """
     common = {"effect": effect, "like": like, "ci": ci, "read_vector": read_vector}
     start = time.perf_counter()
@@ -794,6 +958,8 @@ def install(
     Returns:
       0; prints every copied file.
     """
+    # the records of this script: .txt files whose first word is that of
+    # an effect (pk for pk_z and pk_k, lensing, fastpt)
     names = sorted(name for name in os.listdir(directory)
                    if name.endswith(".txt") and name.split("_")[0] in
                    ("pk", "lensing", "fastpt"))
@@ -817,6 +983,12 @@ def apply_selection(
     its "selected MCMC setting" line. No file of the repository is written
     (apply_selected_settings.apply_working).
 
+    Arguments:
+      record     = path of a focused record <effect>_<probe>_focused.txt.
+      yamls      = folder of the working copies of a test run (RUN/yamls).
+      change_log = path of the tab-separated log of the yaml changes, or
+                   None (no log).
+
     Returns:
       0.
 
@@ -825,6 +997,8 @@ def apply_selection(
     """
     from apply_selected_settings import apply_working
 
+    # the probe is the word before "_focused.txt"; the effect is all that
+    # precedes it (an effect name may hold underscores)
     name = os.path.basename(record)
     probe = name.split("_")[-2]
     effect = name[:-len(f"_{probe}_focused.txt")]
@@ -981,7 +1155,10 @@ def main():
             )
             return 0
 
-        # Step 4: this process's points: rank, rank + size, ...
+        # Step 4: this process's points: rank, rank + size, ... Every MPI
+        # process runs this same code; the stride hands each point to
+        # exactly one process (with 2 processes, rank 1 takes the indices
+        # 1, 3, 5, ...).
         try:
             for index in range(rank, len(points), size):
                 start = time.perf_counter()
@@ -1025,7 +1202,9 @@ def main():
             traceback.print_exc()
             failure = f"rank {rank}: {type(error).__name__}: {error}"
 
-    # Step 5: rank 0 scores, selects and writes the record
+    # Step 5: rank 0 scores, selects and writes the record. gather is a
+    # collective call: every process sends its tuple, rank 0 receives the
+    # list of all of them (in rank order) and the others receive None.
     gathered = [(local, failure, abba_line, n_eff)]
     if communicator is not None:
         gathered = communicator.gather(gathered[0], root=0)

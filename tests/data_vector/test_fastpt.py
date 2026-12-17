@@ -1,4 +1,21 @@
-"""CFASTPT and python FAST-PT: the one-loop galaxy-bias and TATT tables."""
+"""Compare CFASTPT and Python FAST-PT: the one-loop galaxy-bias and TATT tables.
+
+TATT intrinsic alignment and the one-loop galaxy bias need
+perturbation-theory integrals, computed by FAST-PT. Two codes compute
+them: CFASTPT, in C (IA_code: 0, the default of every likelihood), and
+the Python FAST-PT theory block (IA_code: 1), which serves as an
+independent check of the C code. Tests 16-18 score Python FAST-PT
+against CFASTPT at 30 points (the comment block below gives the
+details).
+
+A failure prints the table of the points and the largest delta chi2:
+the two codes no longer give the same likelihood. The runs at
+FASTPT_HIGH_SETTINGS are reported only.
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest ./projects/roman_real/tests/data_vector/test_fastpt.py
+"""
 
 import os
 
@@ -34,6 +51,8 @@ import cocoa_test_utils as u
 # The shared factories (cosmolike_core/shared_test_units/suites.py) build
 # the classes; assigning each return value to the usual module-level
 # name is what makes pytest collect it here, under the original test class names.
+# Each case is (method name, test number, example, report label); the
+# label stops before the IA model, which the factory appends.
 TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
     u,
     name="TestCfastptVsFastptSweep",
@@ -60,16 +79,4 @@ TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
 )
 
 
-# Advisory checks NL1-NL2: Halofit vs EuclidEmulator2.
-#
-# The likelihood can source the nonlinear matter power from CAMB's
-# Halofit class, here HMCode2020 (halofit_version: mead2020;
-# non_linear_emul: 2, the frozen contract's setting) or from
-# EuclidEmulator2 (non_linear_emul: 1). Each check evaluates its data
-# vector with both at ten fixed cosmologies across the omegam/ns/As
-# space (NONLINEAR_COMPARISON_POINTS; every other parameter stays at the
-# frozen fiducial) and reports, at each cosmology, the chi2 of the
-# Halofit vector against the EE2 vector (delta^T C^-1 delta; the EE2
-# vector is that cosmology's fiducial, so the baseline is zero by
-# construction).
-#
+# The Halofit-vs-EuclidEmulator2 checks NL1-NL2 are in test_matter_power.py.

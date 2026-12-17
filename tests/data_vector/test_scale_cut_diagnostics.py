@@ -2,11 +2,30 @@
 
 The notebook diagnostics of arXiv:2011.06469: dlnC_ss/dlnk,
 dlnxi_pm/dlnk and the response functions rf_C_ss and rf_xi, computed by
-the batch engines of cosmo2D_scuts.c. The low multipoles of ELL (l <= 20)
-keep the low-l branch of rf_C_ss under test, where a k underflow would
-call exit(1). On the frozen TATT cosmic-shear fiducial: every overload
-is finite, scalar and array overloads agree, and the response functions
-lie in [0, 1] and grow with the cutoff.
+the batch engines of cosmo2D_scuts.c. A response function is the
+fraction of a shear spectrum (or correlation function) that comes from
+wavenumbers below a cutoff k. Each function has two overloads: a scalar
+one (one k, one l or angular bin, one bin pair) and an array one (all
+at once). The low multipoles of ELL (l <= 20) keep the low-l branch of
+rf_C_ss under test, where a k underflow would call exit(1). On the
+frozen TATT cosmic-shear fiducial: every overload is finite, scalar and
+array overloads agree, and the response functions lie in [0, 1] and
+grow with the cutoff.
+
+Why: the notebooks choose scale cuts from these functions. A failure
+names the function whose overloads disagree, or whose values are not
+finite or leave [0, 1].
+
+Run from the Cocoa/ folder (start_cocoa.sh sourced):
+
+    python -m pytest -s -v \\
+        ./projects/roman_real/tests/data_vector/test_scale_cut_diagnostics.py
+
+Started as a script, the file draws the response figure instead:
+--plot FIGURE.png evaluates the model and saves the figure with its
+arrays in FIGURE.npz (--samples N log-spaced wavenumbers, 497 by
+default); --redraw FIGURE.png draws it again from FIGURE.npz, without a
+model.
 """
 import os
 from pathlib import Path
@@ -69,6 +88,9 @@ def test_dlnC_ss_dlnk(shear_state):
     """dlnC_ss/dlnk: finite, and the scalar call matches the array entry.
 
     The array overload returns (EE, BB) cubes indexed [k, l, ni, nj].
+
+    Arguments:
+      shear_state = the compiled interface at the fiducial (fixture).
     """
     ci = shear_state
     (EE, BB) = ci.dlnC_ss_dlnk_tomo_limber(k=KK, l=ELL)
@@ -94,7 +116,11 @@ def test_dlnC_ss_dlnk(shear_state):
 
 def test_rf_C_ss(shear_state):
     """rf_C_ss: finite, inside [0, 1] up to quadrature slack, growing
-    with the cutoff, and scalar-equal to the array entry at l = 3."""
+    with the cutoff, and scalar-equal to the array entry at l = 3.
+
+    Arguments:
+      shear_state = the compiled interface at the fiducial (fixture).
+    """
     ci = shear_state
     (EE, tmp) = ci.rf_C_ss_tomo_limber(k=KK, l=ELL)
     EE = np.asarray(EE)
@@ -117,7 +143,11 @@ def test_rf_C_ss(shear_state):
 
 
 def test_dlnxi_dlnk(shear_state):
-    """dlnxi_pm/dlnk: finite, and the scalar call matches the array row."""
+    """dlnxi_pm/dlnk: finite, and the scalar call matches the array row.
+
+    Arguments:
+      shear_state = the compiled interface at the fiducial (fixture).
+    """
     ci = shear_state
     (XP, XM) = ci.dlnxi_dlnk_pm_tomo_limber(k=KK)
     XP, XM = np.asarray(XP), np.asarray(XM)
@@ -137,7 +167,11 @@ def test_dlnxi_dlnk(shear_state):
 
 def test_rf_xi(shear_state):
     """rf_xi: finite, inside [0, 1] up to slack, and scalar-equal to the
-    array entry [k, theta bin, ni, nj]."""
+    array entry [k, theta bin, ni, nj].
+
+    Arguments:
+      shear_state = the compiled interface at the fiducial (fixture).
+    """
     ci = shear_state
     (XP, XM) = ci.rf_xi_tomo_limber(k=KK[:2])
     XP, XM = np.asarray(XP), np.asarray(XM)
@@ -160,6 +194,11 @@ def test_rf_xi(shear_state):
         XM[0, 5, 0, 1],
         rtol=RTOL,
     )
+
+
+# Started as a script: the --plot / --redraw figure command of the
+# module docstring. pytest imports the module instead, so this block
+# stays idle under pytest.
 if "__main__" == __name__:
     from shared_test_units.figures import shear_response_main
     shear_response_main(u=u)
