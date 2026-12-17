@@ -41,6 +41,12 @@ from shared_test_units import readme_tables_grids as grids
 from shared_test_units import readme_tables_native as native
 from shared_test_units import readme_tables_nonlimber as nonlimber
 from shared_test_units import readme_tables_w0wa_fom as w0wa_fom
+from shared_test_units import readme_tables_check_grids as check_grids
+
+# The project's binding of the quadratic-bias study, in this folder (the
+# first entry of the import path when the driver runs as a script); its
+# study object and caps give the values of the check-values table.
+import nonlimber_bias
 
 PROJECT_DIR = os.path.dirname(TESTS_DIR)
 # The producers, relative to the Cocoa folder.
@@ -142,6 +148,12 @@ TABLES = (
     Table("recommended_settings", native.table_recommended_settings, RECOMMENDATIONS),
     Table("native_integration", native.table_native_integration),
     Table("nonlimber_recommended", nonlimber.table_recommended_nonlimber),
+    # The project's values of the settings that the shared tables of the
+    # quadratic-bias study name by role (study cap, example's cap, ...).
+    Table("nonlimber_check_values", check_grids.table_project_values,
+          {"study": nonlimber_bias.study,
+           "example_cap": nonlimber_bias.selected_cap(),
+           "scan_caps": nonlimber_bias.SCAN_REFERENCE_CAPS}),
     Table("limber_every_multipole", nonlimber.table_limber_everywhere),
     Table("nonlimber_settings_scan", nonlimber.table_settings_scan),
     Table("joint_refinement", nonlimber.table_joint_refinement),
@@ -164,7 +176,7 @@ TABLES = (
     Table("native_w0wa", w0wa_fom.table_native_w0wa, {"reference_rows": True}),
     Table("w0wa_scan_settings", w0wa_fom.table_w0wa_scan_settings),
     Table("w0wa_selected", w0wa_fom.table_w0wa_selected,
-          {"candidate_table": 20}),
+          {"candidate_table": 21}),
     Table("emul2_caps", w0wa_fom.table_emul2_caps),
     Table("emul2_distances", w0wa_fom.table_emul2_distances),
     # The ladder-fixed rows list the settings every rung of the FoM ladder
