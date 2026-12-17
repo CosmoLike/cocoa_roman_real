@@ -130,7 +130,7 @@ python -m pytest -s -v projects/roman_real/tests/data_vector/test_emul2.py \
 
 The emulator repository tests CMB temperature and polarization spectra
 against CAMB using the cropped Planck likelihood.
-[Run the CMB spectrum comparison](https://github.com/SBU-COSMOLIKE/emulators_code/blob/main/test/README.md).
+Run the CMB spectrum comparison (`test/README.md` in the emulators_code repository).
 
 ## Slower numerical checks <a name="slower_checks"></a>
 
