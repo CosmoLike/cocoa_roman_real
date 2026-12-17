@@ -44,21 +44,12 @@ if "__main__" == __name__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cocoa_test_utils as u
 
-# RTOL: the scalar and array overloads run the same batch engines, so
-# they agree to rounding.
-KK = np.array([
-    0.05,
-    0.2,
-    1.0,
-])       # wavenumbers in (Mpc/h)^-1
-ELL = np.array([
-    3.0,
-    10.0,
-    100.0,
-    1000.0,
-])  # two multipoles on the low-l branch (l <= 20), which must stay finite
-RTOL = 1e-10
-
+from shared_test_units.scale_cut_suite import (
+    build_rf_xi_test,
+    test_dlnC_ss_dlnk,
+    test_dlnxi_dlnk,
+    test_rf_C_ss,
+)
 
 @pytest.fixture(scope="module")
 def shear_state():
@@ -84,116 +75,7 @@ def shear_state():
     return ci
 
 
-def test_dlnC_ss_dlnk(shear_state):
-    """dlnC_ss/dlnk: finite, and the scalar call matches the array entry.
-
-    The array overload returns (EE, BB) cubes indexed [k, l, ni, nj].
-
-    Arguments:
-      shear_state = the compiled interface at the fiducial (fixture).
-    """
-    ci = shear_state
-    (EE, BB) = ci.dlnC_ss_dlnk_tomo_limber(k=KK, l=ELL)
-    EE, BB = np.asarray(EE), np.asarray(BB)
-    assert np.isfinite(EE).all() and np.isfinite(BB).all()
-    (ee, bb) = ci.dlnC_ss_dlnk_tomo_limber(
-        k=float(KK[1]),
-        l=float(ELL[2]),
-        ni=0,
-        nj=1,
-    )
-    assert np.isclose(
-        ee,
-        EE[1, 2, 0, 1],
-        rtol=RTOL,
-    )
-    assert np.isclose(
-        bb,
-        BB[1, 2, 0, 1],
-        rtol=RTOL,
-    )
-
-
-def test_rf_C_ss(shear_state):
-    """rf_C_ss: finite, inside [0, 1] up to quadrature slack, growing
-    with the cutoff, and scalar-equal to the array entry at l = 3.
-
-    Arguments:
-      shear_state = the compiled interface at the fiducial (fixture).
-    """
-    ci = shear_state
-    (EE, tmp) = ci.rf_C_ss_tomo_limber(k=KK, l=ELL)
-    EE = np.asarray(EE)
-    assert np.isfinite(EE).all()
-    # a normalized cumulative fraction, monotone in the cutoff
-    assert (-1e-6 < EE).all() and (EE < 1.0 + 1e-2).all()
-    filled = 1e-12 < np.abs(EE[-1])
-    assert (EE[-1][filled] >= EE[0][filled] - 1e-6).all()
-    (ee, bb) = ci.rf_C_ss_tomo_limber(
-        k=float(KK[1]),
-        l=float(ELL[0]),
-        ni=0,
-        nj=1,
-    )  # l = 3: a point on the low-l branch (l <= 20)
-    assert np.isclose(
-        ee,
-        EE[1, 0, 0, 1],
-        rtol=RTOL,
-    )
-
-
-def test_dlnxi_dlnk(shear_state):
-    """dlnxi_pm/dlnk: finite, and the scalar call matches the array row.
-
-    Arguments:
-      shear_state = the compiled interface at the fiducial (fixture).
-    """
-    ci = shear_state
-    (XP, XM) = ci.dlnxi_dlnk_pm_tomo_limber(k=KK)
-    XP, XM = np.asarray(XP), np.asarray(XM)
-    assert np.isfinite(XP).all() and np.isfinite(XM).all()
-    (xp, xm) = ci.dlnxi_dlnk_pm_tomo_limber(k=float(KK[1]))
-    assert np.allclose(
-        np.asarray(xp),
-        XP[1],
-        rtol=RTOL,
-    )
-    assert np.allclose(
-        np.asarray(xm),
-        XM[1],
-        rtol=RTOL,
-    )
-
-
-def test_rf_xi(shear_state):
-    """rf_xi: finite, inside [0, 1] up to slack, and scalar-equal to the
-    array entry [k, theta bin, ni, nj].
-
-    Arguments:
-      shear_state = the compiled interface at the fiducial (fixture).
-    """
-    ci = shear_state
-    (XP, XM) = ci.rf_xi_tomo_limber(k=KK[:2])
-    XP, XM = np.asarray(XP), np.asarray(XM)
-    assert np.isfinite(XP).all() and np.isfinite(XM).all()
-    assert (-1e-6 < XP).all() and (XP < 1.0 + 1e-2).all()
-    assert (-1e-6 < XM).all() and (XM < 1.0 + 1e-2).all()
-    (xp, xm) = ci.rf_xi_tomo_limber(
-        k=float(KK[0]),
-        nt=5,
-        ni=0,
-        nj=1,
-    )
-    assert np.isclose(
-        xp,
-        XP[0, 5, 0, 1],
-        rtol=RTOL,
-    )
-    assert np.isclose(
-        xm,
-        XM[0, 5, 0, 1],
-        rtol=RTOL,
-    )
+test_rf_xi = build_rf_xi_test(check_xm_bounds=True)
 
 
 # Started as a script: the --plot / --redraw figure command of the
