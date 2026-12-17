@@ -1,5 +1,13 @@
 """Select the numerical settings of the roman_real w0wa MCMC examples by golden rule 1.
 
+How to read this file
+---------------------
+Start with ProjectW0waAccuracy for Roman's multipole limits and
+reference files. Follow the inherited candidates and lcdm_twin_values
+methods in w0wa_accuracy.py. The timing comparison fixes w and w0pwa
+to −1 for the ΛCDM point and retains the other sampled coordinates.
+The provenance record lists the code and data behind the measurement.
+
 The w0wa examples are mcmc/EXAMPLE_MCMC3.yaml (cosmic shear) and
 EXAMPLE_MCMC4.yaml (3x2pt); the script reads their baseline copies in
 tests/baseline_yamls/mcmc/. A fixed candidate ladder (candidates()) runs
@@ -262,175 +270,11 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
     THREE_POINT_ROOT = THREE_POINT_ROOT
     WORK = WORK
 
-    def candidates(self, info, like, probe, lcdm_path=None):
-        """Build the candidate ladder and the finer reference setting.
 
-        The ladder raises the controls cumulatively: base (the LCDM example's
-        controls), zero_early_exit and cap400 (3x2pt only), camb2, high. "high" is
-        the stability reference; "finer" raises kmax, the per-probe integration
-        accuracy and CAMB once more, and every candidate is scored against it.
-
-        Arguments:
-          info      = Cobaya input from configuration().
-          like      = likelihood name from configuration().
-          probe     = 'shear' or '3x2pt'.
-          lcdm_path = the --lcdm-example yaml, or None (lcdm_example()).
-
-        Returns:
-          (ladder, finer): ladder = list of (name, setting) pairs in the order
-          above, setting = {'likelihood': dict, 'camb': dict}; finer = the
-          reference setting.
-        """
-        return super().candidates(info, like, probe, lcdm_path)
-
-    def lcdm_twin_values(self, probe, info, path=None):
-        """Return the fixed values that turn a w0wa point into its LCDM twin.
-
-        The LCDM timing rows are the focused w0wa rows with every coordinate
-        that the w0wa example samples and the LCDM example fixes set to the
-        LCDM value (for the roman_real examples w = -1 and w0pwa = -1, that is
-        w0 = -1 and wa = 0). The names come from the two yamls, so another
-        dark-energy model needs only its own LCDM example (--lcdm-example).
-
-        Arguments:
-          probe = 'shear' or '3x2pt'.
-          info  = Cobaya input of the w0wa example (configuration()).
-          path  = the --lcdm-example yaml, or None (lcdm_example()).
-
-        Returns:
-          {name: value} of the coordinates to fix.
-
-        Raises:
-          ValueError when the LCDM example fixes none of the w0wa sampled names.
-        """
-        return super().lcdm_twin_values(probe, info, path)
-
-    def verify_lcdm_start(self, probe, path=None):
-        """Check that the LCDM example still holds the first candidate's controls.
-
-        The ladder starts at the LCDM example's CosmoLike controls
-        (lcdm_start_controls, read from the example) and at LCDM_CAMB, written
-        in this file. When the LCDM example (EXAMPLE_MCMC1 shear, EXAMPLE_MCMC2
-        3x2pt) changes its CAMB settings, the ladder no longer starts where the
-        LCDM examples run, so the script stops.
-
-        Arguments:
-          probe = 'shear' or '3x2pt'.
-          path  = the --lcdm-example yaml, or None (lcdm_example()).
-
-        Returns:
-          {'source': yaml path, 'native': CosmoLike controls with lmax,
-          'CAMB': LCDM_CAMB}, printed by --dry-run.
-
-        Raises:
-          ValueError naming the first control that differs.
-        """
-        return super().verify_lcdm_start(probe, path)
-
-    def provenance(self, probe, info, ladder, finer):
-        """Fingerprint every file and setting that can change the numbers.
-
-        The record lists the SHA-256 digest of every source file of the
-        project, CosmoLike, Cobaya, CAMB and the roman_real data, build products
-        and caches excluded (BUILD_SUFFIXES, .git, build/, __pycache__).
-
-        The project yamls go to a separate 'raw_sources' entry:
-        computation_identity() drops it, so editing a yaml comment does not
-        void the recorded times, while 'prior_physics_sha256' still catches a
-        change of priors or physics. The candidate hashes and the thread counts
-        complete the record.
-
-        Arguments:
-          probe  = 'shear' or '3x2pt'.
-          info   = Cobaya input (not read; kept for the call signature).
-          ladder = (name, setting) pairs from candidates().
-          finer  = the finer reference setting.
-
-        Returns:
-          {'raw_sources': {path: digest}, 'files': {path: digest},
-           'prior_physics_sha256', 'candidates', 'finer', 'omp_threads',
-           'blas_threads'}, paths relative to COCOA.
-
-        Raises:
-          ValueError when a source folder is missing or holds no files.
-        """
-        return super().provenance(probe, info, ladder, finer)
-
-
+# The project supplies the survey inputs once. Other scripts import this
+# instance and call accuracy_driver.configuration(probe), for example.
+# Python supplies the instance as self, so a call uses this survey's settings.
 accuracy_driver = ProjectW0waAccuracy()
-
-# Each name below is a method bound to this project's driver. Importers
-# use these functions for scoring, plots and covariance profiles without
-# constructing another model or repeating the selection code.
-digest = accuracy_driver.digest
-canonical = accuracy_driver.canonical
-dependencies = accuracy_driver.dependencies
-configuration = accuracy_driver.configuration
-lcdm_start_controls = accuracy_driver.lcdm_start_controls
-candidates = accuracy_driver.candidates
-camb_theory_options = accuracy_driver.camb_theory_options
-lcdm_example = accuracy_driver.lcdm_example
-lcdm_twin_values = accuracy_driver.lcdm_twin_values
-verify_lcdm_start = accuracy_driver.verify_lcdm_start
-bank = accuracy_driver.bank
-provenance = accuracy_driver.provenance
-computation_identity = accuracy_driver.computation_identity
-_check_worker_places = accuracy_driver._check_worker_places
-worker = accuracy_driver.worker
-evaluate = accuracy_driver.evaluate
-evaluate_all = accuracy_driver.evaluate_all
-_row_cost = accuracy_driver._row_cost
-evaluate_all_rows = accuracy_driver.evaluate_all_rows
-distances = accuracy_driver.distances
-stored_references = accuracy_driver.stored_references
-reused_reference = accuracy_driver.reused_reference
-reference_result = accuracy_driver.reference_result
-preflight_jobs = accuracy_driver.preflight_jobs
-_validate_preflight_readback = accuracy_driver._validate_preflight_readback
-preflight_results = accuracy_driver.preflight_results
-run_preflight = accuracy_driver.run_preflight
-validate_production = accuracy_driver.validate_production
-selection_differences = accuracy_driver.selection_differences
-provenance_support = accuracy_driver.provenance_support
-committed = accuracy_driver.committed
-warn_if_uncommitted = accuracy_driver.warn_if_uncommitted
-receipt_problem = accuracy_driver.receipt_problem
-paired_owners = accuracy_driver.paired_owners
-evaluate_pairs = accuracy_driver.evaluate_pairs
-run_retime = accuracy_driver.run_retime
-paired_timing_path = accuracy_driver.paired_timing_path
-read_paired_timings = accuracy_driver.read_paired_timings
-timing_problem = accuracy_driver.timing_problem
-affordable = accuracy_driver.affordable
-median_gain = accuracy_driver.median_gain
-select = accuracy_driver.select
-postprocessing = accuracy_driver.postprocessing
-native_helpers = accuracy_driver.native_helpers
-post_rung = accuracy_driver.post_rung
-set_integration = accuracy_driver.set_integration
-nonlimber_controls = accuracy_driver.nonlimber_controls
-selected_post_line = accuracy_driver.selected_post_line
-lcdm_post_record_values = accuracy_driver.lcdm_post_record_values
-lcdm_post_floor = accuracy_driver.lcdm_post_floor
-lcdm_floor_problems = accuracy_driver.lcdm_floor_problems
-cosmolike_post_settings = accuracy_driver.cosmolike_post_settings
-cosmolike_post_choice = accuracy_driver.cosmolike_post_choice
-cosmolike_post_rows = accuracy_driver.cosmolike_post_rows
-cosmolike_post_pick = accuracy_driver.cosmolike_post_pick
-cosmolike_post_reselect = accuracy_driver.cosmolike_post_reselect
-cosmolike_post_scan = accuracy_driver.cosmolike_post_scan
-cosmolike_post_lines = accuracy_driver.cosmolike_post_lines
-lcdm_record = accuracy_driver.lcdm_record
-control_label = accuracy_driver.control_label
-figure_helpers = accuracy_driver.figure_helpers
-record_labels = accuracy_driver.record_labels
-record_planes = accuracy_driver.record_planes
-record_point_values = accuracy_driver.record_point_values
-saved_record_contours = accuracy_driver.saved_record_contours
-plot_records = accuracy_driver.plot_records
-record_contours = accuracy_driver.record_contours
-contours = accuracy_driver.contours
-main = accuracy_driver.main
 
 
 # pytest collects functions with a test_ prefix. These short functions
@@ -511,4 +355,4 @@ test_yaml.__test__ = False
 test_input.__test__ = False
 
 if __name__ == '__main__':
-    main()
+    accuracy_driver.main()

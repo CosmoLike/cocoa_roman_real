@@ -16,7 +16,7 @@ from shared_test_units.w0wa_scoring import table1_setting
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
-from projects.roman_real.tests.data_vector import test_w0wa_accuracy as accuracy
+from projects.roman_real.tests.data_vector.test_w0wa_accuracy import accuracy_driver as accuracy
 
 
 # Both source records and their combined setting are pinned because the
