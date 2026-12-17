@@ -213,7 +213,8 @@ check env PYTHONPATH="${PWD}/${CORE_DIR:?}:${PYTHONPATH:-}" \
   -p no:cacheprovider \
   "${CORE_DIR:?}/shared_test_units/tests/test_fisher_and_nonlimber.py" \
   "${UNITS:?}" "${STORE_UNITS:?}" \
-  "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment"
+  "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment" \
+  "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_table1_reference_covers_postprocessing_caps"
 
 for PROBE in shear 3x2pt; do
 

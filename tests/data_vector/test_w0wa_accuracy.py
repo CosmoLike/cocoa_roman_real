@@ -3,8 +3,8 @@
 How to read this file
 ---------------------
 Start with ProjectW0waAccuracy for Roman's multipole limits and
-reference files. Follow the inherited candidates and lcdm_twin_values
-methods in w0wa_accuracy.py. The timing comparison fixes w and w0pwa
+reference files. Its candidates method extends the reference in
+w0wa_accuracy.py. The timing comparison fixes w and w0pwa
 to −1 for the ΛCDM point and retains the other sampled coordinates.
 The provenance record lists the code and data behind the measurement.
 
@@ -270,6 +270,18 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
     THREE_POINT_ROOT = THREE_POINT_ROOT
     WORK = WORK
 
+    def candidates(self, info, like, probe, lcdm_path=None):
+        """Cover the full Roman postprocessing scan in the scoring reference."""
+        ladder, finer = super().candidates(info, like, probe, lcdm_path)
+        if "3x2pt" == probe:
+            # Table 1 scores the selected row against this same reference.
+            # Keep all candidate caps intact, including the cap-400 trial.
+            controls = finer["likelihood"]
+            controls["lmax_nonlimber"] = max(
+                controls["lmax_nonlimber"], max(self.POST_NONLIMBER_CAPS)
+            )
+        return ladder, finer
+
 
 # The project supplies the survey inputs once. Other scripts import this
 # instance and call accuracy_driver.configuration(probe), for example.
@@ -347,6 +359,28 @@ def test_cosmolike_post_choice_nonlimber():
 def test_cosmolike_post_settings_nonlimber_caps():
     """Check which multipole caps enter the postprocessing comparison."""
     return accuracy_driver.test_cosmolike_post_settings_nonlimber_caps()
+
+
+def test_table1_reference_covers_postprocessing_caps():
+    """Every eligible Roman 3x2pt row must fit inside Table 1's reference."""
+    for probe in ("shear", "3x2pt"):
+        info, like = accuracy_driver.configuration(probe)
+        ladder, finer = accuracy_driver.candidates(info, like, probe)
+        high = dict(ladder)["high"]["likelihood"]
+        target = finer["likelihood"]
+        if "shear" == probe:
+            assert high["lmax_nonlimber"] == target["lmax_nonlimber"]
+            continue
+
+        # The cap-400 candidate remains a separate measurement. The finer
+        # prediction must also cover the combined integration and cap rows.
+        assert 400 == high["lmax_nonlimber"]
+        scan = accuracy_driver.cosmolike_post_settings(info, like, probe, finer)
+        assert scan["nonlimber_combined"]
+        for _, row in scan["nonlimber_combined"]:
+            assert row["likelihood"]["lmax_nonlimber"] <= target["lmax_nonlimber"]
+        assert 0 == target["nonlimber_tolerance_gg"]
+        assert 0 == target["nonlimber_tolerance_gs"]
 
 
 # The two path readers also start with test_. They take a filename,

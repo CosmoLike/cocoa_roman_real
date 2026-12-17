@@ -812,6 +812,7 @@ if begin_stage 0 "checks"; then
     "${CORE_DIR:?}/shared_test_units/tests/test_emulator_and_native.py" \
     "${DATA_VECTOR_DIR:?}/test_stage2_selected_controls.py" \
     "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_evaluate_worker_environment" \
+    "${DATA_VECTOR_DIR:?}/test_w0wa_accuracy.py::test_table1_reference_covers_postprocessing_caps" \
     "${CORE_DIR:?}/shared_test_units/tests/test_reference_and_output.py" \
     || { error "STEP FAILED: unit_tests"; return 1; }
 
