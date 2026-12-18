@@ -3,7 +3,7 @@
 With include_halo_IA = 1 the Limber ss and gs engines replace the NLA
 intrinsic-alignment legs by the halo model of Fortuna et al. 2021 (a
 2-halo term with the red-central fraction and a satellite 1-halo term).
-The halo.c IA tables have numerical knobs (halo_ia_na, the mass nodes and
+The halo_ia.c IA tables have numerical knobs (halo_ia_na, the mass nodes and
 k step on high_def_integration) and a physics truncation halo_ia_lmax.
 Each arm builds the saved model in its own worker process and sets the
 knobs with ci.init_accuracy_boost, so the CAMB inputs stay the same.

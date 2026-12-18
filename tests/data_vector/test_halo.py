@@ -2,7 +2,7 @@
 
 halo.c computes the halo mass function and bias (Tinker et al. 2010),
 concentrations (Bhattacharya et al. 2013), NFW profiles, the HOD integrals
-and the spectra p_gm and p_gg; cosmolike/halo_wrapper.cpp exposes each under
+and the spectra p_gm and p_gg; cosmolike/halo_model/halo_wrapper.cpp exposes each under
 its halo.c name. Units are halo.c code units (k in (c/H0)^-1, spectra in
 (c/H0)^3, masses in M_sun/h). On the frozen cosmic-shear fiducial with the
 pinned HOD parameters:
@@ -67,8 +67,8 @@ slow = pytest.mark.skipif(
 
 # Constants of halo.c and structs.c the independent recomputations
 # below need (mirrored: the C code has no binding for them).
-DELTA_C = 1.686         # halo.c delta_c: linear collapse threshold
-TINKER_DELTA = 200.0    # halo.c Delta: halo overdensity / mean density
+DELTA_C = 1.686         # halo_shared.h delta_c: linear collapse threshold
+TINKER_DELTA = 200.0    # halo_shared.h Delta: halo overdensity / mean density
 HALO_M_MIN = 1.0e4      # structs.c limits.halo_m[RANGE_MIN] in M_sun/h
 HALO_M_MAX = 1.0e17     # structs.c limits.halo_m_max in M_sun/h
 COVERH0 = 2997.92458    # structs.c cosmology.coverH0 = c/H0 in Mpc/h

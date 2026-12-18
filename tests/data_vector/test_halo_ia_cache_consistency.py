@@ -1,6 +1,6 @@
 """Unit test: halo-model IA cache invalidation (the IA parameter ladder).
 
-The halo-model IA tables (ia_tables in halo.c: S_dI, S_II and f_rc(a))
+The halo-model IA tables (ia_tables in halo_ia.c: S_dI, S_II and f_rc(a))
 refill on the cosmology, Ntable, random_ia_halo and the source n(z) and
 photo-z tags. The model is the frozen NLA example2 3x2pt with Limber gs,
 perturbative bias and include_halo_IA = 1. The ladder moves one sector per

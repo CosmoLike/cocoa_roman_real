@@ -1,6 +1,6 @@
 """Unit tests 20-21: race and thread-count checks of the halo-model IA.
 
-halo.c fills the halo-model IA tables in OpenMP loops and the C_l engines
+halo_ia.c fills the halo-model IA tables in OpenMP loops and the C_l engines
 read them in parallel regions. Correct code gives the same bits for every
 run and thread count, so both checks are bitwise. The state is the frozen
 NLA 3x2pt model with Limber gs, perturbative bias and the halo-IA fiducial
