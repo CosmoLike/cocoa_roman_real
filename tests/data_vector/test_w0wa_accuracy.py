@@ -238,6 +238,7 @@ class ProjectW0waAccuracy(W0waAccuracyDriver):
 
     BROAD_SEED_REPLACEMENTS = True
     DATA_NAME = 'roman_real'
+    CLUSTER_FREE_BUILD = True  # interface/MakefileCosmolike omits cluster kernels
     LMAX_BY_PROBE = {'shear': 75000, '3x2pt': 100000}
     EXTRA_READBACK_KEYS = ()
     IA_MODEL = 0
