@@ -369,6 +369,12 @@ def run_worker(
         out_path = os.path.join(tmp, "result.npz")
         environment = dict(os.environ)
         environment["OMP_NUM_THREADS"] = threads
+        environment["COCOA_TEST_OMP_THREADS"] = threads
+        # Only the one-thread reference may start without a parallel team.
+        if "threads" == mode and "1" == threads:
+            environment["COCOA_ACCURACY_ONLY_SINGLE_THREAD"] = "1"
+        else:
+            environment.pop("COCOA_ACCURACY_ONLY_SINGLE_THREAD", None)
         completed = worker_process.run_worker(
             [
                 sys.executable,
