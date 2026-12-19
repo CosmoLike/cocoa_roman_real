@@ -145,10 +145,6 @@ python -m pytest -s -v projects/roman_real/tests/data_vector/test_emul2.py \
   -k test_emul2_runtime_providers
 ```
 
-The emulator repository tests CMB temperature and polarization spectra
-against CAMB using the cropped Planck likelihood.
-Run the CMB spectrum comparison (`test/README.md` in the emulators_code repository).
-
 ## Slower numerical checks <a name="slower_checks"></a>
 
 The data-vector guide gives three slower numerical checks their own

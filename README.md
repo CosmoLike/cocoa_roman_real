@@ -38,6 +38,13 @@
     4. [FAQ: Which priors does EuclidEmulator2 need?](#ee2_priors)
 
 ## Running Cosmolike projects (Basic instructions) <a name="roman_running_cosmolike_projects"></a> 
+The likelihood class YAMLs set `skip_unused_cb_power: false` to keep the
+linear cold-matter and baryon spectrum $`P_{cb}`$ available to notebook
+and direct halo calls. An optical-only sampler without HOD galaxy power
+or halo-model intrinsic alignments may set `skip_unused_cb_power: true`
+in its likelihood block to omit that unused table. HOD and halo-alignment
+models still request $`P_{cb}`$ when they need it.
+
 
 From `Cocoa/Readme` instructions:
 
@@ -446,7 +453,7 @@ See [Before the large MPI examples](#emul_large_mpi) first.
 
 The number of steps per MPI worker is $n_{\rm sw} =  {\rm maxfeval}/n_{\rm w}$,
 with the number of walkers being $n_{\rm w}={\rm max}(3n_{\rm params},n_{\rm MPI})$.
-For proper convergence, each walker should traverse 50 times the autocorrelation length ($\tau$),
+For proper convergence, each walker should traverse 50 times the autocorrelation length ($`\tau`$),
 which is provided in the header of the output chain file. A reasonable rule of thumb is to assume
 $\tau > 200$ and therefore set ${\rm maxfeval} > 10,000 \times n_{\rm w}$.
 Finally, the script sets burn-in (per walker) at $5 \times \tau$.
@@ -1242,7 +1249,7 @@ which is much narrower than the
 > [!Warning]
 > Outside this box, EuclidEmulator2 raises an error. With Cobaya's default
 > `stop_at_error: False`, the point gets zero likelihood and no message
-> appears at the default log level. The box then acts as a hidden prior that
+> appears at the default log level. The box then is a hidden prior that
 > cuts the posterior at its edges. Keep the fiducial model well inside the
 > box, so that Fisher derivatives and test draws around it stay inside too.
 
