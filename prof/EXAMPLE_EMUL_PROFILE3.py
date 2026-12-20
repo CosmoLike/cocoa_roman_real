@@ -99,7 +99,7 @@ parser.add_argument(
     help="Name of the Output File",
     nargs='?',
     const=1,
-    default="./projects/example/",
+    default="./projects/roman_real/",
 )
 parser.add_argument(
     "--outroot",
@@ -788,7 +788,7 @@ if '__main__' == __name__:
         # (a chain covmat, path relative to --root) or the prior, with which
         # the grid half-width is capped at 1 sigma -------------------------
         if args.cov is None:
-          cov = model.prior.covmat(ignore_external=False) # cov from prior
+          cov = model.prior.covmat(ignore_external=True) # cov from prior
           factor = min(1.0, args.factor)
         else:
           cov_path = os.path.join(args.root, args.cov)
@@ -864,25 +864,19 @@ if '__main__' == __name__:
             if (stop[i] > bounds0[i][1]):
               stop[i] = bounds0[i][1]
 
-        # the grid is centered on the minimum with the clipped range's
-        # half-width; an even number of points, plus the minimum's own value
-        # inserted in the middle (index numpts//2)
-        half_range = (stop[profile_index] - start[profile_index]) / 2.0
-       
+        # Split the clipped interval at the minimum so both endpoints
+        # stay inside the prior bounds.
         numpts = args.numpts-1 if 1 == args.numpts%2 else args.numpts
-      
-        param  = np.linspace(
-            start = x0[profile_index] - half_range,
-            stop  = x0[profile_index] + half_range,
-            num = numpts,
-        )
-        numpts=numpts+1
-        param = np.insert(
-            param,
-            numpts//2,
-            x0[profile_index],
-        )
-        
+        half_count = numpts//2
+        left = np.linspace(
+            start[profile_index], x0[profile_index], half_count+1,
+        )[:-1]
+        right = np.linspace(
+            x0[profile_index], stop[profile_index], half_count+1,
+        )[1:]
+        param = np.concatenate((left, [x0[profile_index]], right))
+        numpts = len(param)
+
         # 4th: print the profiled parameter and its grid ---------------------
         print(
             f"nstw (evals/Temp/walkers)={args.nstw}, "

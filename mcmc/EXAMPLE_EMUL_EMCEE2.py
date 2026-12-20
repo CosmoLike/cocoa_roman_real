@@ -79,6 +79,15 @@ from schwimmbad import MPIPool
 # ------------------------------------------------------------------------------
 parser = argparse.ArgumentParser(prog='EXAMPLE_EMUL_EMCEE')
 
+def parse_progress(value):
+    choice = value.lower()
+    if choice in ("true", "1"):
+        return True
+    if choice in ("false", "0"):
+        return False
+    raise argparse.ArgumentTypeError("--progress needs true or false")
+
+
 parser.add_argument(
     "--maxfeval",
     dest="maxfeval",
@@ -94,7 +103,7 @@ parser.add_argument(
     help="Name of the Output File",
     nargs='?',
     const=1,
-    default="./projects/example/",
+    default="./projects/roman_real/",
 )
 parser.add_argument(
     "--outroot",
@@ -109,7 +118,8 @@ parser.add_argument(
     dest="progress",
     help="Show Emcee Progress",
     nargs='?',
-    type=bool,
+    const=True,
+    type=parse_progress,
     default=False,
 )
 # parse_known_args returns the options this parser defines and leaves
@@ -562,6 +572,7 @@ def chain(
         else:
           return -0.5*res
 
+    os.makedirs(os.path.dirname(checkpoint), exist_ok=True)
     backend = emcee.backends.HDFBackend(checkpoint)
     
     sampler = emcee.EnsembleSampler(
@@ -588,8 +599,10 @@ def chain(
     tau = sampler.get_autocorr_time(quiet=True, has_walkers=True)
     print(f"Partial Result: tau = {tau}, nwalkers={nwalkers}")
 
+    if not np.all(np.isfinite(tau)) or np.any(tau <= 0):
+        raise ValueError("autocorrelation times must be finite and positive")
     burn_in = int(5*np.max(tau))
-    thin    = int(0.5*np.min(tau))
+    thin = max(1, int(0.5*np.min(tau)))
     xf      = sampler.get_chain(
         flat=True,
         discard=burn_in,
@@ -605,7 +618,7 @@ def chain(
     
     return [np.concatenate([
         weights,
-        lnpf[:,None],
+        (-lnpf)[:,None],
         xf,
         local_chi2[:,None],
     ], axis=1),
