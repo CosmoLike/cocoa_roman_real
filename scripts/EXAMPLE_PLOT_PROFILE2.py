@@ -81,7 +81,7 @@ latex  = [
     "$w_0+w_a$",
     "$10^{9} A_\\mathrm{s}$",
     "$n_\\mathrm{s}$",
-    "$\\Omega_\\mathrm{c}$",
+    "$\\Omega_\\mathrm{m}$",
     "$H_0$",
 ]
 # ------------------------------------------------------------------------------
@@ -145,7 +145,7 @@ for i in range(6):
         labelsize=15,
     )
     ax[i].set_xlabel(latex[i],fontsize = 19)
-    if 0 == i or 4 == i:
+    if 0 == i or 3 == i:
         ax[i].set_ylabel('$\\Delta \\chi^2$',fontsize = 19)
     ax[i].set_ylim(np.min(y),np.max(y))
     ax[i].set_xlim(data[0,0]-0.075*(data[-1,0]-data[0,0]),

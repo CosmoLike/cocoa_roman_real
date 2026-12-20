@@ -238,7 +238,7 @@ for i in range(7):
       if not pars:
           continue
       if 2 == len(pars):
-          for j in range(15):
+          for j in range(len(data)):
             ax.plot(
                 data[j, idx[pname(pars[0])]],
                 data[j, idx[pname(pars[1])]],
