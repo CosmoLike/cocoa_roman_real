@@ -363,7 +363,7 @@ def init_cosmolike(
     ci.init_include_halo_IA(include_halo_IA=int(_CONFIG["include_halo_IA"]))
     # flatten() turns the [[lens, source], ...] pair list into the
     # flat [l0, s0, l1, s1, ...] array the C layer expects
-    ci.init_ggl_exclude(np.array(_CONFIG["ggl_exclude"]).flatten())
+    ci.init_ggl_exclude(np.array(_CONFIG["ggl_exclude"], dtype=np.intc).flatten())
     if CLprobe is not None:
         ci.init_probes(possible_probes=CLprobe)
     ci.init_binning(
@@ -561,6 +561,7 @@ def _set_state(
     # does
     ci.set_cosmology(
         omegam=omegam,
+        omegab=omegab,
         H0=H0,
         log10k_2D=log10k_interp_2D,
         z_2D=z_interp_2D,
@@ -571,6 +572,7 @@ def _set_state(
         z_1D=z_interp_1D,
         chi=chi,
         omegan2=omegan2,
+        lnP_linear_cb=lnPL_cb,
     )
     if M is not None:
         ci.set_nuisance_shear_calib(M=M)
@@ -1813,8 +1815,10 @@ def get_dv(
     # Restore configured bases, not the accuracy-scaled getter values.
     with nonlimber_derivative_mode(
         interface=ci,
-        production_gg=_CONFIG["nonlimber_tolerance_gg"],
-        production_gs=_CONFIG["nonlimber_tolerance_gs"],
+        production_gg=0.0 if _FISHER_ACCURACY is not None
+            else _CONFIG["nonlimber_tolerance_gg"],
+        production_gs=0.0 if _FISHER_ACCURACY is not None
+            else _CONFIG["nonlimber_tolerance_gs"],
     ):
         return np.array(ci.compute_data_vector_masked(), dtype=np.float64)
 
@@ -2184,8 +2188,10 @@ def get_dv_w0wa(
     # Restore configured bases, not the accuracy-scaled getter values.
     with nonlimber_derivative_mode(
         interface=ci,
-        production_gg=_CONFIG["nonlimber_tolerance_gg"],
-        production_gs=_CONFIG["nonlimber_tolerance_gs"],
+        production_gg=0.0 if _FISHER_ACCURACY is not None
+            else _CONFIG["nonlimber_tolerance_gg"],
+        production_gs=0.0 if _FISHER_ACCURACY is not None
+            else _CONFIG["nonlimber_tolerance_gs"],
     ):
         return np.array(ci.compute_data_vector_masked(), dtype=np.float64)
 
@@ -2299,8 +2305,10 @@ def get_dv_3x2pt(
     # Restore configured bases, not the accuracy-scaled getter values.
     with nonlimber_derivative_mode(
         interface=ci,
-        production_gg=_CONFIG["nonlimber_tolerance_gg"],
-        production_gs=_CONFIG["nonlimber_tolerance_gs"],
+        production_gg=0.0 if _FISHER_ACCURACY is not None
+            else _CONFIG["nonlimber_tolerance_gg"],
+        production_gs=0.0 if _FISHER_ACCURACY is not None
+            else _CONFIG["nonlimber_tolerance_gs"],
     ):
         return np.array(ci.compute_data_vector_masked(), dtype=np.float64)
 
@@ -2565,6 +2573,7 @@ def compute_probes(
     ci.init_accuracy_boost(1.0, 0)
     ci.set_cosmology(
         omegam=omegam,
+        omegab=omegab,
         H0=H0,
         log10k_2D=log10k_interp_2D,
         z_2D=z_interp_2D,
@@ -2575,6 +2584,7 @@ def compute_probes(
         z_1D=z_interp_1D,
         chi=chi,
         omegan2=omegan2,
+        lnP_linear_cb=lnPL_cb,
     )
     ci.set_nuisance_shear_calib(M=M_FID)
     ci.set_nuisance_shear_photoz(bias=SHEAR_PHOTOZ_FID)
