@@ -257,7 +257,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         self.theta_max_arcmin,
     )
 
-    ci.init_ggl_exclude(np.array(self.ggl_exclude).flatten())
+    ci.init_ggl_exclude(np.array(self.ggl_exclude, dtype=np.intc).flatten())
 
     if self.debug:
       ci.set_log_level_debug()
@@ -832,6 +832,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["bias_PS"] = None
       # EuclidEmulator2 (non_linear_emul = 1) takes omegab, mnu, w and wa
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
@@ -879,6 +880,7 @@ class _cosmolike_prototype_base(DataSetLikelihood):
         _requirements_["bias_PS"] = None
       # EuclidEmulator2 (non_linear_emul = 1) takes omegab, mnu, w and wa
       if 1 == self.non_linear_emul:
+        _requirements_["ns"] = None
         _requirements_["omegab"] = None
         _requirements_["mnu"] = None
         _requirements_["w"] = None
