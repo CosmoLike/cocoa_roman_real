@@ -91,7 +91,7 @@ if begin_stage 3 "fiducial checks"; then
 
   # the default-settings FAST-PT sweep shares its point comparisons across ranks
   # --mpi-fastpt: the ranks split the FAST-PT probes and points among
-  # them (test_fastpt.py of this project holds only the sweep class).
+  # them; the independent kernel comparison runs on rank 0 only.
   # Only one of --mpi-classes and --mpi-fastpt may be given.
   run_step fastpt_default "${RANKS:?}" -m pytest \
     --mpi-fastpt \
