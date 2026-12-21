@@ -18,6 +18,7 @@ Run from the Cocoa/ folder (start_cocoa.sh sourced):
 """
 
 import os
+from pathlib import Path
 
 # OpenMP reads OMP_NUM_THREADS when the compiled libraries load, so
 # this must run before any cobaya/cosmolike import in the process.
@@ -30,6 +31,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 import cocoa_test_utils as u
+from shared_test_units.fastpt_kernels import fastpt_kernel_parity_suite
 
 
 # Unit tests 16-18: cfastpt vs Python FAST-PT, compared directly.
@@ -80,3 +82,6 @@ TestCfastptVsFastptSweep = u.fastpt_sweep_suite(
 
 
 # The Halofit-vs-EuclidEmulator2 checks NL1-NL2 are in test_matter_power.py.
+
+# Compare the unprojected spectra on identical linear-power inputs.
+TestFastptKernelParity = fastpt_kernel_parity_suite(Path(__file__).resolve().parents[2].name)
