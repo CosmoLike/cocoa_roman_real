@@ -1,7 +1,7 @@
 """Unit test: halo-model IA cache invalidation (the IA parameter ladder).
 
 The halo-model IA tables (ia_tables in halo_ia.c: S_dI, S_II and f_rc(a))
-refill on the cosmology, Ntable, random_ia_halo and the source n(z) and
+refill on the cosmology, Ntable, random_ia and the source n(z) and
 photo-z tags. The model is the frozen NLA example2 3x2pt with Limber gs,
 perturbative bias and include_halo_IA = 1. The ladder moves one sector per
 step (cosmology, IA halo, NLA amplitude, source photo-z, shear calibration,
@@ -230,7 +230,7 @@ def apply_ia_halo_state(
     steps,  # step count for each parameter sector
 ):
     """Set the IA-halo nuisance at its sector step count (the setter
-    redraws random_ia_halo only when a value changes)."""
+    redraws random_ia only when a value changes)."""
     import numpy as np
 
     arrays = {
