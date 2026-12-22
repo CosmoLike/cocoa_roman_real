@@ -204,6 +204,7 @@ _CONFIG = {
 # filled by init_cosmolike: the HDF5 file with every hydro simulation
 # used by init_baryons_contamination
 allsims = None
+_DATA_BINNING = None
 
 # A Fisher scope supplies the numerical controls measured by the project's
 # convergence check. Ordinary predictions keep their own argument defaults.
@@ -346,10 +347,15 @@ def init_cosmolike(
       replaces the compiled interface's global state and sets this
       module's allsims to the hydro-simulation file of the dataset.
     """
-    global allsims
+    global allsims, _DATA_BINNING
     if lmax is None:
         lmax = _CONFIG["lmax"]
     ini = IniFile(os.path.normpath(os.path.join(_CONFIG["path"], _CONFIG["data_file"])))
+    _DATA_BINNING = (
+        int(ini.int("n_theta")),
+        ini.float("theta_min_arcmin"),
+        ini.float("theta_max_arcmin"),
+    )
     allsims = ini.relativeFileName('all_sims_hdf5_file')
     ci.initial_setup()
     ci.init_nonlimber_zmax(zmax=float(_CONFIG["nonlimber_zmax"]))
@@ -435,7 +441,7 @@ def _set_state(
     CLAccuracyBoost,         # CosmoLike table-density multiplier
     CLIntegrationAccuracy,   # CosmoLike integration-accuracy level
     non_linear_emul,         # nonlinear P(k): 1 = EE2, 2 = halofit
-    binning=None,            # (ntheta, theta_min, theta_max); None keeps binning
+    binning=None,            # (ntheta, theta_min, theta_max) or None for dataset bins
     M=None,                  # shear calibration m per source bin; None skips
     shear_photoz_bias=None,  # source photo-z shifts per bin; None skips
     A1=None,                 # IA amplitude slots; None skips the IA setter
@@ -474,7 +480,7 @@ def _set_state(
                  the boost rule below.
       binning  = (ntheta, theta_min_arcmin, theta_max_arcmin) to
                  re-run init_binning (the real-space wrappers), or
-                 None to keep the current binning.
+                 None for the loaded dataset's binning.
       M, shear_photoz_bias, A1, A2, BTA = shear nuisance vectors
                  (M and the photo-z shifts gate the shear setters;
                  A1 gates the IA setter).
@@ -556,11 +562,13 @@ def _set_state(
         integration_accuracy=int(CLIntegrationAccuracy),
         internal_accuracyboost=_CONFIG["internal_accuracyboost"],
     )
+    if binning is None:
+        binning = _DATA_BINNING
     if binning is not None:
         ci.init_binning(
-            int(binning[0]),
-            binning[1],
-            binning[2],
+            ntheta_bins=int(binning[0]),
+            theta_min_arcmin=binning[1],
+            theta_max_arcmin=binning[2],
         )
     if B1 is not None:
         ci.init_bias(bias_model=_CONFIG["bias_model"])
@@ -1926,8 +1934,9 @@ def get_ddv_dkit(
 ):
     """Return the derivative of get_dv via derivkit (cnu.get_ddv_dkit).
 
-    derivkit fits polynomials through adaptively chosen samples and
-    differentiates the fit, so numerical noise averages out.
+    derivkit fits a straight line through samples near the fiducial
+    point. Its steps can be too small for a parameter whose fiducial is
+    zero; see cnu.get_ddv_dkit before using such a derivative.
 
     Arguments:
       index, CV, AccuracyBoost = as in get_ddv.
@@ -2579,6 +2588,12 @@ def compute_probes(
         integration_accuracy=0,
         internal_accuracyboost=_CONFIG["internal_accuracyboost"],
     )
+    if _DATA_BINNING is not None:
+        ci.init_binning(
+            ntheta_bins=_DATA_BINNING[0],
+            theta_min_arcmin=_DATA_BINNING[1],
+            theta_max_arcmin=_DATA_BINNING[2],
+        )
     ci.set_cosmology(
         omegam=omegam,
         omegab=omegab,
