@@ -1211,9 +1211,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     intrinsic-alignment amplitudes roman_A1_<i> (tidal alignment, the NLA
     amplitude), roman_A2_<i> (tidal torquing) and roman_BTA_<i> (density
     weighting of the tidal-alignment term); A2 and BTA enter TATT only. A
-    name missing from params counts as 0. With use_emulator = 1 only the
-    shear calibration is set: the other source parameters are emulator
-    inputs.
+    name missing from params counts as 0. With use_emulator = 1, photo-z shifts
+    also reach the point-mass term; intrinsic alignment remains an emulator input.
 
     Arguments:
       params = the sample's parameter values by name; **params collects every
@@ -1244,26 +1243,20 @@ class _cosmolike_prototype_base(DataSetLikelihood):
 
         ci.set_source_sample(source_nz_local)
 
-        # The photo-z shifts still apply on top of the re-sent n(z); a user
-        # function that models them itself would drop this call.
-        ci.set_nuisance_shear_photoz(
-            bias=[
-                params.get(p,0)
-                for p in [survey+"_DZ_S"+str(i+1) for i in range(ntomo)]
-            ],
-        )
-      else:
-        ci.set_nuisance_shear_photoz(
-            bias=[
-                params.get(p,0)
-                for p in [survey+"_DZ_S"+str(i+1) for i in range(ntomo)]
-            ],
-        )
       ci.set_nuisance_ia(
           A1=[params.get(p,0) for p in [survey+"_A1_"+str(i+1) for i in range(ntomo)]],
           A2=[params.get(p,0) for p in [survey+"_A2_"+str(i+1) for i in range(ntomo)]],
           B_TA=[params.get(p,0) for p in [survey+"_BTA_"+str(i+1) for i in range(ntomo)]],
       )
+    # The point-mass term reads shifted source n(z) in every mode, including
+    # when an emulator supplies the data vector. A user function that models
+    # these shifts in its source n(z) would omit this call.
+    ci.set_nuisance_shear_photoz(
+        bias=[
+            params.get(p,0)
+            for p in [survey+"_DZ_S"+str(i+1) for i in range(ntomo)]
+        ],
+    )
 
   # ------------------------------------------------------------------------
   # ------------------------------------------------------------------------
