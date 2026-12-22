@@ -115,6 +115,9 @@ def with_omp_threads(fn):
 # params_lens.yaml: roman_M1, roman_DZ_S1, roman_B1_1, roman_PM1, ...
 survey = "roman"
 
+ACTIVE_LIKELIHOOD_ID = None
+
+
 class _cosmolike_prototype_base(DataSetLikelihood):
   """Gaussian likelihood of the Roman real-space data vector, via cosmolike.
 
@@ -249,6 +252,8 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     # arcmin) and the lens-source pairs left out of galaxy-galaxy lensing
     # (ggl_exclude: [lens, source] pairs counted from 0, flattened to
     # lens0, source0, lens1, source1, ... as cosmolike expects).
+    global ACTIVE_LIKELIHOOD_ID
+    ACTIVE_LIKELIHOOD_ID = id(self)
     ci.initial_setup()
     ci.init_probes(possible_probes=self.probe)
     ci.init_binning(
@@ -1344,6 +1349,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
     Returns:
       float, the log-likelihood up to an additive constant
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     # CARMA borrows the array during scoring. Keep its storage alive
     # and supply an owned, aligned vector even for strided or read-only input.
     theory = np.require(
@@ -1384,6 +1394,11 @@ class _cosmolike_prototype_base(DataSetLikelihood):
       float64 numpy array in the layout [xi_+ and xi_- | gamma_t | w], one
       entry per data point, masked entries set to 0
     """
+    if self is not None and ACTIVE_LIKELIHOOD_ID != id(self):
+      raise LoggedError(
+          self.log,
+          "CosmoLike state belongs to another likelihood instance",
+      )
     if 1 == self.use_emulator:
       dv = self.internal_get_datavector_emulator(**params)
     else:
